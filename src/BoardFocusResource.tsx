@@ -7,7 +7,7 @@ import {anchorLabel,useApp} from './store';
 import {Link,useDraft} from './ui';
 import {boardResourceTitle} from './presentation';
 import {projectSourceNotes} from './board-observations';
-import {sameReadingLocation} from './reading-card';
+import {excerptTitle,sameReadingLocation} from './reading-card';
 import {saveBoardExcerpt} from './board-reading-excerpt';
 import type {BoardRect} from './board-geometry';
 import './BoardFocusResource.css';
@@ -21,7 +21,7 @@ interface Props {
   showTitle?:boolean;
 }
 type ReadingPosition={page?:number;paragraphId?:string;view?:PaperView};
-type Draft={anchor:SourceAnchor;body:string};
+type Draft={anchor:SourceAnchor;body:string;title?:string};
 type Excerpts={active:SourceAnchor|null;noteId?:string;drafts:Draft[]};
 const empty:Excerpts={active:null,drafts:[]};
 function selectionLabel(a:SourceAnchor) {
@@ -49,8 +49,12 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
   const anchor=session.active?.resourceId===resource.id&&session.active.resourceVersionId===resource.versionId?session.active:null;
   const saved=notes.find(n=>n.id===session.noteId);
   const revision=saved?.revisions.find(r=>r.revision===saved.currentRevision);
+  const selectedQuote=anchor&&quote(anchor);
+  const showSavedTitle=saved&&saved.title!==revision?.body.trim()&&
+    (!selectedQuote||!anchor||saved.title!==excerptTitle(resource,anchor));
   const draft=anchor&&session.drafts.find(d=>sameReadingLocation(d.anchor,anchor));
   const body=draft?.body??'';
+  const title=draft?.title??'';
   const placement=saved&&data.boardNodes.find(n=>n.projectId===projectId&&n.boardId===boardId&&n.ref.kind==='note'&&n.ref.id===saved.id);
   const others=session.drafts.filter(d=>!anchor||!sameReadingLocation(d.anchor,anchor));
   const params=new URLSearchParams({projectId,focusNodeId:node.id});
@@ -71,7 +75,7 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
     focusSelection.current=false;
     const target=bodyField.current??panel.current;
     target?.focus({preventScroll:true});
-    target?.scrollIntoView({block:'nearest'});
+    panel.current?.scrollIntoView({block:'nearest'});
   },[anchor?.id,saved?.id]);
 
   function select(a:SourceAnchor,requestedNoteId?:string|null) {
@@ -91,11 +95,13 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
     setFailed(false);
     setSession(s=>({...s,active:null,noteId:undefined}));
   }
-  function write(value:string) {
+  function write(field:'body'|'title',value:string) {
     if(!anchor)return;
     setSession(s=>{
+      const previous=s.drafts.find(d=>sameReadingLocation(d.anchor,anchor));
+      const next={anchor,body:previous?.body??'',title:previous?.title??'',[field]:value};
       const drafts=s.drafts.filter(d=>!sameReadingLocation(d.anchor,anchor));
-      if(value)drafts.push({anchor,body:value});
+      if(next.body||next.title)drafts.push(next);
       return {...s,drafts};
     });
   }
@@ -103,7 +109,7 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
     if(!anchor||readonly||!readable)return;
     let result:ReturnType<typeof saveBoardExcerpt>|undefined;
     if(!commit(d=>{
-      result=saveBoardExcerpt(d,node,resource,anchor,body,destination,occupied,saved?.id);
+      result=saveBoardExcerpt(d,node,resource,anchor,{title,body},destination,occupied,saved?.id);
     },'')){setFailed(true);return;}
     if(!result)return;
     setFailed(false);
@@ -132,15 +138,24 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
         onPageChange={rememberPage} onPaperViewChange={view=>{dismiss();setPosition({view});}}
         textActionLabel="摘录选段" onAnchor={select}/>
     </div>
-    {anchor&&(saved||readable&&!readonly)&&<div className="board-reading-clip" ref={panel} tabIndex={-1} aria-label="当前摘录">
+    {anchor&&(saved||readable&&!readonly)&&<div className="board-reading-clip" ref={panel} tabIndex={-1} aria-label="当前摘录"
+      onKeyDown={e=>{
+        if(!saved&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.nativeEvent.isComposing){
+          e.preventDefault();save('board');
+        }
+      }}>
       <div className="board-clip-heading"><strong>{saved?'已保存的摘录':selectionLabel(anchor)}</strong>
         <button type="button" onClick={dismiss} title="收起摘录" aria-label="收起摘录">×</button></div>
-      {quote(anchor)&&<blockquote>{quote(anchor)}</blockquote>}
+      {showSavedTitle&&<h3 className="board-clip-title">{saved.title}</h3>}
+      {selectedQuote&&<blockquote>{selectedQuote}</blockquote>}
+      {!saved&&<label className="board-clip-title-field">卡片标题（可选）
+        <input value={title} placeholder="留空时按来源命名" onChange={e=>write('title',e.target.value)}/>
+      </label>}
       {saved?revision?.body&&<p className="board-clip-body">{revision.body}</p>:
-        <textarea ref={bodyField} aria-label="我的观察（可选）" placeholder="添加观察（可选）" rows={2} value={body}
-          onChange={e=>write(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.nativeEvent.isComposing){
-            e.preventDefault();save('board');
-          }}}/>}
+        <label className="board-clip-field">笔记正文
+          <textarea ref={bodyField} placeholder="写下你对这处材料的观察…" rows={2} value={body}
+            onChange={e=>write('body',e.target.value)}/>
+        </label>}
       {failed&&<p role="alert">{error||'保存失败，草稿已保留。'}</p>}
       <div className="board-clip-actions">
         {saved&&!readonly&&<Link className="board-clip-edit" preserveContext to={'/me/notes/'+encodeURIComponent(saved.id)+'?projectId='+encodeURIComponent(projectId)}>编辑笔记</Link>}
@@ -152,7 +167,7 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
     {(notes.length>0||(!readonly&&others.length>0))&&<details className="focus-resource-excerpts" ref={list}>
       <summary>此资料的摘录（{notes.length}）{!readonly&&others.length>0&&<small> · {others.length} 条草稿</small>}</summary>
       <ul>
-        {!readonly&&others.map(item=><li key={item.anchor.id}><button type="button" onClick={()=>select(item.anchor,null)}>继续草稿 · {item.body}</button></li>)}
+        {!readonly&&others.map(item=><li key={item.anchor.id}><button type="button" onClick={()=>select(item.anchor,null)}>继续草稿 · {item.title?.trim()||item.body}</button></li>)}
         {notes.map(n=>{
           const rev=n.revisions.find(r=>r.revision===n.currentRevision);
           const source=data.anchors.find(a=>rev?.anchorIds.includes(a.id)&&a.resourceId===resource.id&&a.resourceVersionId===resource.versionId);

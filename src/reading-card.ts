@@ -1,5 +1,5 @@
 import type {AppData, Note, ObjectRef, Resource, SourceAnchor} from '../contracts/domain';
-import {anchorLabel, canRead, uid} from './store';
+import {anchorLabel,canRead,uid} from './store';
 import {resourceTitle} from './presentation';
 
 export interface ReadingDraft {title:string; body:string; type:string; ai:boolean;quickResourceId?:string}
@@ -19,9 +19,9 @@ export function sameReadingLocation(first:SourceAnchor,second:SourceAnchor) {
     && JSON.stringify(location(first))===JSON.stringify(location(second));
 }
 
-function readingTitle(resource:Resource,anchor:SourceAnchor,draft:ReadingDraft) {
+export function excerptTitle(resource:Resource,anchor:SourceAnchor) {
   const excerpt=anchor.kind==='text'?anchor.quote:anchor.kind==='pdf'?anchor.selection?.quote:'';
-  const text=draft.title.trim()||Array.from((draft.body.trim()||excerpt||'').replace(/\s+/g,' ')).slice(0,32).join('');
+  const text=Array.from((excerpt??'').trim().replace(/\s+/g,' ')).slice(0,32).join('');
   if(text)return text;
   const label=anchor.kind==='image'?(anchor.width===1&&anchor.height===1?'整图':'局部摘录'):anchorLabel(anchor);
   return resourceTitle(resource)+' · '+label;
@@ -32,19 +32,28 @@ export function readingCardRef(data:AppData,projectId:string,resource:Resource,a
   const source=data.resources.find(r=>r.id===anchor.resourceId);
   if (!userId || !source || source.id!==resource.id || source.versionId!==anchor.resourceVersionId || !canRead(data,{kind:'resource',id:source.id}))
     throw Error('来源已变更或无法访问，请重新选择。');
+  const matches=data.anchors.filter(a=>sameReadingLocation(a,anchor));
+  const anchorIds=new Set(matches.map(a=>a.id));
   if (noteId) {
-    const note=data.notes.find(n=>n.id===noteId && n.ownerId===userId);
+    const note=data.notes.find(n=>n.id===noteId && !n.trashedAt && n.ownerId===userId &&
+      n.revisions.find(rev=>rev.revision===n.currentRevision)?.anchorIds.some(id=>anchorIds.has(id)));
     if (!note) throw Error('这条笔记已无法访问。');
     return {kind:'note',id:note.id,revision:note.currentRevision};
   }
   if (!draft) throw Error('请选择一处来源。');
-  const matches=data.anchors.filter(a=>sameReadingLocation(a,anchor));
-  const anchorIds=new Set(matches.map(a=>a.id));
-  const title=readingTitle(resource,anchor,draft);
+  const customTitle=draft.title.trim();
+  const title=customTitle||excerptTitle(resource,anchor);
   const body=draft.body.trim();
   const type:Note['type']=draft.type==='interpretation'?'interpretation':draft.type==='observation'?'observation':draft.type==='independent'?'independent':'excerpt';
-  const previousImageTitle=anchor.kind==='image'&&!body&&!draft.title.trim()?resourceTitle(resource)+' · '+anchorLabel(anchor):undefined;
-  const existing=data.notes.find(n=>!n.trashedAt && n.ownerId===userId && (n.title===title||n.title===previousImageTitle) && n.type===type && n.revisions.some(rev=>
+  const titles=new Set([title]);
+  if(!customTitle){
+    // Recognize older automatic names when the revision, source position and observation also match.
+    if(body){
+      titles.add(Array.from(body.replace(/\s+/g,' ')).slice(0,32).join(''));
+      if(anchor.kind==='image'||anchor.kind==='video')titles.add(Array.from(body).slice(0,24).join(''));
+    }else if(anchor.kind==='image')titles.add(resourceTitle(resource)+' · '+anchorLabel(anchor));
+  }
+  const existing=data.notes.find(n=>!n.trashedAt && n.ownerId===userId && titles.has(n.title) && n.type===type && n.revisions.some(rev=>
     rev.revision===n.currentRevision && rev.body.trim()===body && rev.aiAssisted===draft.ai && rev.anchorIds.length===1 && anchorIds.has(rev.anchorIds[0])));
   if (existing) return {kind:'note',id:existing.id,revision:existing.currentRevision};
   const origin=matches[0]??anchor;

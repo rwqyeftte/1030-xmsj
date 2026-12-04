@@ -74,3 +74,14 @@
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   margin:0 14px 12px;color:#435049;font-size:14px;line-height:1.6;
 }
+
+.knowledge-desk .research-board .board-node.note .board-text-preview {
+  -webkit-line-clamp:5;max-height:none;white-space:pre-line;color:#334139;
+}
+.knowledge-desk .board-node.note .board-card-source {
+  padding-top:7px;border-top:1px solid #e5e9e5;
+}
+.knowledge-desk .board-node.note .board-quote-text {
+  -webkit-line-clamp:2;margin:2px 0 7px;color:#58645a;font-size:13px;
+}
+.knowledge-desk .board-node.note .board-quote-credit {font-size:11px;line-height:1.45;color:#647369;}

@@ -1,6 +1,7 @@
 import http from 'node:http';
 import {selectText} from './text-selection.mjs';
 import {canvasFocusJourney} from './canvas-focus.mjs';
+import {boardNoteFieldsJourney} from './board-note-fields.mjs';
 import {readingBoardJourney} from './reading-board.mjs';
 import {workspaceShellJourney} from './workspace-shell.mjs';
 import {workspaceLibraryJourney} from './workspace-library.mjs';
@@ -935,6 +936,7 @@ try{
     assert.deepEqual(errors,[]);
   });
   await check('whiteboard cards support in-place editing, separate quick look and expanded reading, and preserve drafts and focus',()=>canvasFocusJourney(browser,base+'#'));
+  await check('whiteboard excerpts preserve a separate title, editable body and exact source',()=>boardNoteFieldsJourney(browser,base+'#'));
   await check('blank-canvas writing preserves the intended position, isolated drafts and a single card on retry',()=>boardNewIdeaJourney(browser,base+'#'));
   await check('workbench directory, explicit child-board resume, search and browser history',()=>workbenchEntryJourney(browser,base+'#'));
   await check('a fresh workbench lists boards; picking boards, reusing cards, resuming and mobile writing',()=>workspaceShellJourney(browser,base+'#'));

@@ -23,7 +23,7 @@ try {
   const open=(id,mode='deep')=>page.goto(board+'&mode='+mode+'&focusNodeId='+id);
   const reader=page.getByTestId('reader-content');
   const composer=page.locator('.board-reading-clip');
-  const observation=composer.getByRole('textbox',{name:'我的观察（可选）'});
+  const observation=composer.getByRole('textbox',{name:'笔记正文',exact:true});
   const save=composer.getByRole('button',{name:'保存摘录',exact:true});
   const place=composer.getByRole('button',{name:'放到白板',exact:true});
   const activeNote=(d,body)=>d.notes.find(n=>n.revisions.at(-1).body===body);

@@ -1,5 +1,4 @@
 import {expect} from '@playwright/test';
-import {selectText} from './text-selection.mjs';
 
 export async function canvasFocusJourney(browser,base,capture) {
   const context=await browser.newContext({viewport:{width:1440,height:900}});
@@ -18,7 +17,7 @@ export async function canvasFocusJourney(browser,base,capture) {
   const back=dialog.getByRole('button',{name:'返回白板',exact:true});
   const imageTitle='金龙牌热水瓶广告';
   const noteBody='左侧的热水瓶斜向右上方，瓶底下画着一条龙。';
-  const noteTitle=noteBody;
+  const noteTitle=imageTitle+' · 局部摘录';
   async function addFromDrawer(type,title) {
     if(!await drawer.isVisible())await page.getByRole('button',{name:'资料与摘录',exact:true}).click();
     await drawer.getByRole('button',{name:type,exact:true}).click();
@@ -32,6 +31,9 @@ export async function canvasFocusJourney(browser,base,capture) {
     const article=page.getByTestId('board-node-node-1');
     await expect(article.getByRole('heading')).toHaveText('保温瓶研究准备');
     await expect(article).not.toContainText('低保真交互测试');
+    const existingNote=page.getByTestId('board-node-node-3');
+    await expect(existingNote.getByRole('heading')).toHaveText('阅读位置能否准确恢复（演示笔记）');
+    await expect(existingNote.getByText('这是针对合成文本的摘录练习，不是史料结论。',{exact:true})).toBeVisible();
     await expect(page.getByTestId('board-node-node-2').getByRole('img')).toBeVisible();
     await expect(page.getByTestId('board-node-node-4')).not.toContainText('当前目录信息');
     const imageCard=await addFromDrawer('资料',imageTitle);
@@ -43,7 +45,7 @@ export async function canvasFocusJourney(browser,base,capture) {
     const beforeBox=await canvas.boundingBox();
     const baseline=await state();
     const reader=dialog.getByTestId('reader-content');
-    const observation=dialog.getByRole('textbox',{name:'我的观察（可选）',exact:true});
+    const observation=dialog.getByRole('textbox',{name:'笔记正文',exact:true});
     const putOnBoard=dialog.getByRole('button',{name:'放到白板',exact:true});
     const saveExcerpt=dialog.getByRole('button',{name:'保存摘录',exact:true});
     const body=inline.getByRole('textbox',{name:'卡片正文',exact:true});
@@ -80,6 +82,7 @@ export async function canvasFocusJourney(browser,base,capture) {
     await putOnBoard.click();
     const note=page.getByRole('button',{name:'选择节点 '+noteTitle,exact:true});
     await expect(note).toHaveAttribute('aria-pressed','true');
+    await expect(note.getByText(noteBody,{exact:true})).toBeVisible();
     await expect(note.getByRole('link',{name:/回到原文/})).toHaveText(/金龙牌热水瓶广告/);
     const firstState=await state();
     const place=firstState.boardNodes.find(n=>n.ref.id===saved.id);
@@ -160,31 +163,6 @@ export async function canvasFocusJourney(browser,base,capture) {
     await expect(note).toHaveAttribute('aria-pressed','true');
     if(capture)await capture(page,'05-returned');
 
-    await page.getByRole('button',{name:'适应画布',exact:true}).click();
-    await article.getByRole('heading').dblclick();
-    await expect(reader).toHaveAttribute('data-content-kind','text');
-    await expect(observation).toHaveCount(0);
-    const textBody='对照包装上的龙纹与广告题名。';
-    const paragraphText=await selectText(reader,1,2,1,18);
-    await dialog.getByRole('button',{name:'摘录选段',exact:true}).click();
-    await expect(dialog.getByRole('blockquote')).toHaveText(paragraphText);
-    await observation.fill(textBody);
-    await putOnBoard.click();
-    const textCard=page.getByRole('button',{name:'选择节点 '+textBody,exact:true});
-    await expect(textCard).toHaveAttribute('aria-pressed','true');
-    const textState=await state();
-    const textNote=textState.notes.find(n=>n.title===textBody);
-    const textAnchor=textState.anchors.find(a=>a.id===textNote.revisions.at(-1).anchorIds[0]);
-    expect(textAnchor.kind).toBe('text');
-    expect(textAnchor.quote).toBe(paragraphText);
-    expect(textAnchor.startOffset).toBe(2);expect(textAnchor.endOffset).toBe(18);
-    expect(textAnchor.resourceId).toBe('DEMO-TEXT');
-    await textCard.getByRole('heading').dblclick();
-    await expect(body).toHaveValue(textBody);
-    await expect(inline.getByRole('blockquote')).toHaveText(paragraphText);
-    await inline.getByRole('link',{name:/回到原文/}).click();
-    await expect(page.getByTestId('reader-content').locator('mark')).toHaveText(paragraphText);
-
     for(const [mode,node,kind] of [['preview','node-2','image'],['deep','node-1','text'],['inline','node-2','image']]){
       await page.goto(board+'&mode='+mode+'&focusNodeId='+node);
       await expect(dialog.getByTestId('reader-content')).toHaveAttribute('data-content-kind',kind);
@@ -192,12 +170,13 @@ export async function canvasFocusJourney(browser,base,capture) {
       await back.click();await expect(page.getByTestId('board-node-'+node)).toBeFocused();
     }
     // Drafts from the former resource composer keep their original paragraph.
-    await page.evaluate(()=>{
+    const originalParagraph=await page.evaluate(()=>{
       const stored=JSON.parse(localStorage.getItem('literature-center:v1:data'));
       const source=stored.resources.find(r=>r.id==='DEMO-TEXT');
       const passage=stored.contents.find(c=>c.resourceId===source.id&&c.kind==='text').paragraphs[1];
       const key=['board-quick',stored.session.userId,'project-demo-01',source.id,source.versionId].join(':');
       sessionStorage.setItem('literature-center:draft:default:'+key,JSON.stringify({body:'旧草稿中留存的观察',paragraphId:passage.id}));
+      return passage;
     });
     await article.press('Enter');
     await expect(reader).toHaveAttribute('data-content-kind','text');
@@ -205,12 +184,14 @@ export async function canvasFocusJourney(browser,base,capture) {
     await dialog.getByText('继续上次草稿',{exact:true}).click();
     await expect(dialog.getByLabel('卡片正文',{exact:true})).toHaveValue('旧草稿中留存的观察');
     await dialog.getByRole('button',{name:'保存到白板',exact:true}).click();
-    const recovered=page.getByRole('button',{name:'选择节点 旧草稿中留存的观察',exact:true});
+    const recoveredTitle=Array.from(originalParagraph.text).slice(0,32).join('');
+    const recovered=page.getByRole('button',{name:'选择节点 '+recoveredTitle,exact:true});
     await expect(recovered).toHaveAttribute('aria-pressed','true');
+    await expect(recovered.getByText('旧草稿中留存的观察',{exact:true})).toBeVisible();
     const recoveredState=await state();
-    const recoveredNote=recoveredState.notes.find(n=>n.title==='旧草稿中留存的观察');
+    const recoveredNote=recoveredState.notes.find(n=>n.title===recoveredTitle);
     const recoveredAnchor=recoveredState.anchors.find(a=>a.id===recoveredNote.revisions[0].anchorIds[0]);
-    expect(recoveredAnchor.paragraphId).toBe(textAnchor.paragraphId);
+    expect(recoveredAnchor.paragraphId).toBe(originalParagraph.id);
     expect(recoveredState.edgeBindings).toHaveLength(baseline.edgeBindings.length+1);
     const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,storageState:await context.storageState()});
     try {

@@ -1,7 +1,8 @@
 import {useRef,type KeyboardEvent,type ReactNode} from 'react';
 import type {AppData, BoardNode, BoardCardColor, Idea} from '../contracts/domain';
 import {canRead} from './store';
-import {MaterialImage,sourceExcerpt} from './BoardMaterials';
+import {MaterialImage} from './BoardMaterials';
+import {boardNoteFace} from './board-note-face';
 import {SourceImage} from './BoardNoteDetail';
 import {ideaTitleFromBody} from './board-idea-text';
 import {SourceLink} from './ui';
@@ -38,7 +39,7 @@ interface Props {
   connectionTarget?:boolean;
 }
 
-export default function BoardCanvasCard({data,node,title,selected,position,zoom,onResize,onSelect,onMenu,onMove,onRemove,onOpenSource,onOpenCard,onEditCard,children,connectionTarget}:Props) {
+export default function BoardCanvasCard({data,node,title:nodeTitle,selected,position,zoom,onResize,onSelect,onMenu,onMove,onRemove,onOpenSource,onOpenCard,onEditCard,children,connectionTarget}:Props) {
   const {ref}=node;
   const resize=useRef<{id:number;x:number;width:number;zoom:number}|null>(null);
   const visibleColor=node.color && boardCardColors.find(color=>color.id===node.color)?.background;
@@ -46,20 +47,13 @@ export default function BoardCanvasCard({data,node,title,selected,position,zoom,
     if(resize.current){resize.current=null;onResize?.(null);}
   }
   const resource=ref.kind==='resource'&&canRead(data,ref)?data.resources.find(item=>item.id===ref.id):undefined;
-  const note=ref.kind==='note'?data.notes.find(item=>item.id===ref.id && item.ownerId===data.session.userId):undefined;
+  const note=ref.kind==='note'?boardNoteFace(data,ref):undefined;
   const idea=ref.kind==='idea' && canRead(data,ref)?data.ideas.find(item=>item.id===ref.id):undefined;
-  const revision=note?.revisions.find(item=>item.revision===(ref.revision??note.currentRevision));
-  const anchor=revision && data.anchors.find(item=>item.id===revision.anchorIds[0]);
-  const source=anchor && data.resources.find(item=>item.id===anchor.resourceId && canRead(data,{kind:'resource',id:item.id}));
-  const sourceContent=source && anchor?.kind==='image' ? data.contents.find(item=>item.id===source.contentId &&
-    item.resourceId===source.id && item.versionId===source.versionId && item.versionId===anchor.resourceVersionId):undefined;
-  const quote=source?sourceExcerpt(anchor):undefined;
-  const writing=boardTextPreview(title,revision?.body??idea?.body??'');
-  const ownObservation=!!note?.quickResourceId&&!!revision?.body.trim();
-  const showEvidence=!ownObservation&&(!writing || (note?.type!=='comparison' && note?.type!=='interpretation'));
-  const quoteAsTitle=!!quote&&!revision?.body.trim()&&quote.replace(/\s+/g,' ').trim().startsWith(title);
-  const distinctQuote=showEvidence&&!quoteAsTitle&&quote?.trim()!==title.trim()?quote:undefined;
-  const crop=showEvidence&&sourceContent?.kind==='image'?sourceContent:undefined;
+  const title=note?.title??(resource||idea?nodeTitle:'来源不可访问');
+  const anchor=note?.source?.anchor;
+  const source=note?.source?.resource;
+  const crop=note?.available&&source&&anchor?.kind==='image'?data.contents.find(item=>item.kind==='image'&&
+    item.id===source.contentId&&item.resourceId===source.id&&item.versionId===anchor.resourceVersionId):undefined;
   const showImage=resource && (resource.mediaType==='image' || resource.mediaType==='video' && featuredMaterial(resource));
   const diagram=resource?.isDemo && showImage?data.contents.find(c=>c.id===resource.contentId && c.resourceId===resource.id && c.versionId===resource.versionId):undefined;
   const resourceCredit=resource && [
@@ -68,9 +62,9 @@ export default function BoardCanvasCard({data,node,title,selected,position,zoom,
     resource.authors?.join('、'), resource.sourceDate
   ].filter(Boolean).join(' · ');
   const question=idea?.type==='question'||(idea?.type==='memo'&&/[？?]$/.test(title.trim()));
-  const preview=question||(showEvidence&&quote)||crop?'':writing;
-  const derivedTitle=ownObservation||idea?.type==='memo'&&title===ideaTitleFromBody(idea.body);
-  const continued=derivedTitle&&preview.startsWith(title)?preview.slice(title.length).trimStart():preview;
+  const ideaPreview=idea&&!question?boardTextPreview(title,idea.body):'';
+  const derivedIdea=idea?.type==='memo'&&title===ideaTitleFromBody(idea.body);
+  const preview=note?.body??(derivedIdea&&ideaPreview.startsWith(title)?ideaPreview.slice(title.length).trimStart():ideaPreview);
 
   function onKey(event:KeyboardEvent<HTMLElement>) {
     if (event.target!==event.currentTarget) return;
@@ -96,22 +90,22 @@ export default function BoardCanvasCard({data,node,title,selected,position,zoom,
     onContextMenu={event=>{event.preventDefault();onMenu(event.clientX,event.clientY);}}>
     {children}
     {showImage&&<MaterialImage resource={resource} diagram={diagram?.kind==='image'?diagram:undefined}/>}
-    <header><h3 className={quoteAsTitle?'board-excerpt-heading':undefined}>{quoteAsTitle?quote:title}</h3>
+    <header><h3 className={note?.quoteHeading?'board-excerpt-heading':undefined}>{note?.heading??title}</h3>
       <button className="node-actions" aria-label={'卡片操作 '+title} aria-haspopup="menu" onClick={event=>{
         event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onMenu(rect.left,rect.bottom);
       }}>⋯</button>
       <button type="button" className="board-card-open" onClick={event=>{event.stopPropagation();onEditCard();}}>打开</button>
     </header>
     {resourceCredit&&<small className="board-resource-credit">{resourceCredit}</small>}
-    {continued&&<p className="board-text-preview">{continued}</p>}
-    {anchor && <div className="board-card-source" onClickCapture={event=>{
+    {preview&&<p className="board-text-preview">{preview}</p>}
+    {note?.hasAnchor && <div className="board-card-source" onClickCapture={event=>{
       if ((event.target as Element).closest('a') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onOpenSource();
     }} onClick={event=>{if((event.target as Element).closest('a'))event.stopPropagation();}}>
-      {source && crop && anchor.kind==='image' && <SourceImage resource={source} content={crop} anchor={anchor}/>}
-      {distinctQuote&&<span className="board-quote-text">{distinctQuote}</span>}
-      <SourceLink boardProjectId={node.projectId} boardNodeId={node.id} anchorId={anchor.id}>
-        <span className="board-quote-credit">{source?boardResourceTitle(source):'查看来源'}</span>
-      </SourceLink>
+      {source&&anchor?.kind==='image'&&crop?.kind==='image'&&<SourceImage resource={source} content={crop} anchor={anchor}/>}
+      {note.quote&&<blockquote className="board-quote-text" aria-label="引用原文">{note.quote}</blockquote>}
+      {anchor&&source?<SourceLink boardProjectId={node.projectId} boardNodeId={node.id} anchorId={anchor.id}>
+        <span className="board-quote-credit">{boardResourceTitle(source)} · {note.location}</span>
+      </SourceLink>:<small className="board-quote-credit">来源暂不可访问</small>}
     </div>}
     {onResize&&<button type="button" className="board-resize-handle" role="slider" aria-label={'调整卡片宽度 '+title}
       aria-orientation="horizontal" aria-valuemin={minCardWidth} aria-valuemax={maxCardWidth} aria-valuenow={Math.round(node.width)}
