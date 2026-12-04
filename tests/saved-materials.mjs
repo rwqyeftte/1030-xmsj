@@ -41,7 +41,7 @@ export async function savedMaterialsJourney(browser,base) {
     expect(currentFolder(await state()).revision).toBe(revision);
 
     // A second resource is in the folder alone, without a separate personal save.
-    await page.getByRole('banner').getByRole('link',{name:'首页',exact:true}).click();
+    await page.getByRole('banner').getByRole('link',{name:'文献研究中心首页',exact:true}).click();
     await card('B02').getByRole('heading').getByRole('link').click();
     const title=await page.getByRole('heading',{level:1}).innerText();
     await collect();

@@ -1,6 +1,6 @@
 import {expect} from '@playwright/test';
 
-const navNames=['全站搜索','资源推荐','活动专题','工作台'];
+const navNames=['首页','全站搜索','资源推荐','活动专题','工作台'];
 const linksToEvents='a[href*="/topics/"]';
 
 export async function eventDiscoveryJourney(browser,base) {
@@ -10,29 +10,47 @@ export async function eventDiscoveryJourney(browser,base) {
   page.on('pageerror',error=>errors.push(error.message));
   const main=page.getByRole('main');
   const nav=page.getByTestId('global-nav');
+  const homeLink=nav.getByRole('link',{name:'首页',exact:true});
+  const brand=page.getByRole('banner').getByRole('link',{name:'文献研究中心首页',exact:true});
+  const current=nav.locator('a[aria-current="page"]');
   const eventLink=nav.getByRole('link',{name:'活动专题',exact:true});
   const group=page.getByRole('group',{name:'活动形式',exact:true});
   const sectionWith=name=>main.getByRole('region',{name,exact:true});
   const mark=page.getByRole('button',{name:'想参加',exact:true});
   const marked=page.getByRole('button',{name:'已标记想参加',exact:true});
+  async function checkNavFits(){
+    await expect(nav.getByRole('link')).toHaveText(navNames);
+    for(const name of navNames){
+      await expect(nav.getByRole('link',{name,exact:true})).toBeInViewport({ratio:1});
+    }
+    const navSizes=await nav.evaluate(el=>[el.clientWidth,el.scrollWidth]);
+    expect(navSizes[1]).toBeLessThanOrEqual(navSizes[0]+1);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  }
   try {
     // Keep date-dependent preview and review scenarios stable as the sample calendar ages.
     await page.clock.setFixedTime('2026-12-04T02:00:00Z');
     await page.goto(base+'/');
-    await expect(nav.getByRole('link')).toHaveText(navNames);
+    await checkNavFits();
+    await expect(brand).toBeVisible();
+    await expect(current).toHaveText(['首页']);
     for(const [name,pageId] of [['全站搜索','P02'],['资源推荐','P04'],['活动专题','P05'],['工作台','P13']]){
       const link=nav.getByRole('link',{name,exact:true});
       await link.click();
       await expect(main).toHaveAttribute('data-page-id',pageId);
-      await expect(link).toHaveAttribute('aria-current','page');
+      await expect(current).toHaveText([name]);
     }
-    await page.getByRole('banner').getByRole('link',{name:'首页',exact:true}).click();
+    await brand.click();
+    await expect(current).toHaveText(['首页']);
     await expect(main.getByRole('heading',{name:'活动专题',exact:true})).toBeVisible();
     const featured=main.locator(linksToEvents).first();
     await expect(featured).toBeVisible();
     await featured.click();
     await expect(main).toHaveAttribute('data-page-id','P06');
-    await page.getByRole('banner').getByRole('link',{name:'首页',exact:true}).click();
+    await expect(current).toHaveText(['活动专题']);
+    await homeLink.click();
+    await expect(main).toHaveAttribute('data-page-id','P01');
+    await expect(current).toHaveText(['首页']);
     await main.getByRole('link',{name:'全部活动',exact:true}).click();
     await expect(eventLink).toHaveAttribute('aria-current','page');
     await expect(main.getByRole('heading',{name:'活动专题',level:1})).toBeVisible();
@@ -96,13 +114,15 @@ export async function eventDiscoveryJourney(browser,base) {
     for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
       await eventLink.click();
-      const navSizes=await nav.evaluate(el=>[el.clientWidth,el.scrollWidth]);
-      expect(navSizes[1]).toBeLessThanOrEqual(navSizes[0]+1);
-      await expect(nav.getByRole('link')).toHaveText(navNames);
+      await checkNavFits();
+      await expect(current).toHaveText(['活动专题']);
       await expect(main.locator(linksToEvents).first()).toBeVisible();
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await main.locator(linksToEvents).first().click();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await homeLink.click();
+      await expect(main).toHaveAttribute('data-page-id','P01');
+      await expect(current).toHaveText(['首页']);
+      await checkNavFits();
     }
     expect(errors).toEqual([]);
   } finally {

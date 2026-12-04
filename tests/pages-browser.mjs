@@ -147,7 +147,8 @@ try{
       await page.goto(url);await expect(page.locator('main')).toHaveAttribute('data-page-id','P01');
       await page.reload();await expect(page.getByRole('heading',{name:'发现资源',exact:true})).toBeVisible();
     }
-    await expect(page.getByRole('banner').getByRole('link',{name:'首页',exact:true})).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('link',{name:'文献研究中心首页',exact:true})).toBeVisible();
+    await expect(page.getByTestId('global-nav').getByRole('link',{name:'首页',exact:true})).toHaveAttribute('aria-current','page');
     await expect(page.getByRole('heading',{name:'活动专题',exact:true})).toBeVisible();
     await expect(page.getByRole('link',{name:'全部活动',exact:true})).toBeVisible();
     assert.deepEqual(await page.locator('[data-page-id="P01"] .resource-card').evaluateAll(cards=>cards.map(c=>c.dataset.resourceId)),featuredIds);

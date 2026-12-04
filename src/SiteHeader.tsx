@@ -3,6 +3,7 @@ import {Link} from './ui';
 import {workbenchUrl} from './workbench-navigation';
 
 const navigation = [
+  ['/', '首页'],
   ['/search', '全站搜索'],
   ['/recommendations', '资源推荐'],
   ['/topics', '活动专题'],
@@ -24,7 +25,7 @@ export default function SiteHeader({path}: {path: string}) {
   }, []);
 
   return <header className="global-header">
-    <Link className="brand" to="/" aria-label="首页" title="返回首页" aria-current={path === '/' ? 'page' : undefined}>
+    <Link className="brand" to="/" aria-label="文献研究中心首页" title="返回首页">
       <span className="brand-icon" aria-hidden="true">▥</span>
       <span>文献研究中心<small>LITERATURE RESEARCH CENTER</small></span>
     </Link>
@@ -32,7 +33,8 @@ export default function SiteHeader({path}: {path: string}) {
       <span ref={anchor} className="global-nav-anchor" aria-hidden="true"/>
       <nav className={pinned ? 'is-pinned' : undefined} aria-label="全站导航" data-testid="global-nav">
         {navigation.map(([to, label]) => {
-          const active = path===to||path.startsWith(to+'/')||(to===workbenchUrl&&path.startsWith('/me/'));
+          const active = path === to || (to !== '/' && path.startsWith(to + '/')) ||
+            (to === workbenchUrl && path.startsWith('/me/'));
           return <Link key={to} to={to} aria-label={label} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined}>
             {label}
           </Link>;
