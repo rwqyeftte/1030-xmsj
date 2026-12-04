@@ -11,11 +11,12 @@ import {hasStudySource} from './featured';
 import {saveWorkspaceText} from './workspace-cards';
 import {SourceLink,useDraft} from './ui';
 import Icon from './WorkspaceIcon';
+import EditableNoteTitle from './EditableNoteTitle';
 
-export function QuickNoteHeader({title,expand,close}:{title:string;expand:()=>void;close:()=>void}) {
+export function QuickNoteHeader({title,expand,close,rename}:{title:string;expand?:()=>void;close:()=>void;rename?:(title:string)=>boolean}) {
   return <header className="quick-note-header">
-    <h2>{title}</h2>
-    <button type="button" aria-label="打开完整卡片" title="打开完整卡片" onClick={expand}><Icon name="expand" size={16}/></button>
+    {rename?<EditableNoteTitle level={2} title={title} save={rename}/>:<h2>{title}</h2>}
+    {expand&&<button type="button" aria-label="打开完整卡片" title="打开完整卡片" onClick={expand}><Icon name="expand" size={16}/></button>}
     <button type="button" aria-label="收起卡片" title="收起卡片 (Esc)" onClick={close}><Icon name="close" size={17}/></button>
   </header>;
 }
@@ -68,13 +69,13 @@ export function QuickNotePreview({data,anchorIds,body,title}:{data:AppData;ancho
 }
 
 type ResourceDraft={body:string;paragraphId?:string;noteId?:string;revision?:number};
-type ResourceDraftProps={resource:Resource;node:BoardNode;occupied:BoardRect[];onPlaced:(node:BoardNode)=>void};
+type ResourceDraftProps={resource:Resource;node:BoardNode;occupied:BoardRect[];onPlaced:(node:BoardNode)=>void;boardCommit:(recipe:(d:AppData)=>void,message?:string)=>boolean};
 function resourceDraftKey(userId:string|null,projectId:string,resource:Resource) {
   return ['board-quick',userId,projectId,resource.id,resource.versionId].join(':');
 }
-export function LegacyResourceDraft({resource,node,occupied,onPlaced}:ResourceDraftProps) {
+export function LegacyResourceDraft({resource,node,occupied,onPlaced,boardCommit}:ResourceDraftProps) {
   const [open,setOpen]=useState(false);
-  const {data,commit,error,review}=useApp();
+  const {data,error,review}=useApp();
   const {projectId}=node;
   const related=projectSourceNotes(data,projectId,resource);
   const [draft,setDraft,clear]=useDraft<ResourceDraft|null>(resourceDraftKey(data.session.userId,projectId,resource),null);
@@ -97,7 +98,7 @@ export function LegacyResourceDraft({resource,node,occupied,onPlaced}:ResourceDr
   function place() {
     if(!draft?.body.trim()||conflict)return;
     let placed:BoardNode|undefined;
-    const ok=commit(d=>{
+    const ok=boardCommit(d=>{
       const project=assertWritable(d,projectId);
       const source=d.boardNodes.find(n=>n.id===node.id&&n.projectId===projectId&&n.boardId===node.boardId&&n.ref.kind==='resource'&&n.ref.id===resource.id);
       if(!source||!canRead(d,source.ref)||!d.resources.some(r=>r.id===resource.id&&r.versionId===resource.versionId))throw Error('资料已变更，请重新打开。');

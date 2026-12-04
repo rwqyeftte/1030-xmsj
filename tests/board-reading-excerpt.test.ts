@@ -25,6 +25,7 @@ test('空观察可以先存摘录，放上子白板复用同一摘录，同时�
     assert.equal(d.boardNodes.length,initial);
     assert.ok(d.projectMembers.some(m=>m.projectId===pid&&m.ref.id===saved.ref.id));
     const note=d.notes.find(n=>n.id===saved.ref.id)!;
+    assert.equal(note.title,'');
     assert.deepEqual(d.anchors.find(a=>a.id===note.revisions[0].anchorIds[0]),anchor);
     assert.equal(note.revisions[0].body,'');
     const placed=saveBoardExcerpt(d,source,resource,anchor,{title:'',body:''},'board',[source],note.id);
@@ -57,7 +58,7 @@ test('白板摘录的标题、笔记正文与所选原文各自保存，既有�
   const unnamed=saveBoardExcerpt(d,source,resource,anchor,{title:'',body},'board',[source]);
   const named=saveBoardExcerpt(d,source,resource,anchor,{title:'商品怎样进入日常',body},'library',[source]);
   assert.notEqual(unnamed.ref.id,named.ref.id);
-  assert.equal(d.notes.find(n=>n.id===unnamed.ref.id)?.title,'热水瓶');
+  assert.equal(d.notes.find(n=>n.id===unnamed.ref.id)?.title,'');
   const stored=d.notes.find(n=>n.id===named.ref.id)!;
   assert.equal(stored.title,'商品怎样进入日常');
   assert.equal(stored.revisions[0].body,body);

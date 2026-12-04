@@ -85,3 +85,6 @@
   -webkit-line-clamp:2;margin:2px 0 7px;color:#58645a;font-size:13px;
 }
 .knowledge-desk .board-node.note .board-quote-credit {font-size:11px;line-height:1.45;color:#647369;}
+
+.research-board .board-footline .board-history-controls {gap:1px;}
+.research-board .board-history-controls button:disabled {opacity:.38;cursor:default;}

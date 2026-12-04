@@ -43,6 +43,7 @@ try {
   await page.mouse.up();
   await reader.getByRole('button',{name:'摘录选段'}).click();
   await expect(observation).toBeFocused();
+  await composer.getByRole('textbox',{name:/^卡片标题/}).fill('产品图版的轮廓');
   await observation.fill('第 2 页图版中的产品轮廓。');
   await composer.getByRole('button',{name:'收起摘录'}).click();
   await expect(reader.locator('.pdf-zoom')).toHaveText('125%');

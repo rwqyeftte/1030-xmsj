@@ -1,8 +1,8 @@
 import {useMemo,useState} from 'react';
 import type {ObjectRef} from '../contracts/domain';
 import {Link,SourceLink,nav,useLocation} from './ui';
-import {placeNode,uid,useApp} from './store';
-import {projectTitle} from './presentation';
+import {anchorLabel,placeNode,uid,useApp} from './store';
+import {noteLinkLabel,projectTitle} from './presentation';
 import {cardLocations,whiteboardPath} from './whiteboards';
 import {canvasUrl} from './workbench-navigation';
 import {MaterialImage} from './BoardMaterials';
@@ -77,7 +77,7 @@ function Detail({card,cards,projectId,boardId,onOpen}:{card:WorkspaceCard;cards:
     <div className="cw-detail-top"><span>{card.type}</span>{editable&&!editing&&<button className="cw-subtle" onClick={()=>setEditing(true)}>编辑卡片</button>}</div>
     {editing?<WorkspaceCardEditor draftKey={cardKey(card.ref)} initialTitle={card.title} initialBody={card.body} cards={cards} editing={card.ref}
       onSave={save} onCancel={()=>setEditing(false)}/>:<>
-      <h2>{card.title}</h2><CardTags card={card}/>
+      {card.title&&<h2>{card.title}</h2>}<CardTags card={card}/>
       {preview&&resource&&<MaterialImage resource={resource}/>}
       {card.anchors.map(a=><div key={a.id} className="cw-source">{anchorQuote(a)&&<blockquote>{anchorQuote(a)}</blockquote>}
         <SourceLink anchorId={a.id}/></div>)}
@@ -86,7 +86,7 @@ function Detail({card,cards,projectId,boardId,onOpen}:{card:WorkspaceCard;cards:
     </>}
     <BoardPlacement card={card} projectId={projectId} boardId={boardId}/>
     {backlinks.length>0&&<section className="cw-property"><h3>反向链接 <small>{backlinks.length}</small></h3>
-      {backlinks.map(other=><button className="cw-reference" key={cardKey(other.ref)} onClick={()=>onOpen(other.ref)}>{other.title}</button>)}</section>}
+      {backlinks.map(other=><button className="cw-reference" key={cardKey(other.ref)} onClick={()=>onOpen(other.ref)}>{noteLinkLabel(other.title,other.body)}</button>)}</section>}
     {editable&&!editing&&<footer className="cw-detail-footer"><button onClick={()=>{
       if(commit(d=>updateCardTrash(d,card.ref,new Date().toISOString()),'已移入卡片回收站'))nav(trashUrl);
     }}>移入回收站</button></footer>}
@@ -169,9 +169,10 @@ function CardTrash() {
     <div className="cw-results">{filtered.length?<ul className="cw-trash-list">{filtered.map(card=>{
       const idea=card.ref.kind==='idea'?data.ideas.find(i=>i.id===card.ref.id):undefined;
       const archived=idea&&data.projects.find(p=>p.id===idea.projectId)?.status==='archived';
-      return <li key={cardKey(card.ref)}><div><strong>{card.title}</strong>
+      const label=noteLinkLabel(card.title,card.body);
+      return <li key={cardKey(card.ref)}><div><strong>{label}</strong>
         <small>{card.type} · {new Date(card.trashedAt!).toLocaleDateString('zh-CN')} 移入</small></div>
-        {archived?<small>项目归档中</small>:<button aria-label={'恢复 '+card.title} onClick={()=>commit(d=>updateCardTrash(d,card.ref,null),'卡片已恢复')}>恢复</button>}
+        {archived?<small>项目归档中</small>:<button aria-label={'恢复 '+label} onClick={()=>commit(d=>updateCardTrash(d,card.ref,null),'卡片已恢复')}>恢复</button>}
       </li>;
     })}</ul>:<p className="cw-empty">{query?'没有匹配的卡片':'回收站是空的'}</p>}</div>
   </section>;
@@ -219,7 +220,8 @@ function CardCollection({app,projectId,boardId,initialRef,initialTag,onOpenCard}
           onClick={()=>open(card.ref)} onDoubleClick={()=>onOpenCard?.(card.ref)}>
           <span className="cw-type">{card.type}</span>
           {card.ref.kind==='resource'&&card.type==='图片'&&<MaterialImage resource={data.resources.find(r=>r.id===card.ref.id)!}/>}
-          <strong>{card.title}</strong><span className="cw-tile-copy">{card.anchors.map(anchorQuote).filter(Boolean)[0]??displayCardBody(card.body)}</span>
+          {card.title&&<strong>{card.title}</strong>}
+          <span className="cw-tile-copy">{card.anchors.map(anchorQuote).find(Boolean)||displayCardBody(card.body)||(card.anchors[0]&&anchorLabel(card.anchors[0]))}</span>
           <span className="cw-tile-tags">{tags.filter(t=>t.cards.some(ref=>sameCard(ref,card.ref))).map(t=><small key={t.id}># {t.name}</small>)}</span>
         </button>)}</div>}
         {!filtered.length&&<p className="cw-empty">{term||type?'没有匹配的卡片':app==='inbox'?'收件箱已清空':app==='highlights'?'保存的原文摘录会出现在这里':'这里还没有卡片'}</p>}

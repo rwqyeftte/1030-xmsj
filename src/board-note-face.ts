@@ -53,10 +53,8 @@ export function boardNoteFace(data:AppData,ref:ObjectRef) {
   }
   const available=!!source&&hasSourceContent(source);
   const excerpt=source&&available?anchorQuote(source.anchor)?.trim():'';
-  const onlyQuote=!body&&!!excerpt&&matchesExcerptTitle(title,excerpt);
-  // The stored title stays intact even when it happens to match the start of a paragraph.
   const redundantBody=body===title.trim()&&Array.from(body).length<=32;
-  const quote=excerpt&&!matchesExcerptTitle(title,excerpt)&&!oneLine(body).includes(oneLine(excerpt))?excerpt:undefined;
-  return {title,heading:onlyQuote?excerpt:title,body:redundantBody?'':body,quoteHeading:onlyQuote,
+  const quote=excerpt&&oneLine(title)!==oneLine(excerpt)&&!oneLine(body).includes(oneLine(excerpt))?excerpt:undefined;
+  return {title,current:revision.revision===note.currentRevision,body:redundantBody?'':body,
     quote,source,available,location:source?sourceLocation(source.anchor):undefined,hasAnchor:revision.anchorIds.length>0};
 }

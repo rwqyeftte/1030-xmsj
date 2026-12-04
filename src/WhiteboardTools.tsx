@@ -38,6 +38,7 @@ interface ShortcutActions {
   find:()=>void;
   selectAll:()=>void;
   dismiss:()=>void;
+  remove?:()=>void;
   active:boolean;
 }
 export function useWhiteboardShortcuts(actions:ShortcutActions) {
@@ -59,7 +60,8 @@ export function useWhiteboardShortcuts(actions:ShortcutActions) {
         else if (key==='y')run=()=>options.undo(true);
         else if (key==='a')run=options.selectAll;
       } else if(!mod&&!event.altKey) {
-        if(key==='n')run=options.write;
+        if(key==='delete'||key==='backspace')run=options.remove;
+        else if(key==='n')run=options.write;
         else if(event.shiftKey&&event.code==='Digit1')run=options.fit;
         else if(event.shiftKey&&event.code==='Digit2')run=options.fitSelected;
         else if(key==='escape')run=options.dismiss;

@@ -17,7 +17,7 @@ export async function canvasFocusJourney(browser,base,capture) {
   const back=dialog.getByRole('button',{name:'返回白板',exact:true});
   const imageTitle='金龙牌热水瓶广告';
   const noteBody='左侧的热水瓶斜向右上方，瓶底下画着一条龙。';
-  const noteTitle=imageTitle+' · 局部摘录';
+  const noteTitle='瓶底与龙纹';
   async function addFromDrawer(type,title) {
     if(!await drawer.isVisible())await page.getByRole('button',{name:'资料与摘录',exact:true}).click();
     await drawer.getByRole('button',{name:type,exact:true}).click();
@@ -63,6 +63,7 @@ export async function canvasFocusJourney(browser,base,capture) {
     await page.mouse.move(image.x+image.width*.51,image.y+image.height*.9,{steps:12});
     await page.mouse.up();
     await expect(observation).toBeFocused();
+    await dialog.getByRole('textbox',{name:/^卡片标题/}).fill(noteTitle);
     await observation.fill(noteBody);
     await back.click();
     await expect(imageCard).toBeFocused();
@@ -104,13 +105,14 @@ export async function canvasFocusJourney(browser,base,capture) {
     await expect(dialog).toHaveCount(0);
     const whole=(await state()).notes.find(n=>!firstState.notes.some(old=>old.id===n.id));
     expect(whole.revisions.at(-1).body).toBe('');
-    const copy=page.getByRole('button',{name:'选择节点 '+whole.title,exact:true});
+    const wholeNode=(await state()).boardNodes.find(n=>n.ref.kind==='note'&&n.ref.id===whole.id);
+    const copy=page.getByTestId('board-node-'+wholeNode.id);
     await expect(copy).toHaveAttribute('aria-pressed','true');
     if(await drawer.isVisible())await drawer.getByRole('button',{name:'收起资料与摘录'}).click();
     await page.getByRole('button',{name:'适应画布',exact:true}).click();
     await note.hover();
     await note.locator('.board-connect-port').dragTo(copy);
-    const connector=page.getByRole('button',{name:'普通连线：'+noteTitle+' — '+whole.title,exact:true});
+    const connector=page.getByRole('button',{name:new RegExp('^普通连线：'+noteTitle+' — ')});
     await connector.press('Enter');
     const relationForm=page.getByRole('form',{name:'建立研究关系'});
     await relationForm.getByText('添加研究关系',{exact:true}).click();
@@ -133,7 +135,7 @@ export async function canvasFocusJourney(browser,base,capture) {
     await expect(note).toBeFocused();
     expect(await transform()).toEqual(noteTransform);
     expect((await state()).notes.find(n=>n.id===saved.id).currentRevision).toBe(saved.currentRevision);
-    await note.getByRole('heading').dblclick();
+    await note.getByText(noteBody,{exact:true}).dblclick();
     await expect(body).toHaveValue(edited);
     if(capture)await capture(page,'03-excerpt');
     await done.click();
@@ -141,7 +143,7 @@ export async function canvasFocusJourney(browser,base,capture) {
     const revision=(await state()).notes.find(n=>n.id===saved.id).revisions.at(-1);
     expect(revision.body).toBe(edited);expect(revision.anchorIds).toEqual(anchors);
     await page.reload();
-    await note.getByRole('heading').dblclick();
+    await note.getByText(edited,{exact:true}).dblclick();
     await expect(body).toHaveValue(edited);
     await fold.click();
     await note.press('Space');
@@ -184,12 +186,12 @@ export async function canvasFocusJourney(browser,base,capture) {
     await dialog.getByText('继续上次草稿',{exact:true}).click();
     await expect(dialog.getByLabel('卡片正文',{exact:true})).toHaveValue('旧草稿中留存的观察');
     await dialog.getByRole('button',{name:'保存到白板',exact:true}).click();
-    const recoveredTitle=Array.from(originalParagraph.text).slice(0,32).join('');
-    const recovered=page.getByRole('button',{name:'选择节点 '+recoveredTitle,exact:true});
+    const recoveredState=await state();
+    const recoveredNote=recoveredState.notes.find(n=>n.revisions.at(-1).body==='旧草稿中留存的观察');
+    const recoveredNode=recoveredState.boardNodes.find(n=>n.ref.kind==='note'&&n.ref.id===recoveredNote.id);
+    const recovered=page.getByTestId('board-node-'+recoveredNode.id);
     await expect(recovered).toHaveAttribute('aria-pressed','true');
     await expect(recovered.getByText('旧草稿中留存的观察',{exact:true})).toBeVisible();
-    const recoveredState=await state();
-    const recoveredNote=recoveredState.notes.find(n=>n.title===recoveredTitle);
     const recoveredAnchor=recoveredState.anchors.find(a=>a.id===recoveredNote.revisions[0].anchorIds[0]);
     expect(recoveredAnchor.paragraphId).toBe(originalParagraph.id);
     expect(recoveredState.edgeBindings).toHaveLength(baseline.edgeBindings.length+1);

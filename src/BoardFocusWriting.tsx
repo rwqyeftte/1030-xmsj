@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {AppData,BoardNode,ObjectRef} from '../contracts/domain';
-import {QuickNoteForm,QuickNoteSources,QuickNotePreview} from './BoardQuickNote';
+import {QuickNoteForm,QuickNoteHeader,QuickNoteSources,QuickNotePreview} from './BoardQuickNote';
 import {ideaTitleFromBody} from './board-idea-text';
 import {BoardNoteSources} from './BoardNoteDetail';
 import {SummaryProvenance} from './BoardSummary';
@@ -11,15 +11,16 @@ import './BoardFocusWriting.css';
 
 type CardText={title:string;body:string;revision?:number};
 type WritingDraft={title:string;body:string;base:CardText};
-type Save=(recipe:(d:AppData)=>void,message:string)=>boolean;
+type Save=(recipe:(d:AppData)=>void,message?:string)=>boolean;
 interface Props {
   node:BoardNode;
   projectId:string;
   boardId?:string;
   readonly:boolean;
   finishQuick?:()=>void;
+  expandQuick?:()=>void;
   onLocate:(nodeId:string)=>void;
-  applyIdea?:Save;
+  boardCommit:Save;
 }
 
 function cardContents(data:AppData,ref:ObjectRef) {
@@ -41,8 +42,8 @@ function sameText(a:CardText,b:CardText) {
 }
 
 export default function BoardFocusWriting(props:Props) {
-  const {node,projectId,boardId,readonly,onLocate,applyIdea}=props;
-  const {data,commit,error}=useApp();
+  const {node,projectId,boardId,readonly,onLocate,boardCommit}=props;
+  const {data,error}=useApp();
   const saved=cardContents(data,node.ref);
   const [draft,setDraft,clearDraft]=useDraft<WritingDraft|null>('board-focus:'+data.session.userId+':'+cardKey(node.ref),null);
   const [failed,setFailed]=useState(false);
@@ -50,6 +51,7 @@ export default function BoardFocusWriting(props:Props) {
   const editable=!readonly&&!saved.previous&&(!saved.idea||data.projects.some(p=>p.id===saved.idea.projectId&&p.status==='active'));
   const text=editable&&draft?draft:saved;
   const dirty=!!draft&&(draft.title!==saved.title||draft.body!==saved.body);
+  const missingTitle=node.ref.kind==='idea'&&!text.title.trim();
   const conflict=editable&&dirty&&draft&&!sameText(draft.base,saved);
   function change(field:'title'|'body',value:string) {
     if(!saved||!editable)return;
@@ -64,9 +66,8 @@ export default function BoardFocusWriting(props:Props) {
     setDraft(null);clearDraft();setFailed(false);
   }
   function save() {
-    if(!editable||!draft||!dirty||!draft.title.trim()||conflict)return;
-    const persist=node.ref.kind==='idea'&&applyIdea?applyIdea:commit;
-    const ok=persist(d=>{
+    if(!editable||!draft||!dirty||missingTitle||conflict)return;
+    const ok=boardCommit(d=>{
       const project=assertWritable(d,projectId);
       const current=cardContents(d,node.ref);
       if(!current||current.previous||!sameText(draft.base,current))throw Error('卡片已更新，请重新查看保存的版本。');
@@ -81,18 +82,20 @@ export default function BoardFocusWriting(props:Props) {
   }
   if(props.finishQuick){
     const links=<QuickNoteSources data={data} node={node} anchorIds={saved.anchorIds}/>;
-    if(!editable)return <div className="quick-note-readonly"><small>只读{saved.previous?' · 第 '+saved.revision+' 版':''}</small><p>{displayCardBody(saved.body)}</p>{links}</div>;
-    return <QuickNoteForm body={text.body} change={value=>change('body',value)}
-      finish={dirty?save:props.finishQuick} blocked={!!conflict||!text.title.trim()}
+    const header=<QuickNoteHeader title={text.title} close={props.finishQuick} expand={props.expandQuick}
+      rename={editable&&node.ref.kind==='note'?value=>{change('title',value);return true;}:undefined}/>;
+    if(!editable)return <>{header}<div className="quick-note-readonly"><small>只读{saved.previous?' · 第 '+saved.revision+' 版':''}</small><p>{displayCardBody(saved.body)}</p>{links}</div></>;
+    return <>{header}<QuickNoteForm body={text.body} change={value=>change('body',value)}
+      finish={dirty?save:props.finishQuick} blocked={!!conflict||missingTitle}
       source={links} label={saved.anchorIds.length?'我的笔记':undefined} preview={<QuickNotePreview data={data} anchorIds={saved.anchorIds} body={text.body} title={text.title}/>}
       problem={conflict?<><span>卡片已有新版本。</span> <button type="button" onClick={reset}>载入已保存内容</button></>
-        :!text.title.trim()?'请在完整卡片里填写标题。':failed&&(error||'保存失败，草稿已保留。')}/>;
+        :missingTitle?'请在完整卡片里填写标题。':failed&&(error||'保存失败，草稿已保留。')}/></>;
   }
   const sources=<BoardNoteSources data={data} projectId={projectId} nodeId={node.id} anchorIds={saved.anchorIds} visibleText={[text.title,text.body]}/>;
   return <article className="board-focus-writing" aria-label={node.ref.kind==='note'?'笔记':'研究卡片'}>
     {editable?<form aria-label="编辑卡片" onSubmit={e=>{e.preventDefault();save();}}
       onKeyDown={e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();save();}}}>
-      <input className="focus-writing-title" aria-label="卡片标题" value={text.title} required
+      <input className="focus-writing-title" aria-label="卡片标题" value={text.title} required={node.ref.kind==='idea'}
         onChange={e=>change('title',e.target.value)} placeholder="卡片标题"/>
       {sources}
       <label className="focus-writing-body">{saved.anchorIds.length>0&&<span>笔记</span>}
@@ -103,7 +106,7 @@ export default function BoardFocusWriting(props:Props) {
         {conflict?<><span role="alert">这张卡片已有新版本。</span><button type="button" onClick={reset}>载入已保存内容</button></>
           :failed?<span role="alert">{error||'保存失败，草稿已保留。'}</span>
           :dirty?<small>尚未保存</small>:null}
-        <button className="primary" disabled={!dirty||!text.title.trim()||!!conflict}>保存卡片</button>
+        <button className="primary" disabled={!dirty||missingTitle||!!conflict}>保存卡片</button>
       </div>}
     </form>:<>
       <h2>{saved.title}</h2>

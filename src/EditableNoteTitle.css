@@ -1,0 +1,10 @@
+.editable-note-title {min-height:1.4em;cursor:text;border-radius:3px;}
+.editable-note-title:focus-visible {outline:2px solid #547761;outline-offset:2px;}
+.editable-note-title[data-empty]:empty:is(:hover,:focus-visible)::before {
+  content:"双击添加标题";color:#626e65;font-size:.86em;font-weight:400;
+}
+.editable-note-title input {
+  display:block;box-sizing:border-box;width:100%;min-width:0;margin:0;padding:0;
+  border:0;border-radius:2px;outline:2px solid #789681;outline-offset:2px;
+  font:inherit;line-height:inherit;color:inherit;background:white;
+}

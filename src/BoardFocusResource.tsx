@@ -1,13 +1,13 @@
 import {useLayoutEffect,useRef,useState} from 'react';
-import type {BoardNode,Resource,SourceAnchor} from '../contracts/domain';
+import type {AppData,BoardNode,Resource,SourceAnchor} from '../contracts/domain';
 import {ResourceViewer} from './Reader';
 import {hasStudySource} from './featured';
 import {paperParagraphs,type PaperView} from './paper-text';
 import {anchorLabel,useApp} from './store';
 import {Link,useDraft} from './ui';
-import {boardResourceTitle} from './presentation';
+import {boardResourceTitle,noteLinkLabel} from './presentation';
 import {projectSourceNotes} from './board-observations';
-import {excerptTitle,sameReadingLocation} from './reading-card';
+import {sameReadingLocation} from './reading-card';
 import {saveBoardExcerpt} from './board-reading-excerpt';
 import type {BoardRect} from './board-geometry';
 import './BoardFocusResource.css';
@@ -16,6 +16,7 @@ interface Props {
   resource:Resource;
   node:BoardNode;
   occupied:BoardRect[];
+  boardCommit:(recipe:(draft:AppData)=>void,message?:string)=>boolean;
   onPlaced:(node:BoardNode)=>void;
   readonly:boolean;
   showTitle?:boolean;
@@ -33,8 +34,8 @@ function quote(a:SourceAnchor) {
   return a.kind==='text'?a.quote:a.kind==='pdf'?a.selection?.quote:undefined;
 }
 
-export default function BoardFocusResource({resource,node,occupied,onPlaced,readonly,showTitle=true}:Props) {
-  const {data,commit,error,review}=useApp();
+export default function BoardFocusResource({resource,node,occupied,boardCommit,onPlaced,readonly,showTitle=true}:Props) {
+  const {data,error,review}=useApp();
   const {projectId,boardId}=node;
   const suffix=[data.session.userId,projectId,node.id,resource.versionId].join(':');
   const [position,setPosition]=useDraft<ReadingPosition>('board-reader:'+suffix,{});
@@ -50,8 +51,6 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
   const saved=notes.find(n=>n.id===session.noteId);
   const revision=saved?.revisions.find(r=>r.revision===saved.currentRevision);
   const selectedQuote=anchor&&quote(anchor);
-  const showSavedTitle=saved&&saved.title!==revision?.body.trim()&&
-    (!selectedQuote||!anchor||saved.title!==excerptTitle(resource,anchor));
   const draft=anchor&&session.drafts.find(d=>sameReadingLocation(d.anchor,anchor));
   const body=draft?.body??'';
   const title=draft?.title??'';
@@ -108,7 +107,7 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
   function save(destination:'library'|'board') {
     if(!anchor||readonly||!readable)return;
     let result:ReturnType<typeof saveBoardExcerpt>|undefined;
-    if(!commit(d=>{
+    if(!boardCommit(d=>{
       result=saveBoardExcerpt(d,node,resource,anchor,{title,body},destination,occupied,saved?.id);
     },'')){setFailed(true);return;}
     if(!result)return;
@@ -146,10 +145,10 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
       }}>
       <div className="board-clip-heading"><strong>{saved?'已保存的摘录':selectionLabel(anchor)}</strong>
         <button type="button" onClick={dismiss} title="收起摘录" aria-label="收起摘录">×</button></div>
-      {showSavedTitle&&<h3 className="board-clip-title">{saved.title}</h3>}
+      {saved?.title&&<h3 className="board-clip-title">{saved.title}</h3>}
       {selectedQuote&&<blockquote>{selectedQuote}</blockquote>}
       {!saved&&<label className="board-clip-title-field">卡片标题（可选）
-        <input value={title} placeholder="留空时按来源命名" onChange={e=>write('title',e.target.value)}/>
+        <input value={title} onChange={e=>write('title',e.target.value)}/>
       </label>}
       {saved?revision?.body&&<p className="board-clip-body">{revision.body}</p>:
         <label className="board-clip-field">笔记正文
@@ -171,7 +170,7 @@ export default function BoardFocusResource({resource,node,occupied,onPlaced,read
         {notes.map(n=>{
           const rev=n.revisions.find(r=>r.revision===n.currentRevision);
           const source=data.anchors.find(a=>rev?.anchorIds.includes(a.id)&&a.resourceId===resource.id&&a.resourceVersionId===resource.versionId);
-          return source&&<li key={n.id}><button type="button" onClick={()=>select(source,n.id)}>{n.title}</button></li>;
+          return source&&<li key={n.id}><button type="button" onClick={()=>select(source,n.id)}>{noteLinkLabel(n.title,rev?.body||quote(source)||selectionLabel(source))}</button></li>;
         })}
       </ul>
     </details>}

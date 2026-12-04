@@ -34,6 +34,25 @@ test('同一天的日记按用户唯一，共享研究笔记更新时保留原�
   assert.deepEqual(cardMentions(text),[today]);
   assert.equal(displayCardBody(text),'观察 @'+day);
 });
+test('空题名的独立笔记和摘录仍可编辑、检索、提及，导航文字不会写回笔记',()=>{
+  const d=seed(),now='2026-12-04T12:00:00Z';
+  const ref=newWorkspaceNote(d,'untitled-note',now,'   ','只写研究观察');
+  const card=workspaceCards(d).find(c=>c.ref.id===ref.id)!;
+  assert.equal(card.title,'');
+  const mention=mentionMarkup(card);
+  assert.deepEqual(cardMentions(mention),[ref]);
+  assert.equal(displayCardBody(mention),'@只写研究观察');
+  saveWorkspaceText(d,ref,'','补充研究观察',now);
+  assert.equal(d.notes.find(n=>n.id===ref.id)!.title,'');
+  const excerpt=workspaceCards(d).find(c=>c.anchors.length)!;
+  const revision=d.notes.find(n=>n.id===excerpt.ref.id)!.currentRevision;
+  saveWorkspaceText(d,excerpt.ref,'   ','',now);
+  const stored=d.notes.find(n=>n.id===excerpt.ref.id)!;
+  assert.equal(stored.title,'');
+  assert.equal(stored.currentRevision,revision+1);
+  assert.deepEqual(stored.revisions.at(-1)!.anchorIds,excerpt.anchors.map(a=>a.id));
+  assert.equal(displayCardBody(mentionMarkup(workspaceCards(d).find(c=>c.ref.id===stored.id)!)),'@无标题笔记');
+});
 test('标签不区分字母大小写，按卡片身份去重，用户间相互隔离',()=>{
   const d=seed(),ref=workspaceCards(d)[0].ref;
   const tag=createTag(d,'one','  Design  ');

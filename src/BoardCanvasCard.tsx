@@ -1,6 +1,8 @@
 import {useRef,type KeyboardEvent,type ReactNode} from 'react';
 import type {AppData, BoardNode, BoardCardColor, Idea} from '../contracts/domain';
-import {canRead} from './store';
+import {assertWritable,canRead} from './store';
+import {saveWorkspaceText} from './workspace-cards';
+import EditableNoteTitle from './EditableNoteTitle';
 import {MaterialImage} from './BoardMaterials';
 import {boardNoteFace} from './board-note-face';
 import {SourceImage} from './BoardNoteDetail';
@@ -35,11 +37,12 @@ interface Props {
   onOpenSource:()=>void;
   onOpenCard:()=>void;
   onEditCard:()=>void;
+  boardCommit?:(recipe:(d:AppData)=>void,message?:string)=>boolean;
   children?:ReactNode;
   connectionTarget?:boolean;
 }
 
-export default function BoardCanvasCard({data,node,title:nodeTitle,selected,position,zoom,onResize,onSelect,onMenu,onMove,onRemove,onOpenSource,onOpenCard,onEditCard,children,connectionTarget}:Props) {
+export default function BoardCanvasCard({data,node,title:nodeTitle,selected,position,zoom,onResize,onSelect,onMenu,onMove,onRemove,onOpenSource,onOpenCard,onEditCard,boardCommit,children,connectionTarget}:Props) {
   const {ref}=node;
   const resize=useRef<{id:number;x:number;width:number;zoom:number}|null>(null);
   const visibleColor=node.color && boardCardColors.find(color=>color.id===node.color)?.background;
@@ -50,6 +53,21 @@ export default function BoardCanvasCard({data,node,title:nodeTitle,selected,posi
   const note=ref.kind==='note'?boardNoteFace(data,ref):undefined;
   const idea=ref.kind==='idea' && canRead(data,ref)?data.ideas.find(item=>item.id===ref.id):undefined;
   const title=note?.title??(resource||idea?nodeTitle:'来源不可访问');
+  const accessibleTitle=title||'无标题笔记';
+  function renameNote(next:string,original:string) {
+    if(!boardCommit||!note)return false;
+    return boardCommit(d=>{
+      const project=assertWritable(d,node.projectId);
+      const saved=d.notes.find(n=>n.id===ref.id&&n.ownerId===d.session.userId&&!n.trashedAt);
+      const version=saved?.revisions.find(r=>r.revision===saved.currentRevision);
+      if(!saved||!version||!d.boardNodes.some(n=>n.id===node.id&&n.ref.id===saved.id)||
+        (ref.revision!==undefined&&ref.revision!==saved.currentRevision)||boardNoteFace(d,ref)?.title!==original)
+        throw Error('这张笔记已更新，请重新打开后修改标题。');
+      const now=new Date().toISOString();
+      saveWorkspaceText(d,ref,next,version.body,now);
+      project.updatedAt=now;
+    },'');
+  }
   const anchor=note?.source?.anchor;
   const source=note?.source?.resource;
   const crop=note?.available&&source&&anchor?.kind==='image'?data.contents.find(item=>item.kind==='image'&&
@@ -78,10 +96,12 @@ export default function BoardCanvasCard({data,node,title:nodeTitle,selected,posi
     } else if (event.key.startsWith('Arrow')) {
       event.preventDefault();
       onMove(event.key==='ArrowLeft'?-24:event.key==='ArrowRight'?24:0,event.key==='ArrowUp'?-24:event.key==='ArrowDown'?24:0);
-    } else if (event.key==='Delete') onRemove();
+    } else if (event.key==='Delete'||event.key==='Backspace') {
+      event.preventDefault();event.stopPropagation();onRemove();
+    }
   }
 
-  return <article tabIndex={0} role="button" aria-label={'选择节点 '+title} aria-pressed={selected} aria-keyshortcuts="Enter Control+Enter Meta+Enter Space"
+  return <article tabIndex={0} role="button" aria-label={'选择节点 '+accessibleTitle} aria-pressed={selected} aria-keyshortcuts="Enter Control+Enter Meta+Enter Space"
     className={['board-node',ref.kind,idea?.summary?'summary-node':'',selected?'selected':''].join(' ')}
     data-connect-target={connectionTarget||undefined} data-node-id={node.id} data-testid={'board-node-'+node.id}
     style={{left:position.x,top:position.y,width:node.width,backgroundColor:visibleColor}}
@@ -90,8 +110,8 @@ export default function BoardCanvasCard({data,node,title:nodeTitle,selected,posi
     onContextMenu={event=>{event.preventDefault();onMenu(event.clientX,event.clientY);}}>
     {children}
     {showImage&&<MaterialImage resource={resource} diagram={diagram?.kind==='image'?diagram:undefined}/>}
-    <header><h3 className={note?.quoteHeading?'board-excerpt-heading':undefined}>{note?.heading??title}</h3>
-      <button className="node-actions" aria-label={'卡片操作 '+title} aria-haspopup="menu" onClick={event=>{
+    <header>{note?.current&&boardCommit?<EditableNoteTitle level={3} title={title} save={renameNote}/>:<h3>{title}</h3>}
+      <button className="node-actions" aria-label={'卡片操作 '+accessibleTitle} aria-haspopup="menu" onClick={event=>{
         event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onMenu(rect.left,rect.bottom);
       }}>⋯</button>
       <button type="button" className="board-card-open" onClick={event=>{event.stopPropagation();onEditCard();}}>打开</button>
@@ -107,7 +127,7 @@ export default function BoardCanvasCard({data,node,title:nodeTitle,selected,posi
         <span className="board-quote-credit">{boardResourceTitle(source)} · {note.location}</span>
       </SourceLink>:<small className="board-quote-credit">来源暂不可访问</small>}
     </div>}
-    {onResize&&<button type="button" className="board-resize-handle" role="slider" aria-label={'调整卡片宽度 '+title}
+    {onResize&&<button type="button" className="board-resize-handle" role="slider" aria-label={'调整卡片宽度 '+accessibleTitle}
       aria-orientation="horizontal" aria-valuemin={minCardWidth} aria-valuemax={maxCardWidth} aria-valuenow={Math.round(node.width)}
       aria-valuetext={Math.round(node.width)+' 像素'} title="拖动调整卡片宽度，或使用方向键"
       onPointerDown={event=>{

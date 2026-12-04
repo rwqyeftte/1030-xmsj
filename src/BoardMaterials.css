@@ -77,5 +77,3 @@
 
 .board-library-links {display:flex;flex-wrap:wrap;gap:5px 14px;align-items:center;flex:none;padding:10px 16px;border-top:1px solid #e3e5e1;}
 .board-library-links a {white-space:nowrap;color:#445c50;font-size:13px;text-underline-offset:3px;}
-
-.board-node h3.board-excerpt-heading {display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}

@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function ReadingCanvasAction({resource,anchor,projectId,draft,noteId,onPlaced}:Props) {
-  const {data,commit,requireLogin,chooseCanvasProject}=useApp();
+  const {data,commitBoard,requireLogin,chooseCanvasProject}=useApp();
   const [lastProject,setLastProject]=useState('');
   const context=data.projects.find(p=>p.id===projectId && p.ownerId===data.session.userId);
   const query=useQuery();
@@ -34,7 +34,7 @@ export default function ReadingCanvasAction({resource,anchor,projectId,draft,not
     const pid=projectId;
     requireLogin(()=>{
       let ref:ObjectRef;
-      if (commit(d=>{ref=makeNoteRef(d,pid);placeNode(d,pid,ref,boardId);},'卡片已放到项目画布')) placed(pid,ref!);
+      if (commitBoard(pid,boardId,d=>{ref=makeNoteRef(d,pid);placeNode(d,pid,ref,boardId);},'卡片已放到项目画布')) placed(pid,ref!);
     });
   }
   return <div className="reading-canvas-action">

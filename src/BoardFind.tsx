@@ -3,6 +3,7 @@ import type {AppData,BoardNode} from '../contracts/domain';
 import {materialInfo,sourceExcerpt} from './BoardMaterials';
 import {paperParagraphs} from './paper-text';
 import {displayCardBody} from './workspace-cards';
+import {noteLinkLabel} from './presentation';
 
 const normalized=(value:string)=>value.normalize('NFKC').trim().toLocaleLowerCase();
 
@@ -30,7 +31,7 @@ export function BoardFind({data,nodes,locate,close}:{data:AppData;nodes:BoardNod
       if(content?.kind==='text')parts.push(...content.paragraphs.map(p=>p.text));
       if(record.mediaType==='paper')parts.push(...paperParagraphs(record.id).map(p=>p.text));
     }
-    return [{node,title:item.title,text:normalized(parts.join('\n'))}];
+    return [{node,title:noteLinkLabel(item.title,item.description),text:normalized(parts.join('\n'))}];
   }),[data,nodes]);
   const find=(value:string)=>{
     const term=normalized(value);

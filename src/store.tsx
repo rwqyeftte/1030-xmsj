@@ -1,3 +1,4 @@
+import {BoardHistory,type BoardCommit} from './board-history';
 import {childBoardTiles,upgradeWhiteboardLayout} from './board-layout';
 import {videoAnchorLabel} from './video-annotations';
 import {currentLocation} from './routing';
@@ -125,7 +126,7 @@ export function commitData(before:AppData,recipe:(draft:AppData)=>void,persist:(
   const draft=structuredClone(before);recipe(draft);syncEditedNotes(before,draft);guardArchived(before,draft);persist(JSON.stringify(draft));return draft;
 }
 type CanvasDestination={makeNoteRef:(data:AppData,projectId:string)=>ObjectRef;onPlaced:(projectId:string,ref:ObjectRef)=>void};
-type Ctx={chooseCanvasProject:(destination:CanvasDestination)=>void;data:AppData;commit:(recipe:(draft:AppData)=>void,message?:string)=>boolean;status:string;error:string;notify:(msg:string)=>void;requireLogin:(action:()=>void)=>void;openProjectPicker:(refs:ObjectRef[])=>void;saveResource:(id:string)=>void;openCollectionPicker:(refs:ObjectRef[])=>void;review:string;reviewId:string;reviewState:string;reset:()=>void};
+type Ctx={commitBoard:(projectId:string,boardId:string|undefined,recipe:Parameters<BoardCommit>[0],message?:string)=>boolean; boardSteps:(projectId:string,boardId?:string)=>{undo:number;redo:number}; replayBoard:(projectId:string,boardId:string|undefined,redo:boolean)=>boolean; chooseCanvasProject:(destination:CanvasDestination)=>void;data:AppData;commit:(recipe:(draft:AppData)=>void,message?:string)=>boolean;status:string;error:string;notify:(msg:string)=>void;requireLogin:(action:()=>void)=>void;openProjectPicker:(refs:ObjectRef[])=>void;saveResource:(id:string)=>void;openCollectionPicker:(refs:ObjectRef[])=>void;review:string;reviewId:string;reviewState:string;reset:()=>void};
 function createAppContext() {
   if(!import.meta.env?.DEV)return createContext<Ctx|null>(null);
   // Vite can load the store again under a new URL after the provider mounts.
@@ -145,6 +146,7 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   const [picker,setPicker]=useState<{type:'project'|'collection';refs:ObjectRef[];canvas?:CanvasDestination}|null>(null);
   const [target,setTarget]=useState('');const [newName,setNewName]=useState('');const [alsoPlace,setAlsoPlace]=useState(false);const [localError,setLocalError]=useState('');
   const serialized=useRef('');
+  const boardHistory=useRef(new BoardHistory());
   function load(id:string):AppData {
     try {const store=id?sessionStorage:localStorage;const raw=store.getItem(id?`${STORAGE_KEY}:review:${id}`:STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed.schemaVersion===1&&Array.isArray(parsed.resources)){
       if(id)return upgradeWhiteboardLayout(parsed);
@@ -167,6 +169,29 @@ export function AppProvider({children}:{children:React.ReactNode}) {
       current.current=draft;serialized.current=raw;setData(draft);setStatus('saved');setError('');setNotice(message);return true;
     } catch(e) {setNotice('');setError(e instanceof Error?e.message:'保存失败，草稿未丢弃。');setStatus('error');return false;}
   };
+  const historyKey=(pid:string,boardId?:string)=>JSON.stringify([current.current.session.userId,reviewId,pid,boardId]);
+  function commitBoard(pid:string,boardId:string|undefined,recipe:Parameters<BoardCommit>[0],message?:string) {
+    const before=current.current;
+    const ok=commit(d=>{
+      const project=assertWritable(d,pid);
+      if(boardId&&!d.whiteboards?.some(b=>b.projectId===pid&&b.id===boardId))throw Error('白板不存在。');
+      recipe(d);
+      project.updatedAt=new Date().toISOString();
+    },message);
+    if(ok)boardHistory.current.record(historyKey(pid,boardId),before,current.current);
+    return ok;
+  }
+  function boardSteps(pid:string,boardId?:string) {
+    const stack=boardHistory.current.get(historyKey(pid,boardId));
+    return {undo:stack.undo.length,redo:stack.redo.length};
+  }
+  function replayBoard(pid:string,boardId:string|undefined,redo:boolean) {
+    return boardHistory.current.replay(historyKey(pid,boardId),redo,(recipe,message)=>commit(d=>{
+      const project=assertWritable(d,pid);
+      if(boardId&&!d.whiteboards?.some(b=>b.projectId===pid&&b.id===boardId))throw Error('白板已移除。');
+      recipe(d);project.updatedAt=new Date().toISOString();
+    },message));
+  }
   const requireLogin=(action:()=>void)=>{if(current.current.session.userId)action();else{pending.current=action;setLogin(true);}};
   const openPicker=(type:'project'|'collection',refs:ObjectRef[],canvas?:CanvasDestination)=>requireLogin(()=>{
     const d=current.current;
@@ -182,12 +207,13 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   const saveResource=(id:string)=>requireLogin(()=>commit(d=>{if(!canRead(d,{kind:'resource',id}))throw new Error('资料不可访问。');if(!d.personalSaves.some(s=>s.userId===d.session.userId&&s.resourceId===id))d.personalSaves.push({userId:d.session.userId!,resourceId:id,savedAt:new Date().toISOString()});},'已保存到我的资料。'));
   const reset=async()=>{
     if(!window.confirm('重置本应用演示资料、笔记、项目和草稿？只清理文献研究中心的存储，不影响其他网站和原始任务文件。'))return;
-    try {await new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase('literature-center-imports-v1');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('本地文件仓库重置失败'));req.onblocked=()=>reject(new Error('本地文件仓库仍被其他标签页使用，请关闭其他标签页后重试。'));});for(const storage of [localStorage,sessionStorage]){Object.keys(storage).filter(k=>k.startsWith('literature-center:')).forEach(k=>storage.removeItem(k));}const next=reviewId?makeReviewData(reviewId):structuredClone(seed) as AppData;current.current=next;setData(next);setStatus('idle');setError('');setNotice('已重置本应用演示数据。');}catch(e){setError(String(e));}
+    try {await new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase('literature-center-imports-v1');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('本地文件仓库重置失败'));req.onblocked=()=>reject(new Error('本地文件仓库仍被其他标签页使用，请关闭其他标签页后重试。'));});for(const storage of [localStorage,sessionStorage]){Object.keys(storage).filter(k=>k.startsWith('literature-center:')).forEach(k=>storage.removeItem(k));}const next=reviewId?makeReviewData(reviewId):structuredClone(seed) as AppData;boardHistory.current.clear();current.current=next;setData(next);setStatus('idle');setError('');setNotice('已重置本应用演示数据。');}catch(e){setError(String(e));}
   };
   const confirmPicker=()=>{
     if(!picker)return;if(!target&&!newName.trim()){setLocalError('请选择目标或输入新名称。');return;}
     let pid=target;let added=0;let existing=0;
     let placement:ReturnType<typeof placeNode>|undefined;
+    const before=current.current;
     const ok=commit(d=>{
       if(newName.trim()) {pid=uid(picker.type);if(picker.type==='project'){d.projects.push({id:pid,ownerId:d.session.userId!,title:newName.trim(),question:'',status:'active',updatedAt:new Date().toISOString(),isDemo:true});d.boardViews.push({projectId:pid,x:0,y:0,zoom:1,selectedNodeIds:[],mode:'overview',view:'board'});}else d.collections.push({id:pid,ownerId:d.session.userId!,title:newName.trim(),description:'',members:[],revision:1});}
       if(picker.canvas) placement=placeNode(d,pid,picker.canvas.makeNoteRef(d,pid));
@@ -203,11 +229,12 @@ export function AppProvider({children}:{children:React.ReactNode}) {
       }
       added=picker.refs.length-existing;
     });
+    if(ok && picker.type==='project' && (picker.canvas||alsoPlace))boardHistory.current.record(historyKey(pid),before,current.current);
     if(ok&&picker.canvas&&placement){setNotice('卡片已放到项目画布');picker.canvas.onPlaced(pid,placement.ref);setPicker(null);return;}
     if(ok){setNotice(`${picker.type==='project'?'项目':'收藏夹'}：新增 ${added} 项，已有 ${existing} 项。${picker.type==='project'&&!alsoPlace?'资料已进入项目文件，尚未新增画布摆放。':''}`);setPicker(null);}
   };
   const displayedData=useMemo(()=>reviewId?data:withCourseFiles(data),[data,reviewId]);
-  const value:Ctx={chooseCanvasProject:destination=>openPicker('project',[],destination),data:displayedData,commit,status,error,notify:setNotice,requireLogin,openProjectPicker:refs=>openPicker('project',refs),saveResource,openCollectionPicker:refs=>openPicker('collection',refs),review:reviewId,reviewId,reviewState:review,reset};
+  const value:Ctx={commitBoard,boardSteps,replayBoard,chooseCanvasProject:destination=>openPicker('project',[],destination),data:displayedData,commit,status,error,notify:setNotice,requireLogin,openProjectPicker:refs=>openPicker('project',refs),saveResource,openCollectionPicker:refs=>openPicker('collection',refs),review:reviewId,reviewId,reviewState:review,reset};
   return <Context.Provider value={value}>{children}
     {reviewId&&!cases.cases.some(c=>c.id===reviewId)&&<div className="notice" role="alert">无法识别评审状态“{reviewId}”。当前使用隔离演示数据，不影响默认保存。<Link to="/__review">返回评审目录选择有效状态</Link></div>}
     {notice&&<div className="app-toast" role="status"><span>{notice}</span><button aria-label="关闭反馈" onClick={()=>setNotice('')}>×</button></div>}

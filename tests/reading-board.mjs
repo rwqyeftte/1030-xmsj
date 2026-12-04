@@ -61,7 +61,7 @@ export async function readingBoardJourney(browser,base,inspect){
     await panel.getByRole('button',{name:'返回白板',exact:true}).click();
     await expect(panel).toHaveCount(0);
     const inline=page.getByTestId('inplace-card');
-    await node.getByRole('heading',{name:title}).dblclick();
+    await node.getByText(observation,{exact:true}).dblclick();
     await expect(inline.getByRole('textbox',{name:'卡片正文',exact:true})).toHaveValue(observation);
     await expect(inline.getByRole('blockquote')).toHaveText(quote);
     await inline.getByRole('link',{name:/^回到原文/}).click();

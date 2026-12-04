@@ -16,7 +16,7 @@ import BoardCanvasCard,{ideaLabels} from './BoardCanvasCard';
 import BoardFocusDialog from './BoardFocusDialog';
 import BoardInPlaceCard,{inPlaceFrame} from './BoardInPlaceCard';
 import BoardFocusWriting from './BoardFocusWriting';
-import {QuickNoteHeader,LegacyResourceDraft} from './BoardQuickNote';
+import {LegacyResourceDraft} from './BoardQuickNote';
 import BoardFocusResource from './BoardFocusResource';
 import {createPortal} from 'react-dom';
 import Icon from './WorkspaceIcon';
@@ -27,7 +27,7 @@ import {childBoardTiles} from './board-layout';
 import ChildBoardCard from './ChildBoardCard';
 import {cardLocations} from './whiteboards';
 import {addConnector,plainConnector,addResearchConnection} from './board-connectors';
-import {boardChanges,replayBoardChange,type BoardChange} from './board-history';
+import {deleteBoardPlacements} from './board-delete';
 import {FreeObject,FreeObjectEditor,type ObjectDraft} from './BoardFreeObjects';
 import {useBoardDirectTools} from './BoardDirectTools';
 import type {Point} from './board-geometry';
@@ -44,7 +44,7 @@ export default function Board(){
  return <ProjectBoard key={pathname+'@'+(boardId??'')} pathname={pathname} boardId={boardId}/>;
 }
 function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
- const {data,commit,error,review,notify}=useApp();const q=useQuery();const pid=pathname.split('/')[3];const project=data.projects.find(p=>p.id===pid&&p.ownerId===data.session.userId);
+ const {data,commit,commitBoard,boardSteps,replayBoard,error,review,notify}=useApp();const q=useQuery();const pid=pathname.split('/')[3];const project=data.projects.find(p=>p.id===pid&&p.ownerId===data.session.userId);
  const nodes=data.boardNodes.filter(n=>n.projectId===pid && n.boardId===boardId && !isWorkspaceCardTrashed(data,n.ref));
  const members=data.projectMembers.filter(m=>m.projectId===pid && !isWorkspaceCardTrashed(data,m.ref));
  const saved=data.boardViews.find(b=>b.projectId===pid && b.boardId===boardId);
@@ -65,30 +65,24 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  },[pid,project?.ownerId,project?.status,data.session.userId,review,view,boardId]);
  const [search,setSearch]=useState('');const [fileFilter,setFileFilter]=useState('all');const [fileOpen,setFileOpen]=useState(()=>!window.matchMedia("(max-width: 760px)").matches);
  const [modal,setModal]=useState('');const [title,setTitle]=useState('');const [reason,setReason]=useState('');const [relType,setRelType]=useState('compare');const [target,setTarget]=useState(nodes[1]?.id||'');
- const [history,setHistory]=useState<BoardChange[]>([]);const [future,setFuture]=useState<BoardChange[]>([]);
+ const steps=boardSteps(pid,boardId);
+ const beforeReplay=useRef<Set<string>|null>(null);
  const [cardMenu,setCardMenu]=useState<{x:number;y:number;nodeId:string;ids:string[]}|null>(null);
  const [inspectedRelationId,setInspectedRelationId]=useState<string|null>(null);
  const inspectedRelation=data.relations.find(r=>r.projectId===pid&&r.id===inspectedRelationId);
  const [summaryIds,setSummaryIds]=useState<string[]|null>(null);
  const [pending,setPending]=useState<((d:AppData)=>void)|null>(null);const [removeId,setRemoveId]=useState('');
  const readonly=project?.status==='archived';const sel=nodes.find(n=>n.id===selected[0]);const resource=sel?.ref.kind==='resource'&&canRead(data,sel.ref)?data.resources.find(r=>r.id===sel.ref.id):null;
- const objTitle=(ref:ObjectRef)=>{if(!canRead(data,ref))return;if(ref.kind==='resource'){const r=data.resources.find(r=>r.id===ref.id);return r?boardResourceTitle(r):undefined;}return ref.kind==='note'?data.notes.find(n=>n.id===ref.id)?.title:data.ideas.find(i=>i.id===ref.id)?.title;};
+ const objTitle=(ref:ObjectRef)=>{if(!canRead(data,ref))return;if(ref.kind==='resource'){const r=data.resources.find(r=>r.id===ref.id);return r?boardResourceTitle(r):undefined;}const card=ref.kind==='note'?data.notes.find(n=>n.id===ref.id):data.ideas.find(i=>i.id===ref.id);
+   return card?card.title.trim()||'无标题笔记':undefined;};
  function apply(fn:(d:AppData)=>void,msg='工作版已保存在本机',queueRetry=true){
    if(readonly){notify('归档项目只读，请先在工作台恢复');return false;}
-   let change:BoardChange=[];
-   const ok=commit(d=>{
-     if(d.projects.find(p=>p.id===pid)?.status==='archived')throw Error('项目只读');
-     fn(d);
-     const project=d.projects.find(p=>p.id===pid);
-     if(project)project.updatedAt=new Date().toISOString();
-     change=boardChanges(data,d);
-   },msg);
-   if(ok){
-     if(change.length){setHistory(h=>[...h.slice(-19),change]);setFuture([]);}
-     setPending(null);
-   }else if(queueRetry)setPending(()=>fn);
+   const ok=commitBoard(pid,boardId,fn,msg);
+   if(ok)setPending(null);
+   else if(queueRetry)setPending(()=>fn);
    return ok;
  }
+ function boardCommit(fn:(d:AppData)=>void,message?:string){return apply(fn,message,false);}
  function updateView(v=view,m=mode,s=selected) {
    const params=new URLSearchParams(currentLocation().search);
    if(boardId)params.set('boardId',boardId);
@@ -118,11 +112,23 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
    },'');
  }
  function undo(redo=false) {
-   const change=(redo?future:history).at(-1);
-   if(!change || readonly)return;
-   if(!commit(d=>replayBoardChange(d,change,redo),redo?'已重做':'已撤销'))return;
-   if(redo){setFuture(f=>f.slice(0,-1));setHistory(h=>[...h,change]);}
-   else{setHistory(h=>h.slice(0,-1));setFuture(f=>[...f,change]);}
+   if(!readonly && replayBoard(pid,boardId,redo))beforeReplay.current=new Set(nodes.map(n=>n.id));
+ }
+ useLayoutEffect(()=>{
+   const prior=beforeReplay.current;
+   if(!prior)return;
+   beforeReplay.current=null;
+   const restored=nodes.filter(n=>!prior.has(n.id)).map(n=>n.id);
+   const next=restored.length?restored:selected.filter(id=>nodes.some(n=>n.id===id));
+   if(restored.length || next.length!==selected.length)updateView('board','overview',next);
+ },[data]);
+ function removePlacements(ids:string[]) {
+   if(readonly||!ids.length)return;
+   if(apply(d=>deleteBoardPlacements(d,pid,boardId,ids),'已从白板删除')){
+     setCardMenu(null);
+     updateView('board','overview',[]);
+     canvasRef.current?.focus({preventScroll:true});
+   }
  }
  function selectCard(id:string,shift:boolean) {
    if(linkStart){
@@ -346,7 +352,7 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
    });
  }
  useWhiteboardShortcuts({active:view==='board'&&mode==='overview'&&!modal&&!more&&!cardMenu&&!canvasMenu&&!summaryIds&&!direct.editing&&!objectDraft,
-   write:writeCard,find:openFind,undo,fit,fitSelected:fitSelection,selectAll:()=>updateView('board','overview',nodes.map(node=>node.id)),
+   write:writeCard,find:openFind,undo,remove:selected.length&&!readonly?()=>removePlacements(selected):undefined,fit,fitSelected:fitSelection,selectAll:()=>updateView('board','overview',nodes.map(node=>node.id)),
    dismiss:()=>{if(findOpen){closeFind();return;}setLinkStart(null);updateView('board','overview',[]);}});
  function openCanvasMenu(event:React.MouseEvent<HTMLDivElement>) {
    if ((event.target as Element).closest('[data-node-id],[data-board-object],[data-board-ui],form,.edge-action,[data-section-handle]'))return;
@@ -427,13 +433,12 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  const cardTitle=sel?objTitle(sel.ref)||'卡片':'';
  const occupied=[...renderedNodes,...childTiles];
  const content=sel&&(inPlace||focused)?<>
-   {quick&&<QuickNoteHeader title={cardTitle} expand={()=>openCard(sel)} close={closePanel}/>}
    {resource?<div key={sel.id}>
-     <BoardFocusResource resource={resource} node={sel} occupied={occupied} onPlaced={locate} readonly={readonly||mode==='look'}/>
-     {!readonly&&mode!=='look'&&<LegacyResourceDraft resource={resource} node={sel} occupied={occupied} onPlaced={locate}/>}
+     <BoardFocusResource boardCommit={boardCommit} resource={resource} node={sel} occupied={occupied} onPlaced={locate} readonly={readonly||mode==='look'}/>
+     {!readonly&&mode!=='look'&&<LegacyResourceDraft boardCommit={boardCommit} resource={resource} node={sel} occupied={occupied} onPlaced={locate}/>}
    </div>:
      <BoardFocusWriting key={sel.id} node={sel} projectId={pid} boardId={boardId} finishQuick={quick?closePanel:undefined} readonly={readonly||mode==='look'}
-       applyIdea={(change,message)=>apply(change,message,false)} onLocate={id=>{const node=nodes.find(n=>n.id===id);if(node)locate(node);}}/>}
+       boardCommit={boardCommit} expandQuick={quick?()=>openCard(sel):undefined} onLocate={id=>{const node=nodes.find(n=>n.id===id);if(node)locate(node);}}/>}
  </>:null;
  const placements=focused?cardLocations(data,focused.ref):[];
  const boardControls=<div className="simple-board-tools" aria-label="白板操作" data-testid="board-mode">
@@ -445,8 +450,6 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
      <button ref={moreButton} aria-label="更多" aria-expanded={more} aria-controls="board-more-options" title="更多" onClick={()=>setMore(!more)}><Icon name="more" size={18}/></button>
      {more&&<div className="board-more-options" id="board-more-options" onClick={event=>{if((event.target as Element).closest('button,a'))setMore(false);}}>
        <button onClick={openFind}>查找当前白板</button>
-       <button disabled={readonly||!history.length} onClick={()=>undo()}>撤销</button>
-       <button disabled={readonly||!future.length} onClick={()=>undo(true)}>重做</button>
      </div>}
    </div>}
  </div>;
@@ -488,11 +491,11 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  {renderedNodes.map(n=>inPlace&&n.id===sel?.id?
    <BoardInPlaceCard key={n.id} node={n} title={cardTitle} width={inPlace.width}
      maxHeight={inPlace.maxHeight} zoom={displayViewport.zoom} close={closePanel}>{content}</BoardInPlaceCard>:
-   <BoardCanvasCard key={n.id} data={data} node={n} title={objTitle(n.ref)||'来源失效'} selected={highlighted.includes(n.id)} position={n}
+   <BoardCanvasCard key={n.id} boardCommit={readonly?undefined:boardCommit} data={data} node={n} title={objTitle(n.ref)||'来源失效'} selected={highlighted.includes(n.id)} position={n}
    zoom={displayViewport.zoom} onResize={readonly?undefined:(width,finish)=>resizeCard(n.id,width,finish)} connectionTarget={direct.target===n.id}
    onEditCard={()=>openCard(n,'edit')} onOpenCard={()=>openCard(n)} onOpenSource={()=>updateView('board','overview',[n.id])} onSelect={shift=>selectCard(n.id,shift)} onMenu={(x,y)=>openCardMenu(n,x,y)}
    onMove={(dx,dy)=>moveCards(selected.includes(n.id)?selected:[n.id],{x:dx,y:dy})}
-   onRemove={()=>{if(!readonly){setSelected([n.id]);setModal('remove-node');}}}>{direct.handle(n)}</BoardCanvasCard>)}
+   onRemove={()=>removePlacements(selected.includes(n.id)?selected:[n.id])}>{direct.handle(n)}</BoardCanvasCard>)}
  {childTiles.map(tile=><ChildBoardCard key={tile.board.id} data={data} tile={tile} zoom={displayViewport.zoom} readonly={readonly} move={point=>moveChild(tile.board.id,point)}/>)}
  {objects.map(object=><FreeObject key={object.id} object={object} readonly={readonly} zoom={displayViewport.zoom} edit={setObjectDraft} apply={apply}/>)}
  {gestures.marquee&&<div className="whiteboard-marquee" aria-hidden="true" style={{left:gestures.marquee.x,top:gestures.marquee.y,width:gestures.marquee.width,height:gestures.marquee.height}}/>}
@@ -507,6 +510,10 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  {direct.editor}{objectDraft&&!readonly&&<FreeObjectEditor key={JSON.stringify(objectDraft)} draft={objectDraft} viewport={displayViewport} canvas={canvasRef} projectId={pid} boardId={boardId} apply={apply} close={()=>{setObjectDraft(null);canvasRef.current?.focus({preventScroll:true});}}/>}{!nodes.length&&!objects.length&&!childTiles.length&&!objectDraft&&!direct.editing&&<div className="board-empty"><h2>这块白板还是空的</h2><p>从「资料与摘录」拖入材料，或点「写卡片」记下想法。</p></div>}</div>
  <div className="board-footline">
  {linkStart&&!readonly&&<p className="board-guide"><span role="status">点另一张卡片完成连线</span><button onClick={()=>setLinkStart(null)}>取消</button></p>}
+ <div className="board-bottom board-history-controls" role="group" aria-label="编辑历史">
+   <button aria-label="撤销" title="撤销 (⌘/Ctrl Z)" disabled={readonly||!steps.undo} onClick={()=>undo()}>撤销</button>
+   <button aria-label="重做" title="重做 (⌘/Ctrl Shift Z)" disabled={readonly||!steps.redo} onClick={()=>undo(true)}>重做</button>
+ </div>
  <div className="board-bottom" aria-label="画布缩放"><button aria-label="缩小画布" disabled={workingViewport.zoom<=.1} onClick={()=>zoom(workingViewport.zoom-.1)}>−</button><span>{Math.round(workingViewport.zoom*100)}%</span><button aria-label="放大画布" disabled={workingViewport.zoom>=3} onClick={()=>zoom(workingViewport.zoom+.1)}>＋</button><button onClick={fit}>适应画布</button></div></div></>:view==='files'?<div className="file-table"><div className="toolbar"><h2>项目文件</h2><select aria-label="筛选项目文件类型" value={fileFilter} onChange={e=>setFileFilter(e.target.value)}><option value="all">全部类型</option>{Object.entries(mediaLabels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>{filtered.map(m=><div className="project-file-row" key={m.id}><div><strong>{objTitle(m.ref)}</strong><p className="muted">{m.ref.id} · {nodes.some(n=>n.ref.id===m.ref.id)?'已放置':'未放上工作版'}</p></div><label>阅读<select disabled={readonly} value={m.reading} onChange={e=>apply(d=>{d.projectMembers.find(x=>x.id===m.id)!.reading=e.target.value as typeof m.reading})}><option value="unread">未读</option><option value="reading">阅读中</option><option value="read">已读</option></select></label><label>选材<select disabled={readonly} value={m.selection} onChange={e=>apply(d=>{d.projectMembers.find(x=>x.id===m.id)!.selection=e.target.value as typeof m.selection})}><option value="candidate">候选</option><option value="included">纳入</option><option value="excluded">排除</option></select></label><button disabled={readonly} onClick={()=>place(m.ref)}>放到工作版</button><button disabled={readonly} onClick={()=>{setRemoveId(m.id);setModal('remove-member')}}>移出项目</button></div>)}{!filtered.length&&<Empty title="项目没有匹配材料"/>}</div>:<div className="analysis-view"><h2>项目材料构成</h2><p>统计 {resources.length} 份去重资料；{resources.filter(r=>!r.sourceDate).length} 份年代未详。画布重复引用不增加样本数。</p><div className="analysis-bars">{Object.entries(mediaLabels).map(([k,l])=>{const count=resources.filter(r=>r.mediaType===k).length;return <button key={k} onClick={()=>{setFileFilter(k);updateView('files')}}><span>{l}</span><span className="bar" style={{width:Math.max(3,resources.length?count/resources.length*60:0)+'%'}}/><strong>{count}</strong></button>})}</div><h3>主题分布</h3><p className="muted">非互斥标签；同一资料可在多个主题计数。</p><div className="row">{[...new Set(resources.flatMap(r=>r.subjects))].map(s=><span className="tag" key={s}>{s} · {resources.filter(r=>r.subjects.includes(s)).length}</span>)}</div><h3>已记录的研究关系</h3><p className="muted">以下关系由用户确认。相似或已采纳不代表历史事实已被证明。</p>{data.relations.filter(r=>r.projectId===pid).map(r=><div className="relation-row" key={r.id}><strong>{objTitle(r.from)} → {objTitle(r.to)}</strong><p>{relLabels[r.type]} · {r.rationale}</p><small>{r.state==='inactive'?'关联材料移出，关系失效':r.needsReview?'来源更新，需复核':'用户已确认'}</small><button disabled={readonly} onClick={()=>{setRemoveId(r.id);setModal('remove-relation')}}>删除研究关系</button></div>)}</div>}
  </div>
  {materialLibraryVisible&&<BoardMaterials data={data} projectId={pid} nodes={nodes} readonly={readonly}
@@ -524,17 +531,17 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
      {placements.map(location=><Link key={location.nodeId} to={canvasUrl(location.projectId,location.boardId,location.nodeId)}>{location.title}</Link>)}
    </details>}
  </BoardFocusDialog>}
- {cardMenu&&<BoardCardMenu {...cardMenu} selectedIds={cardMenu.ids} colors={nodes.filter(n=>cardMenu.ids.includes(n.id)).map(n=>n.color)} onColor={color=>colorCards(cardMenu.ids,color)} readonly={readonly} onClose={()=>setCardMenu(null)} onSummary={openSummary} onRemove={()=>{setSelected(cardMenu.ids);setCardMenu(null);setModal('remove-node');}} onPreview={()=>{const node=nodes.find(n=>n.id===cardMenu.nodeId);if(node)openCard(node,'edit');}}/>}
+ {cardMenu&&<BoardCardMenu {...cardMenu} selectedIds={cardMenu.ids} colors={nodes.filter(n=>cardMenu.ids.includes(n.id)).map(n=>n.color)} onColor={color=>colorCards(cardMenu.ids,color)} readonly={readonly} onClose={()=>setCardMenu(null)} onSummary={openSummary} onRemove={()=>removePlacements(cardMenu.ids)} onPreview={()=>{const node=nodes.find(n=>n.id===cardMenu.nodeId);if(node)openCard(node,'edit');}}/>}
  {inspectedRelation&&<Modal title={relLabels[inspectedRelation.type]} onClose={()=>setInspectedRelationId(null)}>
    <p className="relation-endpoints">{objTitle(inspectedRelation.from)} → {objTitle(inspectedRelation.to)}</p>
    <p className="board-observation">{inspectedRelation.rationale}</p>
  </Modal>}
  {summaryIds&&<BoardSummaryDialog data={data} projectId={pid} nodeIds={summaryIds} readonly={readonly} error={error} onClose={()=>setSummaryIds(null)} onCreate={createSummary}/>}
- {modal&&<Modal title={{group:'将选中节点分组','rename-section':'重命名分区','remove-node':'仅移除画布摆放','remove-member':'移出项目','remove-relation':'删除研究关系'}[modal]||''} onClose={()=>setModal('')}>
+ {modal&&<Modal title={{group:'将选中节点分组','rename-section':'重命名分区','remove-member':'移出项目','remove-relation':'删除研究关系'}[modal]||''} onClose={()=>setModal('')}>
  {modal==='rename-section'?<form className="stack" onSubmit={event=>{
     event.preventDefault();if(!title.trim())return;
     if(apply(d=>{const group=d.groups.find(g=>g.id===editingSection);if(group)group.title=title.trim();},'分区名称已保存'))setModal('');
-  }}><label>分区名称<input autoFocus value={title} onChange={event=>setTitle(event.target.value)}/></label><button disabled={readonly||!title.trim()} className="primary">保存名称</button></form>:modal==='group'?<div className="stack"><p>将 {selected.length} 个选中节点加入组，不复制原始材料。</p><label>组名<input value={title} onChange={e=>setTitle(e.target.value)}/></label><button disabled={!title.trim()||readonly} onClick={()=>{if(apply(d=>{const id=uid('group');d.groups.push({id,projectId:pid,boardId,title,memberRefs:nodes.filter(n=>selected.includes(n.id)).map(n=>n.ref),sourceCollectionId:null,sourceCollectionRevision:null});d.boardNodes.filter(n=>selected.includes(n.id)).forEach(n=>n.groupId=id)}))setModal('')}}>确认分组</button></div>:<div className="stack"><p>{modal==='remove-node'?'只移除选中节点及其可视连线。项目文件、资料原件、笔记与研究关系保留，可撤销。':modal==='remove-member'?'移除项目引用及对应摆放，相关关系失效、计划引用标待复核；个人资料和原件保留。':'删除这条研究关系及其所有可视绑定。资料保留，可撤销。'}</p><button autoFocus onClick={()=>setModal('')}>取消</button><button disabled={readonly} onClick={()=>{if(apply(d=>{if(modal==='remove-node'){d.boardNodes=d.boardNodes.filter(n=>!selected.includes(n.id));d.edgeBindings=d.edgeBindings.filter(e=>!selected.includes(e.sourceNodeId)&&!selected.includes(e.targetNodeId));}else if(modal==='remove-member'){const m=d.projectMembers.find(m=>m.id===removeId);if(!m)return;const ids=d.boardNodes.filter(n=>n.projectId===pid&&n.ref.id===m.ref.id).map(n=>n.id);d.projectMembers=d.projectMembers.filter(m=>m.id!==removeId);d.boardNodes=d.boardNodes.filter(n=>!ids.includes(n.id));d.edgeBindings=d.edgeBindings.filter(e=>!ids.includes(e.sourceNodeId)&&!ids.includes(e.targetNodeId));d.relations.filter(r=>r.projectId===pid&&(r.from.id===m.ref.id||r.to.id===m.ref.id)).forEach(r=>r.state='inactive');const plan=d.researchPlans.find(p=>p.projectId===pid);if(plan)Object.values(plan.sections).filter(s=>s.refs.some(r=>r.id===m.ref.id)).forEach(s=>s.needsReview=true);}else{d.relations=d.relations.filter(r=>r.id!==removeId);d.edgeBindings=d.edgeBindings.filter(e=>e.relationId!==removeId);}})){setModal('');setSelected([]);setMode('overview')}}}>确认{modal==='remove-node'?'仅移除摆放':modal==='remove-member'?'移出项目':'删除关系'}</button></div>}
+  }}><label>分区名称<input autoFocus value={title} onChange={event=>setTitle(event.target.value)}/></label><button disabled={readonly||!title.trim()} className="primary">保存名称</button></form>:modal==='group'?<div className="stack"><p>将 {selected.length} 个选中节点加入组，不复制原始材料。</p><label>组名<input value={title} onChange={e=>setTitle(e.target.value)}/></label><button disabled={!title.trim()||readonly} onClick={()=>{if(apply(d=>{const id=uid('group');d.groups.push({id,projectId:pid,boardId,title,memberRefs:nodes.filter(n=>selected.includes(n.id)).map(n=>n.ref),sourceCollectionId:null,sourceCollectionRevision:null});d.boardNodes.filter(n=>selected.includes(n.id)).forEach(n=>n.groupId=id)}))setModal('')}}>确认分组</button></div>:<div className="stack"><p>{modal==='remove-member'?'移除项目引用及对应摆放，相关关系失效、计划引用标待复核；个人资料和原件保留。':'删除这条研究关系及其所有可视绑定。资料保留，可撤销。'}</p><button autoFocus onClick={()=>setModal('')}>取消</button><button disabled={readonly} onClick={()=>{if(apply(d=>{if(modal==='remove-member'){const m=d.projectMembers.find(m=>m.id===removeId);if(!m)return;const ids=d.boardNodes.filter(n=>n.projectId===pid&&n.ref.id===m.ref.id).map(n=>n.id);d.projectMembers=d.projectMembers.filter(m=>m.id!==removeId);d.boardNodes=d.boardNodes.filter(n=>!ids.includes(n.id));d.edgeBindings=d.edgeBindings.filter(e=>!ids.includes(e.sourceNodeId)&&!ids.includes(e.targetNodeId));d.relations.filter(r=>r.projectId===pid&&(r.from.id===m.ref.id||r.to.id===m.ref.id)).forEach(r=>r.state='inactive');const plan=d.researchPlans.find(p=>p.projectId===pid);if(plan)Object.values(plan.sections).filter(s=>s.refs.some(r=>r.id===m.ref.id)).forEach(s=>s.needsReview=true);}else{d.relations=d.relations.filter(r=>r.id!==removeId);d.edgeBindings=d.edgeBindings.filter(e=>e.relationId!==removeId);}})){setModal('');setSelected([]);setMode('overview')}}}>确认{modal==='remove-member'?'移出项目':'删除关系'}</button></div>}
  </Modal>}
  {view!=='board'&&<div className="group-list">{data.groups.filter(g=>g.projectId===pid && g.boardId===boardId).map(g=>{const c=data.collections.find(c=>c.id===g.sourceCollectionId);return <div className="row" key={g.id}><span>组：{g.title} · {g.memberRefs.length} 项</span>{c&&c.revision!==g.sourceCollectionRevision&&<><strong>收藏夹已有变更，未同步</strong><button disabled={readonly} onClick={()=>apply(d=>{const a=d.groups.find(x=>x.id===g.id)!;addMembers(d,pid,c.members);a.memberRefs=structuredClone(c.members);a.sourceCollectionRevision=c.revision;})}>确认同步当前成员</button></>}<button disabled={readonly} onClick={()=>apply(d=>{d.groups=d.groups.filter(x=>x.id!==g.id);d.boardNodes.filter(n=>n.groupId===g.id).forEach(n=>n.groupId=null)})}>解组（保留材料）</button></div>})}</div>}
  </div>;

@@ -29,7 +29,7 @@ test('带标题的文字、PDF、图片和视频笔记同时保留首段、多�
   for(const sample of samples){
     data.anchors[index]=sample;
     const face=boardNoteFace(data,ref)!;
-    assert.equal(face.heading,note.title);
+    assert.equal(face.title,note.title);
     assert.equal(face.body,written);
     assert.equal(face.source?.anchor,sample);
     assert.ok(face.location);
@@ -47,7 +47,7 @@ test('手写题名和旧的32字题名不会截掉正文首行，明确固定的
   for(const title of ['这是较长的第一段',Array.from(long).slice(0,32).join('')]){
     note.title=title;
     const face=boardNoteFace(data,pinned)!;
-    assert.equal(face.heading,title);
+    assert.equal(face.title,title);
     assert.equal(face.body,revision.body);
   }
   assert.equal(boardNoteFace(data,ref)?.body,'新版本的正文');
@@ -63,14 +63,19 @@ test('纯摘录与正文中的原文不重复排印，有正文的自动摘录�
   assert.ok(anchor.kind==='text');
   anchor.quote='这段较长的原文用来检查旧笔记的自动题名。它在第三十二个字符之后仍有可供阅读的文字。';
   note.title=Array.from(anchor.quote).slice(0,32).join('');revision.body='';
-  assert.equal(boardNoteFace(data,ref)?.heading,anchor.quote);
-  assert.equal(boardNoteFace(data,ref)?.quote,undefined);
+  assert.equal(boardNoteFace(data,ref)?.title,note.title);
+  assert.equal(boardNoteFace(data,ref)?.quote,anchor.quote);
   revision.body='同一品牌在两个版次的署名布局不同。';
   const annotated=boardNoteFace(data,ref)!;
-  assert.equal(annotated.heading,note.title);
+  assert.equal(annotated.title,note.title);
   assert.equal(annotated.body,revision.body);
   assert.equal(annotated.source?.anchor,anchor);
-  assert.equal(annotated.quote,undefined);
+  assert.equal(annotated.quote,anchor.quote);
+  note.title='';revision.body='';
+  const untitled=boardNoteFace(data,ref)!;
+  assert.equal(untitled.title,'');
+  assert.equal(untitled.quote,anchor.quote);
+  assert.equal(untitled.source?.anchor,anchor);
   note.title='对照两处引文';revision.body='我的批注\n'+anchor.quote;
   assert.equal(boardNoteFace(data,ref)?.quote,undefined);
 });

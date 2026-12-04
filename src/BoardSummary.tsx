@@ -32,7 +32,7 @@ export function BoardCardMenu({x,y,selectedIds,onRemove,colors,onColor,readonly,
       })}</div>
     </div></details>
     {!readonly&&selectedIds.length>1&&<button role="menuitem" onClick={()=>onSummary(selectedIds)}>汇总所选 {selectedIds.length} 张卡片</button>}
-    {!readonly&&<button role="menuitem" onClick={onRemove}>移除摆放</button>}
+    {!readonly&&<button role="menuitem" title="从当前白板删除所选卡片" onClick={onRemove}>删除</button>}
   </div>,document.body);
 }
 

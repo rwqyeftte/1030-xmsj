@@ -1,6 +1,5 @@
 import type {AppData, Note, ObjectRef, Resource, SourceAnchor} from '../contracts/domain';
-import {anchorLabel,canRead,uid} from './store';
-import {resourceTitle} from './presentation';
+import {canRead,uid} from './store';
 
 export interface ReadingDraft {title:string; body:string; type:string; ai:boolean;quickResourceId?:string}
 
@@ -19,14 +18,6 @@ export function sameReadingLocation(first:SourceAnchor,second:SourceAnchor) {
     && JSON.stringify(location(first))===JSON.stringify(location(second));
 }
 
-export function excerptTitle(resource:Resource,anchor:SourceAnchor) {
-  const excerpt=anchor.kind==='text'?anchor.quote:anchor.kind==='pdf'?anchor.selection?.quote:'';
-  const text=Array.from((excerpt??'').trim().replace(/\s+/g,' ')).slice(0,32).join('');
-  if(text)return text;
-  const label=anchor.kind==='image'?(anchor.width===1&&anchor.height===1?'整图':'局部摘录'):anchorLabel(anchor);
-  return resourceTitle(resource)+' · '+label;
-}
-
 export function readingCardRef(data:AppData,projectId:string,resource:Resource,anchor:SourceAnchor,draft?:ReadingDraft,noteId?:string):ObjectRef {
   const userId=data.session.userId;
   const source=data.resources.find(r=>r.id===anchor.resourceId);
@@ -41,19 +32,10 @@ export function readingCardRef(data:AppData,projectId:string,resource:Resource,a
     return {kind:'note',id:note.id,revision:note.currentRevision};
   }
   if (!draft) throw Error('请选择一处来源。');
-  const customTitle=draft.title.trim();
-  const title=customTitle||excerptTitle(resource,anchor);
+  const title=draft.title.trim();
   const body=draft.body.trim();
   const type:Note['type']=draft.type==='interpretation'?'interpretation':draft.type==='observation'?'observation':draft.type==='independent'?'independent':'excerpt';
-  const titles=new Set([title]);
-  if(!customTitle){
-    // Recognize older automatic names when the revision, source position and observation also match.
-    if(body){
-      titles.add(Array.from(body.replace(/\s+/g,' ')).slice(0,32).join(''));
-      if(anchor.kind==='image'||anchor.kind==='video')titles.add(Array.from(body).slice(0,24).join(''));
-    }else if(anchor.kind==='image')titles.add(resourceTitle(resource)+' · '+anchorLabel(anchor));
-  }
-  const existing=data.notes.find(n=>!n.trashedAt && n.ownerId===userId && titles.has(n.title) && n.type===type && n.revisions.some(rev=>
+  const existing=data.notes.find(n=>!n.trashedAt && n.ownerId===userId && n.title===title && n.type===type && n.revisions.some(rev=>
     rev.revision===n.currentRevision && rev.body.trim()===body && rev.aiAssisted===draft.ai && rev.anchorIds.length===1 && anchorIds.has(rev.anchorIds[0])));
   if (existing) return {kind:'note',id:existing.id,revision:existing.currentRevision};
   const origin=matches[0]??anchor;

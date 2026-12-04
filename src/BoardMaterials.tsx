@@ -5,7 +5,7 @@ import type {AppData, BoardNode, ObjectRef, Resource} from '../contracts/domain'
 import {ImageArtwork,type ImageContent} from './ImageReader';
 import {featuredMaterial} from './featured';
 import {useImageSource} from './image-source';
-import {resourceTitle} from './presentation';
+import {noteLinkLabel,resourceTitle} from './presentation';
 import {boardShelfMaterials,boardTextPreview,type MaterialScope} from './board-materials';
 export {materialInfo,sourceExcerpt} from './board-materials';
 import './BoardMaterials.css';
@@ -67,12 +67,12 @@ export default function BoardMaterials({data,projectId,nodes,readonly,onClose,on
             const placed=nodes.some(node=>node.ref.kind===item.ref.kind&&node.ref.id===item.ref.id);
             const image=item.resource && (item.resource.mediaType==='image'||item.resource.mediaType==='video'&&featuredMaterial(item.resource));
             const preview=item.ref.kind==='resource'?'':boardTextPreview(item.title,item.description);
-            return <article className="board-material-row" key={item.ref.kind+':'+item.ref.id} aria-label={item.title}
+            return <article className="board-material-row" key={item.ref.kind+':'+item.ref.id} aria-label={noteLinkLabel(item.title,preview)}
               data-material-id={item.ref.id} data-material-kind={item.ref.kind} draggable={!readonly}
               onDragStart={event=>startDrag(event,item.ref)} onDragEnd={()=>onDrag(null)}>
               <div className="board-library-preview">
                 {image&&item.resource&&<MaterialImage resource={item.resource}/>}
-                <strong>{item.title}</strong>
+                {item.title&&<strong>{item.title}</strong>}
               </div>
               {preview&&<p>{preview}</p>}
               <div className="board-material-action">

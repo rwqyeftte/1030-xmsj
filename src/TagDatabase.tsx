@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {WorkspaceTag,WorkspaceTagProperty,ObjectRef} from '../contracts/domain';
 import {useApp,uid} from './store';
+import {noteLinkLabel} from './presentation';
 import {addTagProperty,setTagValue,cardKey,sameCard,type WorkspaceCard} from './workspace-cards';
 
 const dragType='application/x-workspace-tag-card';
@@ -10,7 +11,7 @@ function cellValue(tag:WorkspaceTag,ref:ObjectRef,propertyId:string) {
 function PropertyCell({tag,card,property}:{tag:WorkspaceTag;card:WorkspaceCard;property:WorkspaceTagProperty}){
   const {commit}=useApp();
   const value=cellValue(tag,card.ref,property.id);
-  const label=card.title+' · '+property.name;
+  const label=noteLinkLabel(card.title,card.body)+' · '+property.name;
   const [draft,setDraft]=useState<string|null>(null);
   function save(next:string){
     if(next===value||commit(d=>setTagValue(d,tag.id,card.ref,property.id,next),'属性已更新'))setDraft(null);
@@ -48,7 +49,7 @@ export default function TagDatabase({tag,cards,mode,onOpen}:{tag:WorkspaceTag;ca
       <div className="cw-buttons"><button type="button" onClick={()=>setEditor(false)}>取消</button><button className="cw-primary" disabled={!name.trim()||type==='select'&&!choices.trim()}>保存属性</button></div>
     </form>}
     {mode==='table'?<div className="cw-table-scroll"><table className="cw-db-table"><thead><tr><th scope="col">卡片名称</th>{properties.map(p=><th scope="col" key={p.id}>{p.name}</th>)}</tr></thead>
-      <tbody>{cards.map(card=><tr key={cardKey(card.ref)}><th scope="row"><button onClick={()=>onOpen(card.ref)}>{card.title}</button></th>
+      <tbody>{cards.map(card=><tr key={cardKey(card.ref)}><th scope="row"><button onClick={()=>onOpen(card.ref)}>{noteLinkLabel(card.title,card.body)}</button></th>
         {properties.map(p=><td key={p.id}><PropertyCell tag={tag} card={card} property={p}/></td>)}</tr>)}</tbody>
     </table></div>:grouping?<div className="cw-kanban" aria-label={'按'+grouping.name+'分组的看板'}>{['',...grouping.options].map(value=>{
       const lane=cards.filter(card=>cellValue(tag,card.ref,grouping.id)===value);
@@ -61,7 +62,7 @@ export default function TagDatabase({tag,cards,mode,onOpen}:{tag:WorkspaceTag;ca
         {lane.map(card=><div className="cw-lane-card" key={cardKey(card.ref)} draggable
           onDragStart={e=>{const key=cardKey(card.ref);e.dataTransfer.setData(dragType,key);e.dataTransfer.effectAllowed='move';setDragged(key);}}
           onDragEnd={()=>{setDragged('');setOver(null);}}>
-          <button onClick={()=>onOpen(card.ref)}>{card.title}</button>
+          <button onClick={()=>onOpen(card.ref)}>{noteLinkLabel(card.title,card.body)}</button>
           <PropertyCell tag={tag} card={card} property={grouping}/>
         </div>)}</section>;
     })}</div>:<p className="cw-empty">添加一个单选属性，即可按选项排列卡片。</p>}

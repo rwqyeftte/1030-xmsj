@@ -33,8 +33,10 @@ export async function workspaceShellJourney(browser,base,inspect) {
     await expect(writing).toBeVisible();
     await expect(drawerButton).toBeVisible();
     await expect(drawerButton).toHaveAttribute('aria-expanded','false');
+    await expect(page.getByRole('button',{name:'撤销',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'重做',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'更多',exact:true}).click();
-    await expect(page.locator('#board-more-options button')).toHaveText(['查找当前白板','撤销','重做']);
+    await expect(page.locator('#board-more-options button')).toHaveText(['查找当前白板']);
     await page.keyboard.press('Escape');
     await switcher.click();
     await page.getByRole('button',{name:'新建白板',exact:true}).click();

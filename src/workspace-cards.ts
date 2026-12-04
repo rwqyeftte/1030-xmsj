@@ -1,6 +1,6 @@
 import type {AppData,ObjectRef,SourceAnchor,WorkspaceTag} from '../contracts/domain';
 import {personalResourceIds} from './personal-library';
-import {mediaLabels,resourceTitle} from './presentation';
+import {mediaLabels,noteLinkLabel,resourceTitle} from './presentation';
 
 export interface WorkspaceCard {
   ref:ObjectRef;
@@ -60,14 +60,14 @@ export function newWorkspaceNote(data:AppData,id:string,date:string,title:string
     if(existing?.trashedAt)throw Error('请先恢复这一天的日记。');
     if(existing)return {kind:'note',id:existing.id};
   }
-  data.notes.push({id,ownerId:owner,originProjectId:null,type:'independent',title,journalDate,revisions:[{revision:1,
+  data.notes.push({id,ownerId:owner,originProjectId:null,type:'independent',title:title.trim(),journalDate,revisions:[{revision:1,
     body,anchorIds:[],createdAt:date,aiAssisted:false}],currentRevision:1,relatedNoteIds:[]});
   return {kind:'note',id};
 }
 export function saveWorkspaceText(data:AppData,ref:ObjectRef,title:string,body:string,now:string) {
-  if(!title.trim())throw Error('请输入卡片标题');
   if(isWorkspaceCardTrashed(data,ref))throw Error('请先从回收站恢复卡片。');
   if(ref.kind==='idea'){
+    if(!title.trim())throw Error('请输入卡片标题');
     const idea=data.ideas.find(i=>i.id===ref.id);
     const project=idea && data.projects.find(p=>p.id===idea.projectId&&p.ownerId===data.session.userId);
     if(!idea||!project||project.status==='archived')throw Error('这张研究卡片为只读');
@@ -109,7 +109,7 @@ export function toggleCardTag(data:AppData,tagId:string,ref:ObjectRef) {
   else tag.cards.push({kind:ref.kind,id:ref.id});
 }
 const mentionRegex=()=>/@\[([^\]\n]*)\]\((resource|idea|note):([^()\s]+)\)/g;
-export const mentionMarkup=(card:WorkspaceCard)=>'@['+card.title.replace(/\]/g,'］')+']('+cardKey(card.ref)+')';
+export const mentionMarkup=(card:WorkspaceCard)=>'@['+noteLinkLabel(card.title,card.body).replace(/\]/g,'］')+']('+cardKey(card.ref)+')';
 export function cardMentions(body:string):ObjectRef[]{
   return Array.from(body.matchAll(mentionRegex()),m=>({kind:m[2] as ObjectRef['kind'],id:m[3]}));
 }

@@ -2,6 +2,13 @@ import type { MediaType, Project, Resource } from '../contracts/domain';
 
 export const mediaLabels: Record<MediaType,string> = {book:'图书',paper:'论文',article:'文章',image:'图片',video:'视频'};
 
+// Navigation needs a clickable label even when the note itself has no heading.
+export function noteLinkLabel(title:string,preview='') {
+  if(title.trim())return title;
+  const text=Array.from(preview.trim().replace(/\s+/g,' '));
+  return text.length>32?text.slice(0,32).join('')+'…':text.join('')||'无标题笔记';
+}
+
 // Figma's revised display names; source records and stable references stay intact.
 // Exact source-name checks keep user edits and imports authoritative.
 const resourceNames: Record<string, [string, string, string?]> = {

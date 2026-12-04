@@ -1,6 +1,7 @@
 import {useRef,useState} from 'react';
 import {useDraft} from './ui';
 import {useApp} from './store';
+import {noteLinkLabel} from './presentation';
 import type {ObjectRef} from '../contracts/domain';
 import {cardKey,mentionMarkup, type WorkspaceCard} from './workspace-cards';
 
@@ -16,9 +17,11 @@ export function WorkspaceCardEditor({initialTitle,initialBody,cards,editing,onSa
   const {data}=useApp();
   const [draft,setDraft,clearDraft]=useDraft('workspace-card:'+data.session.userId+':'+draftKey,{title:initialTitle,body:initialBody});
   const {title,body}=draft;
+  const canSave=!!title.trim()||editing?.kind!=='idea'&&
+    (!!body.trim()||!!editing&&cards.some(c=>cardKey(c.ref)===cardKey(editing)&&c.anchors.length>0));
   const setTitle=(title:string)=>setDraft(d=>({...d,title}));
   const setBody=(body:string)=>setDraft(d=>({...d,body}));
-  function submit(){if(title.trim()&&onSave(title,body)){clearDraft();}}
+  function submit(){if(canSave&&onSave(title.trim(),body)){clearDraft();}}
   const [menu,setMenu]=useState<'blocks'|'mentions'|null>(null);
   const area=useRef<HTMLTextAreaElement>(null);
   const [point,setPoint]=useState({start:0,end:0,term:''});
@@ -36,8 +39,8 @@ export function WorkspaceCardEditor({initialTitle,initialBody,cards,editing,onSa
     area.current?.focus();
   }
   const options=menu==='blocks'?blocks.filter(b=>b.label.includes(point.term)).map(b=>({title:b.label,value:b.prefix})):
-    cards.filter(c=>cardKey(c.ref)!==(editing&&cardKey(editing))&&c.title.toLocaleLowerCase().includes(point.term.toLocaleLowerCase()))
-      .slice(0,12).map(card=>({title:card.title,value:mentionMarkup(card)+' '}));
+    cards.filter(c=>cardKey(c.ref)!==(editing&&cardKey(editing))&&noteLinkLabel(c.title,c.body).toLocaleLowerCase().includes(point.term.toLocaleLowerCase()))
+      .slice(0,12).map(card=>({title:noteLinkLabel(card.title,card.body),value:mentionMarkup(card)+' '}));
   function insert(value:string) {
     const before=body.slice(0,point.start);
     const newParagraph=menu==='blocks'&&before.length>0&&!before.endsWith('\n')?'\n':'';
@@ -67,7 +70,7 @@ export function WorkspaceCardEditor({initialTitle,initialBody,cards,editing,onSa
       {!options.length&&<p>没有匹配项</p>}
     </div>}
     <div className="cw-buttons">{onCancel&&<button type="button" onClick={()=>{clearDraft();onCancel();}}>取消</button>}
-      <button className="cw-primary" disabled={!title.trim()}>保存卡片</button></div>
+      <button className="cw-primary" disabled={!canSave}>保存卡片</button></div>
   </form>;
 }
 
@@ -79,7 +82,7 @@ export function CardBlocks({body,cards,onOpen,onToggle}:{body:string;cards:Works
     for(const match of text.matchAll(/@\[([^\]\n]*)\]\((resource|idea|note):([^()\s]+)\)/g)){
       parts.push(text.slice(last,match.index));
       const found=cards.find(c=>c.ref.kind===match[2]&&c.ref.id===match[3]);
-      parts.push(found?<button key={match.index} type="button" className="cw-reference" onClick={()=>onOpen(found.ref)}>@{found.title}</button>:'@'+match[1]);
+      parts.push(found?<button key={match.index} type="button" className="cw-reference" onClick={()=>onOpen(found.ref)}>@{noteLinkLabel(found.title,found.body)}</button>:'@'+match[1]);
       last=match.index!+match[0].length;
     }
     parts.push(text.slice(last));
