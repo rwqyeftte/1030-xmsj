@@ -165,6 +165,7 @@ input::placeholder, textarea::placeholder { color: #888; }
 .home-entry-row > a:hover { background: var(--ground); color: var(--ink); }
 .continue-card.panel { padding: 18px 0; border: 0!important; border-bottom: 1px solid var(--line)!important; background: white; margin-top: 0; }
 .continue-card > div { display: grid; grid-template-columns: 76px minmax(0,1fr); align-items: center; column-gap: 20px; }
+.continue-card > div:has(> h2:first-child) {display:block;}
 .continue-card .eyebrow { grid-row: 1/3; border-right: 1px solid var(--line); align-self: stretch; display: flex; align-items: center; }
 .continue-card h2 { font-family: var(--sans); font-size: 14px; font-weight: 500; }
 .continue-card p { font-size: 12px; margin: 2px 0; }
@@ -451,4 +452,8 @@ input::placeholder, textarea::placeholder { color: #888; }
   .topic-filter label { font-size: 12px; }
   .detail-sections .tabs { gap: 14px; }
   .detail-sections .tabs button { font-size: 12px; }
+}
+
+@media(max-width:385px) {
+  .global-header .global-nav-slot nav {gap:4px;}
 }

@@ -1,0 +1,15 @@
+.map-resume {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:fit-content;
+  max-width:100%;
+  min-height:36px;
+  margin:-6px 0 18px;
+  color:#315f4a;
+  text-decoration:none;
+}
+.map-resume span {flex:none;color:#59635d;font-size:13px;}
+.map-resume strong {font-weight:600;overflow-wrap:anywhere;}
+.map-resume svg {flex:none;}
+.map-resume:hover strong {text-decoration:underline;text-underline-offset:3px;}

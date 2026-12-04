@@ -7,7 +7,7 @@ import {videoNotes,validVideoAnchor,videoAnchorLabel,courseVideo,hasDemoVideo,ty
 import {projectTitle,resourceTitle} from './presentation';
 import {MediaNotesTools} from './ReaderChat';
 
-export default function VideoNotes({resourceId,projectId,anchor,onSelect}:{resourceId:string;projectId?:string|null;anchor:SourceAnchor|null;onSelect?:(a:SourceAnchor|null)=>void}){
+export default function VideoNotes({resourceId,projectId,anchor,onSelect,onLocate}:{onLocate?:(a:VideoAnchor)=>void;resourceId:string;projectId?:string|null;anchor:SourceAnchor|null;onSelect?:(a:SourceAnchor|null)=>void}){
   const {data,commit,requireLogin,error,review}=useApp(),query=useQuery();
   const resource=data.resources.find(r=>r.id===resourceId)!,content=data.contents.find(c=>c.id===resource.contentId);
   const notes=videoNotes(data,resourceId),project=data.projects.find(p=>p.id===projectId),readonly=project?.status==='archived';
@@ -48,7 +48,8 @@ export default function VideoNotes({resourceId,projectId,anchor,onSelect}:{resou
     });
   }
   function resume(){setViewed(null);setSaved('');onSelect?.(area);}
-  const location=(a:VideoAnchor)=>onSelect?<button className="video-time-link" onClick={()=>onSelect({...a})} aria-label={'返回视频 '+videoAnchorLabel(a)}>{videoAnchorLabel(a)} ↗</button>:data.anchors.some(item=>item.id===a.id)?<Link to={'/resources/'+resourceId+'/read?anchorId='+a.id+(projectId?'&projectId='+projectId:'')}>{videoAnchorLabel(a)} ↗</Link>:<span>{videoAnchorLabel(a)}</span>;
+  const locate=onLocate??onSelect;
+  const location=(a:VideoAnchor)=>locate?<button className="video-time-link" onClick={()=>locate({...a})} aria-label={'返回视频 '+videoAnchorLabel(a)}>{videoAnchorLabel(a)} ↗</button>:data.anchors.some(item=>item.id===a.id)?<Link to={'/resources/'+resourceId+'/read?anchorId='+a.id+(projectId?'&projectId='+projectId:'')}>{videoAnchorLabel(a)} ↗</Link>:<span>{videoAnchorLabel(a)}</span>;
   return <MediaNotesTools resource={resource} anchor={anchor} onAccept={readonly?undefined:text=>{
     setDraft(d=>({...d,body:[d.body,text].filter(Boolean).join('\n\n'),ai:true}));
     setViewed(null);setSaved('');

@@ -89,3 +89,30 @@
 }
 
 .search-box .search-inputs { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+.home-event-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.home-event {
+  display: block;
+  padding: 18px 0 20px;
+  color: inherit;
+  border-top: 1px solid var(--line, #d8d8d5);
+  text-decoration: none;
+}
+.home-event-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  color: #595953;
+}
+.home-event-meta strong { color: #333a32; }
+.home-event h3 { margin: 10px 0 6px; line-height: 1.45; }
+.home-event:is(:hover, :focus-visible) h3 { text-decoration: underline; text-underline-offset: 4px; }
+.home-event-format { font-size: 13px; color: #595953; }
+@media (max-width: 640px) {
+  .home-event-list { grid-template-columns: 1fr; gap: 0; }
+}

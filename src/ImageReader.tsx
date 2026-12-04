@@ -14,15 +14,18 @@ export function ImageCrop({content,blobUrl,box}:{content:ImageContent;blobUrl?:s
   return <svg className="image-note-crop" role="img" aria-label="笔记对应的图片区域" viewBox={`${x} ${y} ${width} ${height}`}><defs><clipPath id={clip}><rect x={x} y={y} width={width} height={height}/></clipPath></defs><g clipPath={`url(#${clip})`}><ImageArtwork content={content} blobUrl={blobUrl}/></g></svg>;
 }
 type Gesture={start:Point;box:ImageBox|null;kind:'draw'|'move'|string;pointerId:number};
-export default function ImageReader({content,blobUrl,anchor,annotations,onSelect,onLocate,comparison=false}:{content:ImageContent;blobUrl?:string;anchor:ImageAnchor|null;annotations:{anchor:ImageAnchor;title:string}[];onSelect:(b:ImageBox)=>void;onLocate:(a:ImageAnchor)=>void;comparison?:boolean}){
+export default function ImageReader({content,blobUrl,anchor,annotations,onSelect,onLocate,comparison=false,excerpt=false}:{content:ImageContent;blobUrl?:string;anchor:ImageAnchor|null;annotations:{anchor:ImageAnchor;title:string}[];onSelect?:(b:ImageBox)=>void;onLocate:(a:ImageAnchor)=>void;comparison?:boolean;excerpt?:boolean}){
   const viewport=useRef<HTMLDivElement>(null),canvas=useRef<SVGSVGElement>(null),gesture=useRef<Gesture|null>(null);
   const [size,setSize]=useState({width:500,height:500}),[zoom,setZoom]=useState<number|'fit'>('fit');
   const [drawing,setDrawing]=useState(false),[pending,setPending]=useState<ImageBox|null>(null),[corner,setCorner]=useState<Point|null>(null),[message,setMessage]=useState('');
+  const selectLabel=comparison?'框选对照区域':excerpt?'框选区域':'框选记笔记';
+  const selectedMessage=comparison?'已选为对照来源':excerpt?'已选中区域':'已选中区域，可以填写笔记';
   const saved=!!anchor&&annotations.some(a=>a.anchor.id===anchor.id);
   const shown=pending||anchor;
   useEffect(()=>{const el=viewport.current;if(!el)return;const observer=new ResizeObserver(()=>setSize({width:el.clientWidth,height:el.clientHeight}));observer.observe(el);return()=>observer.disconnect();},[]);
-  useEffect(()=>{setPending(null);setCorner(null);setDrawing(false);setMessage(anchor?(comparison?'已选为对照来源':saved?'已定位笔记区域':'已选中区域，可以填写笔记'):'');},[anchor?.id,saved]);
+  useEffect(()=>{setPending(null);setCorner(null);setDrawing(false);setMessage(anchor?(saved?'已定位笔记区域':selectedMessage):'');},[anchor?.id,saved]);
   const fit=Math.min((size.width-32)/content.width,(size.height-32)/content.height);
+  const percentage=zoom==='fit'?Math.round(Math.max(.05,fit)*100):zoom;
   const scale=zoom==='fit'?Math.max(.05,fit):zoom/100;
   function reveal(b:ImageBox){
     const view=viewport.current,image=canvas.current;if(!view||!image)return;
@@ -33,9 +36,9 @@ export default function ImageReader({content,blobUrl,anchor,annotations,onSelect
   useEffect(()=>{if(saved&&anchor)reveal(anchor);},[anchor,saved]);
   const point=(e:PointerEvent<SVGSVGElement>)=>{const rect=e.currentTarget.getBoundingClientRect();return {x:clamp((e.clientX-rect.left)/rect.width),y:clamp((e.clientY-rect.top)/rect.height)};};
   const cancel=()=>{gesture.current=null;setPending(null);setCorner(null);setDrawing(false);setMessage('已取消框选');};
-  function choose(b:ImageBox){if(!validImageBox(b))return;setPending(null);setCorner(null);setDrawing(false);setMessage(comparison?'已选为对照来源':'已选中区域，可以填写笔记');onSelect({x:b.x,y:b.y,width:b.width,height:b.height});}
+  function choose(b:ImageBox){if(!onSelect||!validImageBox(b))return;setPending(null);setCorner(null);setDrawing(false);setMessage(selectedMessage);onSelect({x:b.x,y:b.y,width:b.width,height:b.height});}
   function down(e:PointerEvent<SVGSVGElement>){
-    if(e.button!==0||!e.isPrimary)return;
+    if(!onSelect||e.button!==0||!e.isPrimary)return;
     const kind=drawing?'draw':(e.target as Element).getAttribute('data-handle');
     if(!kind||(!drawing&&saved))return;
     e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
@@ -56,17 +59,18 @@ export default function ImageReader({content,blobUrl,anchor,annotations,onSelect
     }else if(g.box)choose(g.kind==='move'?moveBox(g.box,p.x-g.start.x,p.y-g.start.y):resizeBox(g.box,g.kind,p));
   }
   function keyboard(e:KeyboardEvent<SVGRectElement>){
-    if(e.key==='Escape'){cancel();return;}
     if(!anchor||saved||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
     e.preventDefault();const dx=e.key==='ArrowLeft'?-.01:e.key==='ArrowRight'?.01:0,dy=e.key==='ArrowUp'?-.01:e.key==='ArrowDown'?.01:0;
     choose(e.shiftKey?{...anchor,width:clamp(anchor.width+dx,Math.min(.01,anchor.width),1-anchor.x),height:clamp(anchor.height+dy,Math.min(.01,anchor.height),1-anchor.y)}:moveBox(anchor,dx,dy));
   }
-  return <div className="image-annotation-reader" onKeyDown={e=>{if(e.key==='Escape')cancel();}}>
+  return <div className="image-annotation-reader" onKeyDown={e=>{
+    if(e.key==='Escape'&&(drawing||corner||gesture.current)){e.preventDefault();e.stopPropagation();cancel();}
+  }}>
     <div className="image-note-toolbar" aria-label="图片批注工具">
-      <div className="row"><button className={drawing?'active':'primary'} aria-pressed={drawing} onClick={()=>{setDrawing(true);setCorner(null);setPending(null);setMessage('拖动框选，或依次点击区域的两个角');}}>{comparison?'框选对照区域':'框选记笔记'}</button><button onClick={()=>choose({x:0,y:0,width:1,height:1})}>{comparison?'选择整图':'整图记笔记'}</button>{drawing&&<button onClick={cancel}>取消框选</button>}</div>
-      <div className="row image-zoom"><button aria-label="缩小图片" disabled={zoom!== 'fit'&&zoom<=25} onClick={()=>setZoom(Math.max(25,Math.round((zoom==='fit'?fit*100:zoom)-25)))}>−</button><span aria-live="polite">{zoom==='fit'?'适合窗口':zoom+'%'}</span><button aria-label="放大图片" disabled={zoom!=='fit'&&zoom>=300} onClick={()=>setZoom(Math.min(300,Math.round((zoom==='fit'?fit*100:zoom)+25)))}>＋</button><button onClick={()=>setZoom('fit')}>适合窗口</button></div>
+      {onSelect&&<div className="row"><button className={drawing?'active':'primary'} aria-pressed={drawing} onClick={()=>{setDrawing(true);setCorner(null);setPending(null);setMessage('拖动框选，或依次点击区域的两个角');}}>{selectLabel}</button><button onClick={()=>choose({x:0,y:0,width:1,height:1})}>{comparison?'选择整图':excerpt?'摘录整图':'整图记笔记'}</button>{drawing&&<button onClick={cancel}>取消框选</button>}</div>}
+      <div className="row image-zoom"><button aria-label="缩小图片" disabled={percentage<=25} onClick={()=>setZoom(Math.max(25,percentage-25))}>−</button><span aria-live="polite">{percentage+'%'}</span><button aria-label="放大图片" disabled={percentage>=300} onClick={()=>setZoom(Math.min(300,percentage+25))}>＋</button><button onClick={()=>setZoom(100)} disabled={zoom===100}>原始大小</button><button onClick={()=>setZoom('fit')}>适合窗口</button></div>
     </div>
-    <div className="image-reading-hint"><span role="status">{message||(comparison?'框选区域，或选择整张图片作为对照来源。':'框选局部，或为整张图片添加笔记。')}</span><details><summary>操作帮助</summary><p>选择“{comparison?'框选对照区域':'框选记笔记'}”后拖动鼠标，或依次点击区域的两个角。选框可拖动移动，四角可调整大小；Esc 取消本次框选。</p><button data-keyboard-selection onClick={()=>{choose({x:.25,y:.25,width:.5,height:.5});requestAnimationFrame(()=>canvas.current?.querySelector<SVGElement>('[data-handle="move"]')?.focus());}}>键盘添加选框</button><p>选框获得焦点后，用方向键移动，Shift＋方向键调整大小。</p></details></div>
+    {onSelect&&<div className="image-reading-hint"><span role="status">{message||(comparison?'框选区域，或选择整张图片作为对照来源。':excerpt?'拖动选取要摘录的区域。':'框选局部，或为整张图片添加笔记。')}</span><details><summary>操作帮助</summary><p>选择“{selectLabel}”后拖动鼠标，或依次点击区域的两个角。选框可拖动移动，四角可调整大小；Esc 取消本次框选。</p><button data-keyboard-selection onClick={()=>{choose({x:.25,y:.25,width:.5,height:.5});requestAnimationFrame(()=>canvas.current?.querySelector<SVGElement>('[data-handle="move"]')?.focus());}}>键盘添加选框</button><p>选框获得焦点后，用方向键移动，Shift＋方向键调整大小。</p></details></div>}
     <div className="image-canvas-viewport" ref={viewport}>
       <div className="image-canvas-space"><svg ref={canvas} className={drawing?'image-note-canvas drawing':'image-note-canvas'} data-testid="image-note-canvas" role="group" aria-label="图片批注画布" viewBox={`0 0 ${content.width} ${content.height}`} style={{width:content.width*scale,height:content.height*scale,touchAction:drawing?'none':'auto'}} onPointerDown={down} onPointerMove={update} onPointerUp={up} onPointerCancel={cancel}>
         <ImageArtwork content={content} blobUrl={blobUrl}/>

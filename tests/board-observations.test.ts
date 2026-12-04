@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fixture from '../contracts/fixtures.json';
+import type {AppData} from '../contracts/domain';
+import {placeNode} from '../src/store';
+import {projectSourceNotes,placeSourceNote} from '../src/board-observations';
+
+test('旧版已保存的观察可以放上子白板复用，重复定位沿用笔记，来源由锚点保存',()=>{
+  const data=structuredClone(fixture) as AppData;
+  const projectId='project-demo-01';
+  const resource=data.resources.find(r=>r.id==='DEMO-TEXT')!;
+  const original=data.notes.find(n=>n.id==='note-demo-01')!;
+  const old={...structuredClone(original),id:'old-quick-note',quickResourceId:resource.id,originProjectId:projectId};
+  data.notes.push(old,{...old,id:'trash',trashedAt:'yesterday'},{...old,id:'other-owner',ownerId:'different'});
+  const notes=projectSourceNotes(data,projectId,resource);
+  assert.ok(notes.includes(old));
+  assert.ok(!notes.some(n=>n.id==='trash'||n.id==='other-owner'));
+  assert.equal(projectSourceNotes(data,projectId,{...resource,versionId:'another-version'}).length,0);
+  const boardId='evidence-board';
+  (data.whiteboards??=[]).push({id:boardId,title:'广告版面',projectId});
+  const source=placeNode(data,projectId,{kind:'resource',id:resource.id},boardId);
+  const ref={kind:'note' as const,id:old.id};
+  const originalEdges=structuredClone(data.edgeBindings);
+  const originalAnchors=structuredClone(old.revisions.at(-1)!.anchorIds);
+  const node=placeSourceNote(data,source,ref,[source]);
+  assert.equal(node.boardId,boardId);
+  node.x+=120;
+  assert.equal(placeSourceNote(data,source,ref,[source,node]),node);
+  assert.deepEqual(data.edgeBindings,originalEdges);
+  assert.deepEqual(old.revisions.at(-1)!.anchorIds,originalAnchors);
+  assert.equal(data.notes.filter(n=>n.id===old.id).length,1);
+});

@@ -205,7 +205,7 @@ export default function PdfReader({file, title, resourceId, initialPage = 1, onP
       <button type="button" className="primary" disabled={!picked||boxMode||painting||!!error} onMouseDown={e=>e.preventDefault()} onClick={()=>{
         if(!picked)return;
         onCiteSelection(page,picked);setPicked(null);window.getSelection()?.removeAllRanges();
-      }}>{citeLabel==='选为对照来源'?'选用这段原文':'为选段记笔记'}</button>
+      }}>{citeLabel==='选为对照来源'?'选用这段原文':citeLabel==='摘录本页'?'摘录选段':'为选段记笔记'}</button>
       {onAskSelection&&picked?.quote&&!boxMode&&!painting&&<button type="button" onMouseDown={e=>e.preventDefault()} onClick={()=>{
         onAskSelection(page,picked);setPicked(null);window.getSelection()?.removeAllRanges();
       }}>问 AI</button>}
@@ -217,7 +217,7 @@ export default function PdfReader({file, title, resourceId, initialPage = 1, onP
       <div className="pdf-sheet" aria-busy={painting}>
         <div className="pdf-page-surface">
           <div ref={sheet} className="pdf-page-art"/>
-          {enableSelection&&renderedPage===page&&!painting&&activeSelection?.rects.map((r,i)=><div key={i} ref={i===0?savedHighlight:undefined}
+          {renderedPage===page&&!painting&&activeSelection?.rects.map((r,i)=><div key={i} ref={i===0?savedHighlight:undefined}
             className="pdf-passage-highlight" data-testid={i===0?'anchor-highlight':undefined} aria-hidden="true"
             style={{left:r.x*100+'%',top:r.y*100+'%',width:r.width*100+'%',height:r.height*100+'%'}}/>)}
           {boxMode&&!painting&&<div className="pdf-box-tool" aria-label="段落框选区域" data-testid="pdf-box-tool" onPointerDown={startBox}

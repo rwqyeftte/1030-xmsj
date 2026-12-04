@@ -1,5 +1,11 @@
 {
   "schemaVersion": 1,
+  "workspace": {
+    "path": "/me/workspace/:app",
+    "requiresSession": true,
+    "apps": ["inbox", "journal", "library", "tags", "highlights", "chat", "card"],
+    "cardQueryKeys": ["kind", "id"]
+  },
   "pages": [
     {
       "id": "P01",
@@ -18,7 +24,7 @@
     },
     {
       "id": "P02",
-      "name": "全站统一搜索／检索编辑",
+      "name": "全站搜索",
       "path": "/search",
       "shell": "discovery",
       "requiresSession": false,
@@ -67,7 +73,7 @@
     },
     {
       "id": "P04",
-      "name": "研究资源推荐",
+      "name": "资源推荐",
       "path": "/recommendations",
       "shell": "discovery",
       "requiresSession": false,
@@ -85,35 +91,35 @@
     },
     {
       "id": "P05",
-      "name": "专题目录",
+      "name": "活动专题",
       "path": "/topics",
       "shell": "discovery",
       "requiresSession": false,
       "queryKeys": [
-        "q",
-        "category",
-        "sort"
+        "format"
       ],
       "example": "/topics",
       "reviewStates": [
         "default",
-        "filtered-empty",
-        "unpublished"
+        "online",
+        "offline"
       ]
     },
     {
       "id": "P06",
-      "name": "专题资料集",
-      "path": "/topics/:topicId",
+      "name": "活动详情",
+      "path": "/topics/:eventId",
       "shell": "discovery",
       "requiresSession": false,
-      "queryKeys": [],
-      "example": "/topics/topic-demo-01",
+      "queryKeys": [
+        "format"
+      ],
+      "example": "/topics/sign-walk",
       "reviewStates": [
         "default",
-        "partial-access",
-        "ai-no-evidence",
-        "bulk-partial"
+        "online",
+        "recap",
+        "missing"
       ]
     },
     {
@@ -252,9 +258,10 @@
       "requiresSession": true,
       "queryKeys": [
         "q",
-        "status"
+        "status",
+        "view"
       ],
-      "example": "/me/projects",
+      "example": "/me/projects?view=all",
       "reviewStates": [
         "default",
         "empty",
@@ -271,7 +278,8 @@
       "queryKeys": [
         "view",
         "mode",
-        "focusNodeId"
+        "focusNodeId",
+        "boardId"
       ],
       "example": "/me/projects/project-demo-01/archive?view=board&mode=overview",
       "reviewStates": [

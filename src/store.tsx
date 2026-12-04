@@ -1,3 +1,4 @@
+import {childBoardTiles,upgradeWhiteboardLayout} from './board-layout';
 import {videoAnchorLabel} from './video-annotations';
 import {currentLocation} from './routing';
 import {freeCardPosition} from './board-geometry';
@@ -10,6 +11,7 @@ import cases from '../contracts/review_cases.json';
 import type {AppData, ObjectRef, SourceAnchor} from '../contracts/domain';
 import {Modal, Link} from './ui';
 import {resourceTitle,projectTitle} from './presentation';
+import {isWorkspaceCardTrashed} from './workspace-cards';
 import {upgradeDemoSearchExample} from './query-presets';
 import {upgradeDemoReadingExample} from './reader-example';
 
@@ -22,6 +24,11 @@ export function assertWritable(d:AppData, id:string) {
   if(p.status==='archived') throw new Error('项目已归档，只读。请在工作台明确恢复后再修改。');
   return p;
 }
+export function requireCollection(d:AppData,id:string) {
+  const collection=d.collections.find(c=>c.id===id&&c.ownerId===d.session.userId);
+  if(!collection)throw Error('收藏夹不存在或不可访问。');
+  return collection;
+}
 export function canRead(d:AppData, ref:ObjectRef) {
   if(ref.kind==='resource') {const r=d.resources.find(x=>x.id===ref.id);return !!r && (r.visibility==='public'||r.ownerId===d.session.userId);}
   if(ref.kind==='note') return d.notes.some(x=>x.id===ref.id&&x.ownerId===d.session.userId);
@@ -30,17 +37,21 @@ export function canRead(d:AppData, ref:ObjectRef) {
 export function addMembers(d:AppData, pid:string, refs:ObjectRef[]) {
   const p=assertWritable(d,pid);
   for(const ref of refs) {
+    if(isWorkspaceCardTrashed(d,ref))throw Error('请先从回收站恢复卡片。');
     if(!canRead(d,ref)) throw new Error('所选对象已失效或无权限，未提交本次操作。');
     if(!d.projectMembers.some(m=>m.projectId===pid&&m.ref.kind===ref.kind&&m.ref.id===ref.id)) d.projectMembers.push({id:uid('member'),projectId:pid,ref:{...ref},selection:'candidate',reading:'unread',reason:''});
   }
   p.updatedAt=new Date().toISOString();
 }
-export function placeNode(d:AppData,pid:string,ref:ObjectRef) {
+export function placeNode(d:AppData,pid:string,ref:ObjectRef,boardId?:string) {
+  if (boardId && !d.whiteboards?.some(board=>board.projectId===pid && board.id===boardId)) {
+    throw Error('目标白板不存在。');
+  }
   addMembers(d,pid,[ref]);
-  const existing=d.boardNodes.find(n=>n.projectId===pid&&n.ref.kind===ref.kind&&n.ref.id===ref.id);
+  const existing=d.boardNodes.find(n=>n.projectId===pid && n.boardId===boardId && n.ref.kind===ref.kind && n.ref.id===ref.id);
   if(existing) return existing;
-  const occupied=d.boardNodes.filter(n=>n.projectId===pid);
-  const node={id:uid('node'),projectId:pid,ref:{...ref},...freeCardPosition(occupied),width:260,height:160,groupId:null};
+  const occupied=d.boardNodes.filter(n=>n.projectId===pid && n.boardId===boardId);
+  const node={id:uid('node'),projectId:pid,boardId,ref:{...ref},...freeCardPosition([...occupied,...childBoardTiles(d,pid,boardId)]),width:260,height:160,groupId:null};
   d.boardNodes.push(node);return node;
 }
 export function anchorLabel(a:SourceAnchor) {
@@ -80,7 +91,6 @@ export function makeReviewData(id:string):AppData {
   if(state==='anchor-invalid') d.anchors.forEach(a=>a.resourceVersionId='invalid-version');
   if(state==='shared-impact') d.projectMembers.push({id:'review-shared-note',projectId:'project-empty',ref:{kind:'note',id:'note-demo-01',revision:1},selection:'included',reading:'read',reason:'评审：同一笔记用于两个项目'});
   if(page==='P09'&&state==='one-unavailable') {d.contents=d.contents.filter(x=>x.resourceId!=='DEMO-IMAGE');d.resources.find(x=>x.id==='DEMO-IMAGE')!.contentId=null;}
-  if(page==='P06'&&['partial-access','bulk-partial'].includes(state)) d.resources.find(x=>x.id==='I05')!.access='restricted';
   if(page==='P04'&&state==='stale-resource') {const r=d.resources.find(x=>x.id==='DEMO-IMAGE')!;r.contentId=null;r.access='metadata_only';r.availabilityNote='推荐来源当前已失效（隔离评审）；可保留目录，不能阅读原件。';}
   if(page==='P12'&&state==='independent') {const n=d.notes.find(x=>x.id==='note-demo-01')!;n.type='independent';n.revisions.forEach(r=>r.anchorIds=[]);n.title='尚待核查的研究想法（演示）';}
   if(page==='P13'&&state==='empty-project') d.projects=d.projects.filter(p=>p.id==='project-empty');
@@ -89,17 +99,42 @@ export function makeReviewData(id:string):AppData {
   return d;
 }
 export function guardArchived(before:AppData,after:AppData) {
-  const tables=['projectMembers','ideas','boardNodes','groups','relations','researchPlans'] as const;
+  const tables=['projectMembers','ideas','boardNodes','groups','relations','researchPlans','whiteboards','boardObjects'] as const;
   before.projects.filter(p=>p.status==='archived'&&after.projects.find(x=>x.id===p.id)?.status==='archived').forEach(p=>{
-    for(const table of tables) if(JSON.stringify(before[table].filter(x=>x.projectId===p.id))!==JSON.stringify(after[table].filter(x=>x.projectId===p.id))) throw new Error('归档项目只读；此次修改未保存。');
+    const nodes=new Set(before.boardNodes.filter(n=>n.projectId===p.id).map(n=>n.id));
+    const edges=(d:AppData)=>d.edgeBindings.filter(e=>nodes.has(e.sourceNodeId)||nodes.has(e.targetNodeId));
+    if(JSON.stringify(edges(before))!==JSON.stringify(edges(after)))throw Error('归档白板的连线为只读。');
+    for(const table of tables) if(JSON.stringify((before[table]??[]).filter(x=>x.projectId===p.id))!==JSON.stringify((after[table]??[]).filter(x=>x.projectId===p.id))) throw new Error('归档项目只读；此次修改未保存。');
   });
 }
+// Live placements follow the note when its current version changes. Citations in
+// summaries, explicitly older placements and archived boards retain their version.
+function syncEditedNotes(before:AppData,after:AppData) {
+  const versions=new Map(before.notes.map(n=>[n.id,n.currentRevision]));
+  const changed=new Map(after.notes.filter(n=>versions.has(n.id) && versions.get(n.id)!==n.currentRevision)
+    .map(n=>[n.id,n.currentRevision]));
+  if(!changed.size)return;
+  const editable=new Set(after.projects.filter(p=>p.ownerId===after.session.userId && p.status==='active').map(p=>p.id));
+  for(const node of after.boardNodes) {
+    if(node.ref.kind==='note' && editable.has(node.projectId) && changed.has(node.ref.id) && node.ref.revision===versions.get(node.ref.id)) {
+      node.ref={...node.ref,revision:changed.get(node.ref.id)};
+    }
+  }
+}
 export function commitData(before:AppData,recipe:(draft:AppData)=>void,persist:(serialized:string)=>void):AppData {
-  const draft=structuredClone(before);recipe(draft);guardArchived(before,draft);persist(JSON.stringify(draft));return draft;
+  const draft=structuredClone(before);recipe(draft);syncEditedNotes(before,draft);guardArchived(before,draft);persist(JSON.stringify(draft));return draft;
 }
 type CanvasDestination={makeNoteRef:(data:AppData,projectId:string)=>ObjectRef;onPlaced:(projectId:string,ref:ObjectRef)=>void};
 type Ctx={chooseCanvasProject:(destination:CanvasDestination)=>void;data:AppData;commit:(recipe:(draft:AppData)=>void,message?:string)=>boolean;status:string;error:string;notify:(msg:string)=>void;requireLogin:(action:()=>void)=>void;openProjectPicker:(refs:ObjectRef[])=>void;saveResource:(id:string)=>void;openCollectionPicker:(refs:ObjectRef[])=>void;review:string;reviewId:string;reviewState:string;reset:()=>void};
-const Context=createContext<Ctx|null>(null);
+function createAppContext() {
+  if(!import.meta.env?.DEV)return createContext<Ctx|null>(null);
+  // Vite can load the store again under a new URL after the provider mounts.
+  // Share the context identity within this page; the provider still owns all data.
+  const key=Symbol.for('literature-center.app-context');
+  const page=globalThis as {[key]?:React.Context<Ctx|null>};
+  return page[key]??=createContext<Ctx|null>(null);
+}
+const Context=createAppContext();
 export const useApp=()=>{const x=useContext(Context);if(!x)throw new Error('AppProvider is required');return x;};
 export function AppProvider({children}:{children:React.ReactNode}) {
   const initialReview=new URLSearchParams(currentLocation().search).get('review')||'';
@@ -112,8 +147,8 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   const serialized=useRef('');
   function load(id:string):AppData {
     try {const store=id?sessionStorage:localStorage;const raw=store.getItem(id?`${STORAGE_KEY}:review:${id}`:STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed.schemaVersion===1&&Array.isArray(parsed.resources)){
-      if(id)return parsed;
-      const next=retireOpenCollection(upgradeDemoReadingExample(upgradeDemoSearchExample(parsed)));
+      if(id)return upgradeWhiteboardLayout(parsed);
+      const next=upgradeWhiteboardLayout(retireOpenCollection(upgradeDemoReadingExample(upgradeDemoSearchExample(parsed))));
       if(next!==parsed){try{store.setItem(STORAGE_KEY,JSON.stringify(next));}catch{return next;}}
       return next;
     }}}
@@ -126,15 +161,25 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   const commit=(recipe:(d:AppData)=>void,message='已保存在本机')=>{
     try {
       if(status==='conflict') throw new Error('检测到另一标签页的新版本；请导出草稿并刷新，避免静默覆盖。');
-      const draft=structuredClone(current.current);recipe(draft);guardArchived(current.current,draft);
+      const draft=structuredClone(current.current);recipe(draft);syncEditedNotes(current.current,draft);guardArchived(current.current,draft);
       if(['save-error','storage-error'].includes(review))throw new Error('模拟存储失败：本次提交未保存。草稿仍保留，可重试或导出草稿。');
       const raw=JSON.stringify(draft);(reviewId?sessionStorage:localStorage).setItem(reviewId?`${STORAGE_KEY}:review:${reviewId}`:STORAGE_KEY,raw);
       current.current=draft;serialized.current=raw;setData(draft);setStatus('saved');setError('');setNotice(message);return true;
     } catch(e) {setNotice('');setError(e instanceof Error?e.message:'保存失败，草稿未丢弃。');setStatus('error');return false;}
   };
   const requireLogin=(action:()=>void)=>{if(current.current.session.userId)action();else{pending.current=action;setLogin(true);}};
-  const openPicker=(type:'project'|'collection',refs:ObjectRef[],canvas?:CanvasDestination)=>requireLogin(()=>{setPicker({type,refs,canvas});const qs=new URLSearchParams(currentLocation().search);setTarget(canvas?(current.current.projects.find(p=>p.status==='active'&&p.ownerId===current.current.session.userId)?.id||''):type==='project'?(qs.get('targetProjectId')||qs.get('projectId')||current.current.projects.find(p=>p.status==='active')?.id||''):(current.current.collections[0]?.id||''));setNewName('');setAlsoPlace(false);setLocalError('');});
-  const saveResource=(id:string)=>requireLogin(()=>commit(d=>{if(!canRead(d,{kind:'resource',id}))throw new Error('资料不可访问。');if(!d.personalSaves.some(s=>s.userId===d.session.userId&&s.resourceId===id))d.personalSaves.push({userId:d.session.userId!,resourceId:id,savedAt:new Date().toISOString()});},'资料已保存到“全部资料”；尚未加入收藏夹或项目。'));
+  const openPicker=(type:'project'|'collection',refs:ObjectRef[],canvas?:CanvasDestination)=>requireLogin(()=>{
+    const d=current.current;
+    const qs=new URLSearchParams(currentLocation().search);
+    const requested=canvas?null:qs.get('targetProjectId')||qs.get('projectId');
+    const projects=d.projects.filter(p=>p.ownerId===d.session.userId&&p.status==='active');
+    const initialTarget=type==='collection'?d.collections.find(c=>c.ownerId===d.session.userId):
+      requested?projects.find(p=>p.id===requested):projects[0];
+    setPicker({type,refs,canvas});
+    setTarget(initialTarget?.id||'');
+    setNewName('');setAlsoPlace(false);setLocalError('');
+  });
+  const saveResource=(id:string)=>requireLogin(()=>commit(d=>{if(!canRead(d,{kind:'resource',id}))throw new Error('资料不可访问。');if(!d.personalSaves.some(s=>s.userId===d.session.userId&&s.resourceId===id))d.personalSaves.push({userId:d.session.userId!,resourceId:id,savedAt:new Date().toISOString()});},'已保存到我的资料。'));
   const reset=async()=>{
     if(!window.confirm('重置本应用演示资料、笔记、项目和草稿？只清理文献研究中心的存储，不影响其他网站和原始任务文件。'))return;
     try {await new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase('literature-center-imports-v1');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('本地文件仓库重置失败'));req.onblocked=()=>reject(new Error('本地文件仓库仍被其他标签页使用，请关闭其他标签页后重试。'));});for(const storage of [localStorage,sessionStorage]){Object.keys(storage).filter(k=>k.startsWith('literature-center:')).forEach(k=>storage.removeItem(k));}const next=reviewId?makeReviewData(reviewId):structuredClone(seed) as AppData;current.current=next;setData(next);setStatus('idle');setError('');setNotice('已重置本应用演示数据。');}catch(e){setError(String(e));}
@@ -147,7 +192,15 @@ export function AppProvider({children}:{children:React.ReactNode}) {
       if(newName.trim()) {pid=uid(picker.type);if(picker.type==='project'){d.projects.push({id:pid,ownerId:d.session.userId!,title:newName.trim(),question:'',status:'active',updatedAt:new Date().toISOString(),isDemo:true});d.boardViews.push({projectId:pid,x:0,y:0,zoom:1,selectedNodeIds:[],mode:'overview',view:'board'});}else d.collections.push({id:pid,ownerId:d.session.userId!,title:newName.trim(),description:'',members:[],revision:1});}
       if(picker.canvas) placement=placeNode(d,pid,picker.canvas.makeNoteRef(d,pid));
       else if(picker.type==='project') {existing=picker.refs.filter(ref=>d.projectMembers.some(m=>m.projectId===pid&&m.ref.id===ref.id&&m.ref.kind===ref.kind)).length;addMembers(d,pid,picker.refs);if(alsoPlace)picker.refs.forEach(ref=>placeNode(d,pid,ref));}
-      else {const c=d.collections.find(x=>x.id===pid&&x.ownerId===d.session.userId);if(!c)throw new Error('收藏夹不可访问');for(const ref of picker.refs){if(!canRead(d,ref))throw new Error('所选资料已失效');if(c.members.some(m=>m.id===ref.id&&m.kind===ref.kind))existing++;else c.members.push({...ref});}c.revision++;}
+      else {
+        const collection=requireCollection(d,pid);
+        for(const ref of picker.refs){
+          if(!canRead(d,ref))throw Error('所选资料已失效');
+          if(collection.members.some(m=>m.id===ref.id&&m.kind===ref.kind))existing++;
+          else collection.members.push({...ref});
+        }
+        if(existing<picker.refs.length)collection.revision++;
+      }
       added=picker.refs.length-existing;
     });
     if(ok&&picker.canvas&&placement){setNotice('卡片已放到项目画布');picker.canvas.onPlaced(pid,placement.ref);setPicker(null);return;}
@@ -163,13 +216,13 @@ export function AppProvider({children}:{children:React.ReactNode}) {
     {picker&&<Modal title={picker.canvas?'选择项目画布':picker.type==='project'?'加入项目':'加入收藏夹'} onClose={()=>setPicker(null)}>
       <div data-testid="project-picker">
         {!picker.canvas&&<p>选中 {picker.refs.length} 项。引用原记录，不复制原件。{picker.type==='project'?'默认仅加入项目文件栏。':''}</p>}
-        <label>选择{picker.type==='project'?'项目':'收藏夹'}<select value={target} onChange={e=>{setTarget(e.target.value);setNewName('');}}><option value="">请选择</option>{picker.type==='project'?data.projects.filter(p=>p.ownerId===data.session.userId&&(!picker.canvas||p.status==='active')).map(p=><option key={p.id} value={p.id} disabled={p.status==='archived'}>{projectTitle(p)}{p.status==='archived'?'（归档只读）':''}</option>):data.collections.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
-        <label>或新建{picker.type==='project'?'项目':'收藏夹'}<input value={newName} onChange={e=>{setNewName(e.target.value);if(picker.canvas&&e.target.value)setTarget('');}} placeholder={picker.canvas?'输入新项目名称':'名称（必填）'}/></label>
+        <label>选择{picker.type==='project'?'项目':'收藏夹'}<select value={target} onChange={e=>{setTarget(e.target.value);setNewName('');}}><option value="">请选择</option>{picker.type==='project'?data.projects.filter(p=>p.ownerId===data.session.userId&&(!picker.canvas||p.status==='active')).map(p=><option key={p.id} value={p.id} disabled={p.status==='archived'}>{projectTitle(p)}{p.status==='archived'?'（归档只读）':''}</option>):data.collections.filter(c=>c.ownerId===data.session.userId).map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+        <label>或新建{picker.type==='project'?'项目':'收藏夹'}<input value={newName} onChange={e=>{setNewName(e.target.value);if(e.target.value)setTarget('');}} placeholder={picker.canvas?'输入新项目名称':'名称（必填）'}/></label>
         {picker.type==='project'&&!picker.canvas&&<label className="check"><input type="checkbox" checked={alsoPlace} onChange={e=>setAlsoPlace(e.target.checked)}/>同时放到工作版（可选）</label>}
-        {!picker.canvas&&<div className="picker-summary">{picker.refs.map(ref=>{const resource=ref.kind==='resource'?displayedData.resources.find(r=>r.id===ref.id):undefined;const r=ref.kind==='resource'?resource:displayedData.notes.find(n=>n.id===ref.id);const exists=picker.type==='project'?data.projectMembers.some(m=>m.projectId===target&&m.ref.id===ref.id&&m.ref.kind===ref.kind):data.collections.find(c=>c.id===target)?.members.some(m=>m.id===ref.id&&m.kind===ref.kind);return <p key={`${ref.kind}:${ref.id}`}>{r?resourceTitle(r):ref.id} <span className="badge">{exists?'已存在，不重复添加':ref.kind==='resource'&&!hasStudySource(displayedData, resource)?'新增目录引用':'新增引用'}</span></p>;})}</div>}
+        {!picker.canvas&&<div className="picker-summary">{picker.refs.map(ref=>{const resource=ref.kind==='resource'?displayedData.resources.find(r=>r.id===ref.id):undefined;const r=ref.kind==='resource'?resource:displayedData.notes.find(n=>n.id===ref.id);const exists=picker.type==='project'?data.projectMembers.some(m=>m.projectId===target&&m.ref.id===ref.id&&m.ref.kind===ref.kind):data.collections.find(c=>c.id===target&&c.ownerId===data.session.userId)?.members.some(m=>m.id===ref.id&&m.kind===ref.kind);return <p key={`${ref.kind}:${ref.id}`}>{r?resourceTitle(r):ref.id} <span className="badge">{exists?'已存在，不重复添加':ref.kind==='resource'&&!hasStudySource(displayedData, resource)?'新增目录引用':'新增引用'}</span></p>;})}</div>}
         {localError&&<p role="alert">{localError}</p>}{error&&<p role="alert">{error}</p>}
         <div className="actions"><button onClick={()=>setPicker(null)}>取消</button><button className="primary" onClick={confirmPicker}>{picker.canvas?'放入画布':'确认加入'}</button></div>
-        {!picker.canvas&&<small>归档项目只读。<Link to="/me/projects">前往工作台管理项目</Link></small>}
+        {picker.type==='project'&&!picker.canvas&&<small>归档项目只读。<Link to="/me/projects">前往工作台管理项目</Link></small>}
       </div></Modal>}
   </Context.Provider>;
 }

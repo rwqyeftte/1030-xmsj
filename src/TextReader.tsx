@@ -45,7 +45,7 @@ function OutlineList({sections,currentId,navigate}:{sections:OutlineSection[];cu
   </li>)}</ol>;
 }
 
-export default function TextReader({resource,content,paragraphId,zoom,anchor,onNavigate,onSelect,onAsk,actionLabel}:{resource:Resource;content:TextContent;paragraphId:string;zoom:number;anchor:TextAnchor|null;onNavigate:(id:string)=>void;onSelect:(selection:TextSelection)=>void;onAsk?:(selection:TextSelection)=>void;actionLabel:string}) {
+export default function TextReader({resource,content,paragraphId,zoom,anchor,onNavigate,onSelect,onAsk,actionLabel}:{resource:Resource;content:TextContent;paragraphId:string;zoom:number;anchor:TextAnchor|null;onNavigate:(id:string)=>void;onSelect?:(selection:TextSelection)=>void;onAsk?:(selection:TextSelection)=>void;actionLabel:string}) {
   const paper=useRef<HTMLElement>(null);
   const source=resource.mediaType==='paper'?paperParagraphs(resource.id):[];
   const sections=paperOutline(source);
@@ -70,7 +70,9 @@ export default function TextReader({resource,content,paragraphId,zoom,anchor,onN
     return ()=>observer.disconnect();
   },[resource.id,sections.length]);
   const [pending,setPending]=useState<TextSelection|null>(null);
+  const selectable=!!onSelect;
   useEffect(()=>{
+    if(!selectable)return;
     const update=()=>{
       const selection=window.getSelection(),root=paper.current;
       if(!selection||!root||selection.isCollapsed||selection.rangeCount!==1){setPending(null);return;}
@@ -87,10 +89,10 @@ export default function TextReader({resource,content,paragraphId,zoom,anchor,onN
     };
     document.addEventListener('selectionchange',update);
     return()=>document.removeEventListener('selectionchange',update);
-  },[content]);
+  },[content,selectable]);
   const slices=anchor?resolveTextAnchor(content.paragraphs,anchor):null;
   function accept(action=onSelect){
-    if(!pending)return;
+    if(!pending||!action)return;
     action(pending);setPending(null);window.getSelection()?.removeAllRanges();
   }
   function navigate(id:string) {
@@ -109,8 +111,8 @@ export default function TextReader({resource,content,paragraphId,zoom,anchor,onN
         <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="2" y="3" width="14" height="12" rx="1.5"/><path d="M7 3v12"/></svg>
         本篇结构
       </button>}
-      <span aria-live="polite">{pending?`已选 ${Array.from(pending.quote.replace(/\n/g,'')).length} 字`:'选中一句话或一段文字，即可记笔记；支持跨段选择。'}</span>
-      {pending&&<div className="row"><button className="primary" onPointerDown={e=>e.preventDefault()} onClick={()=>accept()}>{actionLabel}</button>{onAsk&&<button onPointerDown={e=>e.preventDefault()} onClick={()=>accept(onAsk)}>问 AI</button>}<button onPointerDown={e=>e.preventDefault()} onClick={()=>{setPending(null);window.getSelection()?.removeAllRanges();}}>取消选择</button></div>}
+      {selectable&&<span aria-live="polite">{pending?`已选 ${Array.from(pending.quote.replace(/\n/g,'')).length} 字`:actionLabel==='摘录选段'?'选中文字后即可摘录。':'选中一句话或一段文字，即可记笔记；支持跨段选择。'}</span>}
+      {selectable&&pending&&<div className="row"><button className="primary" onPointerDown={e=>e.preventDefault()} onClick={()=>accept()}>{actionLabel}</button>{onAsk&&<button onPointerDown={e=>e.preventDefault()} onClick={()=>accept(onAsk)}>问 AI</button>}<button onPointerDown={e=>e.preventDefault()} onClick={()=>{setPending(null);window.getSelection()?.removeAllRanges();}}>取消选择</button></div>}
     </div>
     <div className="text-reader" ref={readerLayout}>
     {sections.length>0?<aside className="paper-outline" id={outlineId} hidden={!outlineOpen} aria-label="本篇结构"

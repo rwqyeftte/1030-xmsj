@@ -1,0 +1,8 @@
+.personal-page.workbench-library {min-width:0;padding:0;}
+.workbench-library .library-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 20px;
+}
+.library-heading h2 {min-width:0;margin:0;overflow-wrap:anywhere;font-size:18px;line-height:1.4;}
+.library-actions {display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;}
+.library-actions>a:not(.button) {font-size:13px;color:var(--desk-secondary);text-underline-offset:3px;}
+.workbench-library .library-layout>.stack {min-width:0;}

@@ -178,51 +178,51 @@
       "isolated": true
     },
     {
-      "id": "P05__filtered-empty",
+      "id": "P05__online",
       "pageId": "P05",
-      "state": "filtered-empty",
-      "baseUrl": "/topics",
-      "screenshotName": "P05__filtered-empty.png",
+      "state": "online",
+      "baseUrl": "/topics?format=online",
+      "screenshotName": "P05__online.png",
       "isolated": true
     },
     {
-      "id": "P05__unpublished",
+      "id": "P05__offline",
       "pageId": "P05",
-      "state": "unpublished",
-      "baseUrl": "/topics",
-      "screenshotName": "P05__unpublished.png",
+      "state": "offline",
+      "baseUrl": "/topics?format=offline",
+      "screenshotName": "P05__offline.png",
       "isolated": true
     },
     {
       "id": "P06__default",
       "pageId": "P06",
       "state": "default",
-      "baseUrl": "/topics/topic-demo-01",
+      "baseUrl": "/topics/sign-walk",
       "screenshotName": "P06__default.png",
       "isolated": true
     },
     {
-      "id": "P06__partial-access",
+      "id": "P06__online",
       "pageId": "P06",
-      "state": "partial-access",
-      "baseUrl": "/topics/topic-demo-01",
-      "screenshotName": "P06__partial-access.png",
+      "state": "online",
+      "baseUrl": "/topics/everyday-show-and-tell",
+      "screenshotName": "P06__online.png",
       "isolated": true
     },
     {
-      "id": "P06__ai-no-evidence",
+      "id": "P06__recap",
       "pageId": "P06",
-      "state": "ai-no-evidence",
-      "baseUrl": "/topics/topic-demo-01",
-      "screenshotName": "P06__ai-no-evidence.png",
+      "state": "recap",
+      "baseUrl": "/topics/package-collage",
+      "screenshotName": "P06__recap.png",
       "isolated": true
     },
     {
-      "id": "P06__bulk-partial",
+      "id": "P06__missing",
       "pageId": "P06",
-      "state": "bulk-partial",
-      "baseUrl": "/topics/topic-demo-01",
-      "screenshotName": "P06__bulk-partial.png",
+      "state": "missing",
+      "baseUrl": "/topics/no-such-event",
+      "screenshotName": "P06__missing.png",
       "isolated": true
     },
     {

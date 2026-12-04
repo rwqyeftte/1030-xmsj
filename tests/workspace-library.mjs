@@ -1,0 +1,113 @@
+import {expect} from '@playwright/test';
+
+// Run in an isolated browser context so the walkthrough never changes personal cards or tags.
+export async function workspaceLibraryJourney(browser, base, capture) {
+  const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
+  const page=await context.newPage();
+  page.setDefaultTimeout(4800);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const visit=slug=>page.goto(base+'/me/workspace/'+slug);
+  const title='保温瓶广告中的家庭场景',tag='日用品广告研究';
+  const app=page.locator('.cw-app');
+  const button=name=>app.getByRole('button',{name,exact:true});
+  const detail=app.getByRole('article',{name:'卡片内容'});
+  try {
+    await visit('library');
+    await button('＋ 新建卡片').click();
+    await app.getByLabel('卡片标题',{exact:true}).fill(title);
+    const editor=app.getByLabel('卡片正文');
+    await editor.fill('# 研究任务\n- [ ] 对比广告标题\n参见 @');
+    const references=app.getByRole('group',{name:'可提及的卡片'});
+    const first=references.getByRole('button').first();
+    const citedTitle=await first.innerText();
+    await first.click();
+    await button('保存卡片').click();
+    await expect(detail.getByRole('heading',{name:'研究任务'})).toBeVisible();
+    await detail.getByRole('checkbox',{name:'对比广告标题'}).check();
+    await expect(detail.getByRole('checkbox',{name:'对比广告标题'})).toBeChecked();
+    await button('＋ 标签').click();
+    await detail.getByLabel('新标签名').fill(tag);
+    await detail.getByRole('button',{name:'添加',exact:true}).click();
+    await expect(detail.locator('.cw-chip')).toHaveText('# '+tag);
+    await button('＋ 标签').click();
+    await detail.getByRole('button',{name:'@'+citedTitle,exact:true}).click();
+    await expect(detail.getByRole('heading',{name:citedTitle,exact:true})).toBeVisible();
+    await detail.getByRole('button',{name:title,exact:true}).click();
+    await expect(detail.getByRole('heading',{name:title,exact:true})).toBeVisible();
+
+    await visit('tags');
+    await button('# '+tag+' 1').click();
+    await button('＋ 添加属性').click();
+    await app.getByLabel('属性名称').fill('研究状态');
+    await app.getByLabel('属性类型').selectOption('select');
+    await app.getByLabel('选项',{exact:true}).fill('待阅读，已读');
+    await button('保存属性').click();
+    await button('＋ 添加属性').click();
+    await app.getByLabel('属性名称').fill('备注');
+    await button('保存属性').click();
+    const status=app.getByLabel(title+' · 研究状态');
+    const note=app.getByLabel(title+' · 备注');
+    await status.selectOption('待阅读');
+    await note.fill('核对品牌与使用场景');await note.press('Enter');
+    if(capture)await capture(page,'card-table');
+    await button('看板').click();
+    const queued=app.getByRole('region',{name:'待阅读',exact:true});
+    const done=app.getByRole('region',{name:'已读',exact:true});
+    await queued.locator('.cw-lane-card').dragTo(done);
+    await expect(done.getByRole('button',{name:title})).toBeVisible();
+    if(capture)await capture(page,'card-kanban');
+    await page.reload();
+    await button('# '+tag+' 1').click();
+    await expect(status).toHaveValue('已读');await expect(note).toHaveValue('核对品牌与使用场景');
+
+    await visit('inbox');
+    await app.getByRole('searchbox').fill(title);
+    const item=app.locator('.cw-tile').filter({hasText:title});
+    await item.click();
+    await detail.getByLabel('目标白板').selectOption({label:'日用品广告研究'});
+    await detail.getByRole('button',{name:'添加到白板',exact:true}).click();
+    await expect(item).toHaveCount(0);
+    await expect(detail.getByRole('link',{name:'日用品广告研究 ↗',exact:true})).toBeVisible();
+
+    await detail.getByRole('button',{name:'移入回收站',exact:true}).click();
+    const restore=app.getByRole('button',{name:'恢复 '+title,exact:true});
+    await expect(restore).toBeVisible();
+    await page.reload();await expect(restore).toBeVisible();
+    const board=base+'/me/projects/project-demo-01/archive?view=board';
+    const node=page.getByRole('button',{name:'选择节点 '+title,exact:true});
+    await page.goto(board);await expect(page.getByTestId('board-canvas')).toBeVisible();await expect(node).toHaveCount(0);
+    await visit('library');
+    await app.getByRole('searchbox').fill(title);await expect(app.locator('.cw-tile')).toHaveCount(0);
+    await app.getByRole('link',{name:'回收站',exact:true}).click();
+    await restore.click();
+    await app.getByRole('link',{name:'返回卡片库'}).click();
+    await app.getByRole('searchbox').fill(title);await app.locator('.cw-tile').click();
+    await expect(detail.getByRole('link',{name:'日用品广告研究 ↗',exact:true})).toBeVisible();
+    await expect(detail.getByRole('checkbox',{name:'对比广告标题'})).toBeChecked();
+    await expect(detail.locator('.cw-chip')).toHaveText('# '+tag);
+    await detail.getByRole('link',{name:'日用品广告研究 ↗',exact:true}).click();
+    const openedCard=page.getByRole('dialog');
+    await expect(openedCard.getByRole('textbox',{name:'卡片标题',exact:true})).toHaveValue(title);
+    await openedCard.getByRole('button',{name:'返回白板',exact:true}).click();
+    await expect(node).toBeVisible();
+
+    await visit('journal');
+    await app.getByLabel('日记日期').fill('2026-11-19');
+    await app.getByLabel('卡片正文').fill('把同一张广告的图像和文案放在一起比较。');
+    await button('保存卡片').click();
+    await button('前一天').click();await expect(app.getByLabel('卡片正文')).toBeVisible();
+    await button('后一天').click();
+    await expect(detail).toContainText('把同一张广告的图像和文案放在一起比较。');
+    await page.reload();await app.getByLabel('日记日期').fill('2026-11-19');
+    await expect(detail).toContainText('把同一张广告的图像和文案放在一起比较。');
+    await detail.getByRole('button',{name:'移入回收站',exact:true}).click();
+    await visit('journal');await app.getByLabel('日记日期').fill('2026-11-19');
+    await button('恢复这篇日记').click();
+    await expect(detail).toContainText('把同一张广告的图像和文案放在一起比较。');
+    await visit('highlights');
+    const firstExcerpt=app.locator('.cw-tile').first();await firstExcerpt.click();
+    await expect(detail.locator('.cw-source a').first()).toBeVisible();
+    await expect(errors).toEqual([]);
+  }finally{await context.close();}
+}

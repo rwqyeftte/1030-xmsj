@@ -1,0 +1,106 @@
+import {expect} from '@playwright/test';
+
+export async function workspaceShellJourney(browser,base,inspect) {
+  const context=await browser.newContext({viewport:{width:1440,height:900}});
+  const page=await context.newPage();
+  page.setDefaultTimeout(5500);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const canvas=page.getByTestId('board-canvas');
+  const title='瓶身与广告标题的对应关系';
+  const boardName='日用品广告图文对照';
+  const writing=page.getByRole('button',{name:'写卡片',exact:true});
+  const newCard=page.getByRole('form',{name:'新建研究卡片',exact:true});
+  const switcher=page.getByRole('button',{name:'切换白板',exact:true});
+  const drawer=page.getByRole('complementary',{name:'资料与摘录',exact:true});
+  const drawerButton=page.getByRole('button',{name:'资料与摘录',exact:true});
+  const node=page.getByRole('button',{name:'选择节点 '+title,exact:true});
+  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('literature-center:v1:data')));
+  try {
+    await page.goto(base+'/');
+    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'工作台',level:1})).toBeVisible();
+    await expect(page.getByRole('link',{name:/^继续上次白板/})).toHaveCount(0);
+    await expect(canvas).toHaveCount(0);
+    await page.getByRole('link',{name:'日用品广告研究',exact:true}).click();
+    await expect(canvas).toBeVisible();
+    await expect(page).toHaveURL(/project-demo-01\/archive/);
+    await expect(page.getByRole('navigation',{name:'工作区应用'})).toHaveCount(0);
+    await expect(page.getByRole('navigation',{name:'工作台视图'})).toHaveCount(0);
+    for(const label of ['收件箱','日记','卡片库','标签','阅读问答','研究计划']){
+      await expect(page.getByRole('link',{name:label,exact:true})).toHaveCount(0);
+    }
+    await expect(writing).toBeVisible();
+    await expect(drawerButton).toBeVisible();
+    await expect(drawerButton).toHaveAttribute('aria-expanded','false');
+    await page.getByRole('button',{name:'更多',exact:true}).click();
+    await expect(page.locator('#board-more-options button')).toHaveText(['查找当前白板','撤销','重做']);
+    await page.keyboard.press('Escape');
+    await switcher.click();
+    await page.getByRole('button',{name:'新建白板',exact:true}).click();
+    await page.getByLabel('白板名称',{exact:true}).fill(boardName);
+    await page.getByRole('button',{name:'创建白板',exact:true}).click();
+    const project=(await state()).projects.find(p=>p.title===boardName);
+    expect(project).toBeTruthy();
+    await expect(page).toHaveURL(new RegExp(project.id+'/archive'));
+    await writing.click();
+    const cardText=title+'\n对照广告中的插图和产品名称。';
+    await newCard.getByRole('textbox',{name:'卡片内容',exact:true}).fill(cardText);
+    await newCard.getByRole('button',{name:'保存卡片',exact:true}).click();
+    await expect(node).toBeVisible();
+    const saved=await state();
+    const idea=saved.ideas.find(i=>i.title===title);
+    expect(idea?.body).toBe(cardText);
+    await switcher.click();
+    await page.getByRole('link',{name:'日用品广告研究',exact:true}).click();
+    await expect(page).toHaveURL(/project-demo-01\/archive/);
+    if(!await drawer.isVisible())await drawerButton.click();
+    await drawer.getByRole('button',{name:'摘录',exact:true}).click();
+    await drawer.getByRole('searchbox').fill(title);
+    const item=drawer.locator('[data-material-id="'+idea.id+'"]');
+    await item.getByRole('button',{name:'放到画布',exact:true}).click();
+    await expect(node).toHaveAttribute('aria-pressed','true');
+    const refs=(await state()).boardNodes.filter(n=>n.ref.kind==='idea'&&n.ref.id===idea.id);
+    expect(refs.map(n=>n.projectId).sort()).toEqual([project.id,'project-demo-01'].sort());
+
+    await node.getByRole('heading').dblclick();
+    const editor=page.getByTestId('inplace-card');
+    const body=editor.getByRole('textbox',{name:'卡片正文',exact:true});
+    await expect(body).toHaveValue(cardText);
+    await body.fill(title+'\n勾对瓶身标志的位置，再核对白纸印刷的广告标题。');
+    await editor.getByRole('button',{name:'完成',exact:true}).click();
+    await switcher.click();
+    await page.getByRole('link',{name:boardName,exact:true}).click();
+    await expect(node).toContainText('勾对瓶身标志');
+    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'工作台',level:1})).toBeVisible();
+    const resume=page.getByRole('link',{name:/^继续上次白板/});
+    await expect(resume).toHaveAccessibleName(new RegExp(boardName));
+    await resume.click();
+    await expect(page).toHaveURL(new RegExp(project.id+'/archive'));
+    await expect(node).toBeVisible();
+
+    await page.setViewportSize({width:390,height:844});
+    await page.reload();
+    await writing.click();
+    await newCard.getByLabel('卡片内容',{exact:true}).fill('手机上补记广告标语');
+    await newCard.getByRole('button',{name:'保存卡片',exact:true}).click();
+    await expect(page.getByRole('button',{name:'选择节点 手机上补记广告标语',exact:true})).toBeVisible();
+    if(!await drawer.isVisible())await drawerButton.click();
+    await drawer.getByRole('button',{name:'资料',exact:true}).click();
+    await drawer.getByRole('searchbox').fill('金龙牌');
+    await drawer.locator('[data-material-id="I05"]').getByRole('button',{name:'放到画布',exact:true}).click();
+    await expect(page.getByRole('button',{name:'选择节点 金龙牌热水瓶广告',exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    if(inspect)await inspect(page,'08-mobile');
+    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
+    const views=page.getByRole('navigation',{name:'工作台视图'});
+    await views.getByRole('link',{name:'我的资料',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'全部资料',level:2})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await views.getByRole('link',{name:'我的白板',exact:true}).click();
+    await expect(page.getByRole('link',{name:boardName,exact:true})).toBeVisible();
+    await expect(canvas).toHaveCount(0);
+    expect(errors).toEqual([]);
+  } finally {await context.close();}
+}

@@ -1,11 +1,21 @@
 import http from 'node:http';
 import {selectText} from './text-selection.mjs';
+import {canvasFocusJourney} from './canvas-focus.mjs';
 import {readingBoardJourney} from './reading-board.mjs';
+import {workspaceShellJourney} from './workspace-shell.mjs';
+import {workspaceLibraryJourney} from './workspace-library.mjs';
+import {savedMaterialsJourney} from './saved-materials.mjs';
+import {eventDiscoveryJourney} from './event-discovery.mjs';
+import {workbenchJourney} from './workbench-journey.mjs';
+import {workbenchEntryJourney} from './workbench-entry.mjs';
+import {boardNewIdeaJourney} from './board-new-idea.mjs';
 import fs from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {chromium,expect} from '@playwright/test';
+import {createServer as createViteServer} from 'vite';
 
 // Serve exact files only: no SPA fallback, matching Pages hash-route requirements.
 const root=path.resolve('dist-pages'),prefix='/1030-xmsj/';
@@ -137,10 +147,9 @@ try{
       await page.goto(url);await expect(page.locator('main')).toHaveAttribute('data-page-id','P01');
       await page.reload();await expect(page.getByRole('heading',{name:'发现资源',exact:true})).toBeVisible();
     }
-    const homeLink=page.getByTestId('global-nav').getByRole('link').first();
-    await expect(homeLink).toHaveText('首页');
-    await expect(homeLink).toHaveAttribute('aria-current','page');
-    await expect(page.locator('.topic-grid h3')).toHaveText(['日常器物的视觉表达','看懂产品结构']);
+    await expect(page.getByRole('banner').getByRole('link',{name:'首页',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'活动专题',exact:true})).toBeVisible();
+    await expect(page.getByRole('link',{name:'全部活动',exact:true})).toBeVisible();
     assert.deepEqual(await page.locator('[data-page-id="P01"] .resource-card').evaluateAll(cards=>cards.map(c=>c.dataset.resourceId)),featuredIds);
     const search=page.locator('.home-search');
     await search.getByRole('button',{name:'AI 辅助检索',exact:true}).click();
@@ -918,56 +927,39 @@ try{
       await expect(page.getByTestId('anchor-highlight')).toContainText(end===start?'00:09':'00:12–00:18');
     }
   });
-  await check('topic chat keeps follow-ups on return, retries without duplicates and isolates topics',async()=>{
-    const thread=await browser.newPage({viewport:{width:390,height:844}});
-    const topics=JSON.parse(await fs.readFile('contracts/topics.json','utf8'));
-    const [topic,other]=topics;
-    const source={resourceId:'A01',id:'A01-p1-abstract',paragraphId:'A01-p1-abstract',page:1,
-      title:JSON.parse(await fs.readFile('contracts/course-articles.json','utf8')).A01.title,label:'第 1 页 · 摘要'};
-    const question='这篇论文采用了什么研究方法？',followUp='结合上一条，再说说第一步。';
-    const replies=['可以先读论文的摘要。','第一步是核对论文摘要中列出的方法。'];
-    const sent=[];
-    try {
-      await thread.route('**/api/reader',async route=>{
-        sent.push(route.request().postDataJSON());
-        if(sent.length===2)await route.fulfill({status:502,json:{error:'服务暂时不可用。'}});
-        else await route.fulfill({json:{answer:replies[sent.length===1?0:1],sources:[source]}});
-      });
-      const url=base+'#/topics/'+topic.id+'?chat=1';
-      await thread.goto(url);
-      const chat=thread.getByTestId('research-chat');
-      const input=chat.getByRole('textbox'),log=chat.getByRole('log');
-      await input.fill(question);await input.press('Enter');
-      await expect(log).toContainText(replies[0]);
-      assert.equal(sent[0].topicId,topic.id);
-      assert.deepEqual(sent[0].resourceIds.slice().sort(),topic.resourceIds.slice().sort());
-      await input.fill(followUp);await chat.getByRole('button',{name:'发送',exact:true}).click();
-      await expect(chat.getByRole('alert')).toContainText('服务暂时不可用');
-      await expect(input).toHaveValue(followUp);
-      await chat.getByRole('button',{name:'重新发送'}).click();
-      await expect(log).toContainText(replies[1]);
-      assert.deepEqual(sent[1],sent[2]);
-      assert.deepEqual(sent[2].history,[{role:'user',content:question},{role:'assistant',content:replies[0],sourceIds:[source.id]}]);
-      await expect(log.locator('.chat-user')).toHaveCount(2);
-      await log.getByRole('link',{name:new RegExp(source.label)}).last().click();
-      await expect(thread.getByTestId('reader-content').locator('[data-text-paragraph="A01-p1-abstract"]')).toBeVisible();
-      await thread.getByRole('link',{name:'← 返回来源页面',exact:true}).click();
-      await expect(log).toContainText(replies[1]);
-      await thread.reload();await expect(log).toContainText(replies[0]);
-      await thread.goto(base+'#/topics/'+other.id+'?chat=1');
-      await expect(chat).toBeVisible();await expect(log.locator('.chat-user')).toHaveCount(0);
-      await thread.goto(url);await chat.getByRole('button',{name:'清空对话'}).click();
-      await expect(log.locator('.chat-user')).toHaveCount(0);
-      assert.equal(sent.length,3);
-    } finally {await thread.close();}
-  });
+  await check('events support discovery, participation, local interest and recaps',()=>eventDiscoveryJourney(browser,base+'#'));
   await check('production assets omit local transfer files and capture hook',async()=>{
     const html=await fs.readFile(path.join(root,'index.html'),'utf8');assert.ok(html.includes('/1030-xmsj/assets/'));assert.ok(!html.includes('figmacapture'));assert.ok(!html.includes('mcp.figma.com'));
     assert.deepEqual((await fs.readdir(root)).sort(),['assets','index.html']);
     assert.deepEqual(errors,[]);
   });
+  await check('whiteboard cards support in-place editing, separate quick look and expanded reading, and preserve drafts and focus',()=>canvasFocusJourney(browser,base+'#'));
+  await check('blank-canvas writing preserves the intended position, isolated drafts and a single card on retry',()=>boardNewIdeaJourney(browser,base+'#'));
+  await check('workbench directory, explicit child-board resume, search and browser history',()=>workbenchEntryJourney(browser,base+'#'));
+  await check('a fresh workbench lists boards; picking boards, reusing cards, resuming and mobile writing',()=>workspaceShellJourney(browser,base+'#'));
+  await check('a single workbench leads to boards, saved resources and existing folder links without duplicating records',()=>savedMaterialsJourney(browser,base+'#'));
+  await check('saved links to existing personal notes, tags and journal still work',()=>workspaceLibraryJourney(browser,base+'#'));
+  await check('workbench material drag, inline card, relation drag, source return and resume',()=>workbenchJourney(browser,base+'#'));
   await check('paper outline → excerpt and observation → board card → exact source and board return',()=>readingBoardJourney(browser,base+'#'));
   await browser.close();
+  await check('development whiteboard retains its provider across timestamped module URLs',async()=>{
+    const cacheDir=await fs.mkdtemp(path.join(tmpdir(),'xmsj-board-context-'));
+    let vite;
+    try {
+      vite=await createViteServer({cacheDir,server:{host:'127.0.0.1',port:0,watch:null},logLevel:'error'});
+      await vite.listen();
+      const port=vite.httpServer.address().port;
+      const code=await new Promise((resolve,reject)=>{
+        const child=spawn(process.execPath,['tests/board-context-browser.mjs'],{stdio:'inherit',
+          env:{...process.env,APP_BASE_URL:'http://127.0.0.1:'+port}});
+        child.on('error',reject);child.on('exit',resolve);
+      });
+      assert.equal(code,0);
+    } finally {
+      await vite?.close();
+      await fs.rm(cacheDir,{recursive:true,force:true});
+    }
+  });
   await check('free text selections, notes and source return on Pages deployment paths',async()=>{
     const code=await new Promise((resolve,reject)=>{const p=spawn(process.execPath,['tests/reader-selection.mjs'],{stdio:'inherit',env:{...process.env,APP_BASE_URL:base+'#'}});p.on('error',reject);p.on('exit',resolve);});assert.equal(code,0);
   });

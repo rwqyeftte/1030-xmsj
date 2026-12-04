@@ -27,7 +27,7 @@ import {scrollToTextParagraph} from './reader-navigation';
 
 export function returnPath(fallback:string){const q=new URLSearchParams(currentLocation().search);try{const c=JSON.parse(sessionStorage.getItem('literature-center:ctx:'+q.get('ctx'))||'null');if(c?.pathname?.startsWith('/')&&!c.pathname.startsWith('//'))return c.pathname+(c.search||'');}catch{}return fallback;}
 
-export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false,textActionLabel='记笔记',mediaSelection,initialPage,initialParagraphId,onPageChange,paperView,onPaperViewChange}:{initialParagraphId?:string|null;paperView?:PaperView;onPaperViewChange?:(mode:PaperView)=>void;initialPage?:number;onPageChange?:(page:number,paragraphId?:string)=>void;resourceId:string;anchorId?:string|null;onAnchor?:(a:SourceAnchor)=>void;onAsk?:(a:SourceAnchor)=>void;compact?:boolean;textActionLabel?:string;mediaSelection?:SourceAnchor|null}){
+export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false,textActionLabel='记笔记',mediaSelection,boardReading,initialPage,initialParagraphId,onPageChange,paperView,onPaperViewChange}:{initialParagraphId?:string|null;paperView?:PaperView;onPaperViewChange?:(mode:PaperView)=>void;initialPage?:number;onPageChange?:(page:number,paragraphId?:string)=>void;resourceId:string;anchorId?:string|null;onAnchor?:(a:SourceAnchor)=>void;onAsk?:(a:SourceAnchor)=>void;compact?:boolean;textActionLabel?:string;mediaSelection?:SourceAnchor|null;boardReading?:{readOnly:boolean;noteIds:string[]}}){
  const {data,review}=useApp(); const r=data.resources.find(x=>x.id===resourceId);const c=data.contents.find(x=>x.resourceId===resourceId && x.id===r?.contentId && x.versionId===r?.versionId);
  const document=coursePdf(r);
  const [localPaperView,setLocalPaperView]=useState<PaperView>('text');
@@ -36,7 +36,8 @@ export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false
  const mode=paperView??localPaperView;
  const showPdf=!!document && (r?.mediaType!=='paper'||mode==='pdf');
  const showTranscript=r?.mediaType==='paper'&&!showPdf;
- const valid=!!pdfTarget||!!r&&!!c&&target?.kind!=='pdf'&&target?.resourceId===r.id&&target?.resourceVersionId===r.versionId&&!review.includes('anchor-invalid')&&!review.includes('source-missing')&&(target.kind==='text'?c.kind==='text'&&!!resolveTextAnchor(c.paragraphs,target):target.kind==='image'?c.kind==='image'&&target.x>=0&&target.y>=0&&target.width>0&&target.height>0&&target.x+target.width<=1&&target.y+target.height<=1:target.kind==='video'?c.kind==='video_timeline'&&validVideoAnchor(target,c.durationSec):true);
+ const recordTarget=target?.kind==='record'&&target.resourceId===r?.id&&target.resourceVersionId===r.versionId&&!review.includes('anchor-invalid')&&!review.includes('source-missing');
+ const valid=!!pdfTarget||recordTarget||!!r&&!!c&&target?.kind!=='pdf'&&target?.resourceId===r.id&&target?.resourceVersionId===r.versionId&&!review.includes('anchor-invalid')&&!review.includes('source-missing')&&(target.kind==='text'?c.kind==='text'&&!!resolveTextAnchor(c.paragraphs,target):target.kind==='image'?c.kind==='image'&&target.x>=0&&target.y>=0&&target.width>0&&target.height>0&&target.x+target.width<=1&&target.y+target.height<=1:target.kind==='video'?c.kind==='video_timeline'&&validVideoAnchor(target,c.durationSec):true);
  const imageSource=useImageSource(resourceId);
  const [pos,setPos]=useDraft('reader:'+resourceId,{paragraphId:'para-1',x:.1,y:.24,width:.325,height:.52,startSec:3,endSec:7,zoom:100});
  const [selection,setSelection]=useState<SourceAnchor|null>(null);const viewer=useRef<HTMLDivElement>(null);
@@ -52,7 +53,9 @@ export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false
  useEffect(()=>{if(!valid)setSelection(null);if(valid&&target){if(target.kind==='text')setPos(p=>({...p,paragraphId:target.paragraphId}));if(target.kind==='image')setPos(p=>({...p,x:target.x,y:target.y,width:target.width,height:target.height}));if(target.kind==='video')setPos(p=>({...p,startSec:target.startSec,endSec:target.endSec}));setSelection(target);onAnchor?.(target);}},[anchorId,resourceId]);
  if(!r||r.visibility==='private'&&r.ownerId!==data.session.userId)return <Empty title="资料不存在或无权访问"><Link to="/search">返回公开检索</Link></Empty>;
  const switchView=r.mediaType==='paper'?<PaperViewSwitch view={mode} onChange={view=>{setLocalPaperView(view);onPaperViewChange?.(view);}}/>:null;
- const active=mediaSelection??selection??target;
+ const active=boardReading?mediaSelection:mediaSelection??selection??target;
+ const selectedText=mediaSelection?.kind==='text'&&mediaSelection.resourceId===r.id&&mediaSelection.resourceVersionId===r.versionId
+   ? mediaSelection : boardReading?null:selection?.kind==='text'?selection:valid&&target?.kind==='text'?target:null;
  const activePdf=active?.kind==='pdf'&&active.resourceId===r.id&&active.resourceVersionId===r.versionId?active:null;
  const base={resourceId:r.id,resourceVersionId:r.versionId,isDemo:r.isDemo};
  function choose(a:SourceAnchor){setSelection(a);onAnchor?.(a);}
@@ -60,10 +63,10 @@ export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false
    {switchView}
    {anchorId&&!valid&&<p className="error" role="alert">这条笔记的页码或版本已失效，请核对来源。</p>}
    <PdfReader resourceId={r.id} highlight={activePdf} file={document.file} title={r.title} initialPage={initialPage??pdfTarget?.page??1} onPageChange={onPageChange}
-     citeLabel={textActionLabel==='选为对照来源'?textActionLabel:'记本页笔记'}
-     onCitePage={onAnchor&&(page=>choose({...base,id:uid('anchor'),kind:'pdf',page}))}
+     citeLabel={boardReading?'摘录本页':textActionLabel==='选为对照来源'?textActionLabel:'记本页笔记'}
+     onCitePage={!boardReading?.readOnly&&onAnchor?(page=>choose({...base,id:uid('anchor'),kind:'pdf',page})):undefined}
      onAskSelection={onAsk&&((page,selection)=>onAsk({...base,id:uid('anchor'),kind:'pdf',page,selection}))}
-     onCiteSelection={onAnchor&&((page,selection)=>choose({...base,id:uid('anchor'),kind:'pdf',page,selection}))}/>
+     onCiteSelection={!boardReading?.readOnly&&onAnchor?((page,selection)=>choose({...base,id:uid('anchor'),kind:'pdf',page,selection})):undefined}/>
  </div>;
  if(!c||!hasStudySource(data,r)||review.includes('source-missing'))return <Empty title="原件当前不可读"><p>{r.mediaType==='video'?'当前无法播放此视频。已有笔记和时间标记仍保留。':r.availabilityNote+'；可以查看目录或创建独立笔记。'}</p><Link to={'/resources/'+r.id}>查看资料详情</Link></Empty>;
  const proposedMedia=mediaSelection===undefined?(selection||(valid?target:null)):mediaSelection;
@@ -78,18 +81,18 @@ export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false
   {c.kind==='video_timeline'?null:c.kind==='image'?<p className="image-demo-caption">{r.isDemo?'演示图片 · 用于体验图片笔记':'图片批注'}</p>:<><div className="reader-content-header"><div className="notice"><strong>{showTranscript?'论文正文节选':r.isDemo?contentLabel:'本地私人材料'}：</strong>{c.warning}</div><div className="toolbar reader-display-tools"><label>显示比例 <select value={pos.zoom} onChange={e=>setPos(p=>({...p,zoom:+e.target.value}))}>{[75,100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}</select></label></div></div></>}
   {(anchorId||review.includes('anchor-invalid'))&&!valid&&<div className="error" role="alert">来源版本或锚点失效，未定位。保留原笔记，请核对来源。</div>}
 
-  {c.kind==='text'&&<TextReader resource={r} content={c} paragraphId={c.paragraphs.some(p=>p.id===pos.paragraphId)?pos.paragraphId:c.paragraphs[0]?.id??''} zoom={pos.zoom} anchor={selection?.kind==='text'?selection:valid&&target?.kind==='text'?target:null} onNavigate={navigateParagraph} onAsk={onAsk&&(range=>{onAsk({...base,id:uid('anchor'),kind:'text',...range});navigateParagraph(range.paragraphId);})} onSelect={range=>{choose({...base,id:uid('anchor'),kind:'text',...range});navigateParagraph(range.paragraphId);}} actionLabel={textActionLabel}/>}
-  {c.kind==='image'&&(imageSource.loading?<p role="status">图片载入中…</p>:imageSource.missing||c.versionId!==r.versionId?<p role="alert">图片暂时无法读取，请从资料详情核对原文件。已有笔记仍保留。</p>:<ImageReader content={c} blobUrl={imageSource.url} anchor={activeImage} annotations={imageNotes(data,r.id).map(item=>({anchor:item.anchor,title:item.note.title}))} onSelect={box=>choose({...base,id:uid('anchor'),kind:'image',...box})} onLocate={choose} comparison={textActionLabel==='选为对照来源'}/>)}
-  {c.kind==='video_timeline'&&<VideoReader resource={r} content={c} anchor={proposedMedia?.kind==='video'&&proposedMedia.resourceId===r.id&&proposedMedia.resourceVersionId===r.versionId&&validVideoAnchor(proposedMedia,c.durationSec)?proposedMedia:null} onSelect={range=>choose({...base,id:uid('anchor'),kind:'video',...range})} comparison={textActionLabel==='选为对照来源'}/>}
+  {c.kind==='text'&&<TextReader resource={r} content={c} paragraphId={c.paragraphs.some(p=>p.id===pos.paragraphId)?pos.paragraphId:c.paragraphs[0]?.id??''} zoom={pos.zoom} anchor={selectedText} onNavigate={navigateParagraph} onAsk={onAsk&&(range=>{onAsk({...base,id:uid('anchor'),kind:'text',...range});navigateParagraph(range.paragraphId);})} onSelect={boardReading?.readOnly?undefined:range=>{choose({...base,id:uid('anchor'),kind:'text',...range});navigateParagraph(range.paragraphId);}} actionLabel={textActionLabel}/>}
+  {c.kind==='image'&&(imageSource.loading?<p role="status">图片载入中…</p>:imageSource.missing||c.versionId!==r.versionId?<p role="alert">图片暂时无法读取，请从资料详情核对原文件。已有笔记仍保留。</p>:<ImageReader excerpt={!!boardReading} content={c} blobUrl={imageSource.url} anchor={activeImage} annotations={imageNotes(data,r.id).filter(item=>!boardReading||boardReading.noteIds.includes(item.note.id)).map(item=>({anchor:item.anchor,title:item.note.title}))} onSelect={boardReading?.readOnly?undefined:box=>choose({...base,id:uid('anchor'),kind:'image',...box})} onLocate={choose} comparison={textActionLabel==='选为对照来源'}/>)}
+  {c.kind==='video_timeline'&&<VideoReader excerpt={!!boardReading} resource={r} content={c} anchor={proposedMedia?.kind==='video'&&proposedMedia.resourceId===r.id&&proposedMedia.resourceVersionId===r.versionId&&validVideoAnchor(proposedMedia,c.durationSec)?proposedMedia:null} onSelect={boardReading?.readOnly?undefined:range=>choose({...base,id:uid('anchor'),kind:'video',...range})} comparison={textActionLabel==='选为对照来源'}/>}
   {c.kind==='text'&&<footer className="reader-position">当前定位：{selection?anchorLabel(selection):c.kind==='text'?pos.paragraphId:'尚未确认选区'} · {r.id} · 版本 {r.versionId}</footer>}
  </div>;
 }
 
-export function ReaderTools(props:{resourceId:string;projectId?:string|null;anchor:SourceAnchor|null;asked?:SourceAnchor|null;onMediaSelect?:(a:SourceAnchor|null)=>void;pdfPage?:number;detailUrl?:string}){
+export function ReaderTools(props:{onLocateVideo?:(anchor:Extract<SourceAnchor,{kind:'video'}>)=>void;resourceId:string;projectId?:string|null;anchor:SourceAnchor|null;asked?:SourceAnchor|null;onMediaSelect?:(a:SourceAnchor|null)=>void;pdfPage?:number;detailUrl?:string}){
  const {data}=useApp();
  const image=data.contents.some(c=>c.resourceId===props.resourceId&&c.kind==='image')||data.resources.some(r=>r.id===props.resourceId&&r.mediaType==='image');
  const video=data.contents.some(c=>c.resourceId===props.resourceId&&c.kind==='video_timeline')||data.resources.some(r=>r.id===props.resourceId&&r.mediaType==='video');
- return image?<ImageNotes {...props} onSelect={props.onMediaSelect}/>:video?<VideoNotes {...props} onSelect={props.onMediaSelect}/>:<StandardReaderTools {...props}/>;
+ return image?<ImageNotes {...props} onSelect={props.onMediaSelect}/>:video?<VideoNotes {...props} onLocate={props.onLocateVideo} onSelect={props.onMediaSelect}/>:<StandardReaderTools {...props}/>;
 }
 
 function StandardReaderTools({resourceId,projectId,anchor,asked,pdfPage,onMediaSelect,detailUrl}:{detailUrl?:string;resourceId:string;projectId?:string|null;anchor:SourceAnchor|null;asked?:SourceAnchor|null;pdfPage?:number;onMediaSelect?:(a:SourceAnchor|null)=>void}){

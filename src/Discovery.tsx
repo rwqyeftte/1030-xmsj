@@ -4,9 +4,10 @@ import { useApp, uid, download, mediaLabels } from './store';
 import { Link, nav, useLocation, useQuery, ResourceCard, Empty, Modal, AIPanel, useDraft, returnTo, contextUrl } from './ui';
 import { resourceTitle, projectTitle } from './presentation';
 import './Discovery.css';
-import './Topics.css';
-import TopicChat from './TopicChat';
+import {EventDetail, EventList} from './EventPages';
+import {events, eventDateLabel, eventStatus, sortEvents} from './events';
 import {browserHref} from './routing';
+import {canvasUrl,lastOpenedCanvas,workbenchUrl} from './workbench-navigation';
 import {coursePdf,featuredMaterial,hasStudySource} from './featured';
 import {recommendationCatalog,readRecommendationPreferences,recommendationPreferenceKey,type RecommendationPreferences} from './recommendations';
 import {paperViewFromQuery,type PaperView} from './paper-text';
@@ -85,36 +86,27 @@ function SearchBox({ advanced=false, homepage=false, inlineAdvanced=false, foote
     </fieldset></form>{footer?.(()=>{if(rules.some(r=>!r.value.trim())){setError('请填写高级条件关键词，或移除空条件。');setExpanded(true);return;}setSaving(true);})}{saving&&<StrategyDialog q={q} rules={rules} mode={mode} onClose={()=>setSaving(false)}/>}
   </section>;
 }
-function topicResources(topic:Topic,resources:Resource[]) {
-  const byId=new Map(resources.filter(r=>r.visibility==='public').map(r=>[r.id,r]));
-  return topic.resourceIds.flatMap(id=>byId.get(id)??[]);
-}
-function topicDirectoryParams(p:URLSearchParams) {
-  const directory=new URLSearchParams();
-  for(const key of ['q','sort','category','targetProjectId']) {
-    const value=p.get(key);
-    if(value)directory.set(key,value);
-  }
-  return directory;
-}
-function TopicCard({topic,illustrated=false}:{topic:Topic;illustrated?:boolean}) {
-  const {data}=useApp(),p=useQuery();
-  const members=topicResources(topic,data.resources);
-  const types=[...new Set(members.map(r=>mediaLabels[r.mediaType]))];
-  const covers=illustrated?members.flatMap(r=>featuredMaterial(r)??[]).slice(0,2):[];
-  const params=illustrated?topicDirectoryParams(p):new URLSearchParams();
-  const path='/topics/'+encodeURIComponent(topic.id);
-  const detail=patchUrl(path,params,{});
-  return <article className={'topic-entry'+(illustrated?' topic-entry-illustrated':'')}>
-    {covers.length>0&&<div className="topic-entry-art">{covers.map(item=><figure key={item.code}><img src={item.image} alt={item.source.imageAlt} loading="lazy"/><figcaption>{item.source.title}</figcaption></figure>)}</div>}
-    <div className="topic-entry-copy">
-      <p className="topic-entry-meta">{topic.status==='published'?`${members.length} 份资料`:'策划中'}{types.length>0&&<span>{types.join(' / ')}</span>}</p>
-      <h3><Link to={detail}>{topicTitle(topic)}</Link></h3>
-      <p>{topic.question||topic.intro}</p>
-      <div className="topic-entry-links"><Link to={detail}>{topic.status==='published'?'查看专题资料':'查看策划状态'} <span aria-hidden="true">→</span></Link>
-        {illustrated&&topic.status==='published'&&<Link to={patchUrl(path,params,{chat:'1'})}>专题 AI 问答</Link>}</div>
+function HomeActivities() {
+  const now = new Date();
+  const ordered = sortEvents(events, now);
+  const upcoming = ordered.filter(event => eventStatus(event, now) !== 'ended');
+  const past = ordered.filter(event => eventStatus(event, now) === 'ended' && event.recap);
+  const picks = upcoming.length && past.length ? [upcoming[0], past[0]] : ordered.slice(0, 2);
+  return <section className="home-activities" aria-labelledby="home-activities-title">
+    <div className="section-heading">
+      <h2 id="home-activities-title">活动专题</h2>
+      <Link to="/topics">全部活动 <span aria-hidden="true">→</span></Link>
     </div>
-  </article>;
+    <div className="home-event-list">{picks.map(event => {
+      const status = eventStatus(event, now);
+      const statusLabel = status === 'ongoing' ? '进行中' : status === 'upcoming' ? '活动预告' : event.recap ? '往期回顾' : '已结束';
+      return <Link className="home-event" key={event.id} to={'/topics/' + event.id}>
+        <div className="home-event-meta"><strong>{statusLabel}</strong><span>{eventDateLabel(event)}</span></div>
+        <h3>{event.title}</h3>
+        <div className="home-event-format">{event.format === 'online' ? '线上' : '线下'} · {event.category}{event.isDemo && ' · 示例活动'}</div>
+      </Link>;
+    })}</div>
+  </section>;
 }
 const catalogTypes=['book','paper','image','video'] as const;
 function catalogType(value:string|null) {
@@ -166,17 +158,24 @@ function Home() {
   const update=(changes:Record<string,string|null>)=>replaceDiscoveryUrl(patchUrl('/',filters,changes));
   const changeTab=(next:string)=>update({tab:next==='featured'?null:next,loaded:null});
   const moreUrl=patchUrl('/recommendations',new URLSearchParams(),{tab:tab==='featured'?null:tab,[typeKey]:selectedType??null,loaded:filters.get('loaded'),targetProjectId:filters.get('targetProjectId')});
-  const project=[...app.data.projects].filter(x=>x.status==='active'&&x.ownerId===app.data.session.userId).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0];
+  const recent=app.review?undefined:lastOpenedCanvas(app.data);
+  const resumeUrl=recent&&canvasUrl(recent.project.id,recent.board?.id);
   return <div className="page discovery-page" data-page-id="P01">
     <div className="home-intro"><h1>从一份资料，开始研究</h1><p>发现线索，阅读材料，整理研究准备。</p><SearchBox homepage/></div>
-    <section className="continue-card panel"><div><span className="eyebrow">继续研究</span><h2>{app.data.session.userId?(project?projectTitle(project):'从一个新问题开始'):'建立自己的研究工作台'}</h2><p className="muted">{app.data.session.userId?(project?'最近更新 '+new Date(project.updatedAt).toLocaleDateString('zh-CN'):'还没有研究项目，可以从题名开始。'):'公开资料可直接浏览，保存与整理使用本地演示登录。'}</p></div>{app.data.session.userId?<Link className="button" to={project?'/me/projects/'+project.id+'/archive':'/me/projects'}>{project?'继续研究 →':'创建研究项目'}</Link>:<button onClick={()=>app.requireLogin(()=>nav('/me/projects'))}>本地演示登录</button>}</section>
+    <section className="continue-card panel">
+      <div>{recent&&<span className="eyebrow">上次打开</span>}<h2>{recent?(recent.board?.title||projectTitle(recent.project)):'我的研究白板'}</h2>
+        {recent&&<p className="muted">{recent.board?projectTitle(recent.project)+' · ':''}最近更新 {new Date(recent.project.updatedAt).toLocaleDateString('zh-CN')}</p>}
+      </div>
+      {app.data.session.userId?<Link className="button" to={resumeUrl||workbenchUrl}>{recent?'继续研究 →':'进入工作台'}</Link>
+        :<button onClick={()=>app.requireLogin(()=>nav(workbenchUrl))}>本地演示登录后进入工作台</button>}
+    </section>
     <section><div className="section-heading"><h2>发现资源</h2><Link to={moreUrl}>全部推荐 →</Link></div><div className="tabs">{[['featured','编辑精选'],['new','新入库'],['interest','兴趣推荐']].map(([v,l])=><button key={v} aria-pressed={tab===v} onClick={()=>changeTab(v)}>{l}</button>)}</div>
     {showCatalogue&&<CatalogTypeFilter label={recommendationFilterNames[tab]} value={selectedType??null} onChange={type=>update({[typeKey]:type||null,loaded:null})}/>}
     {app.review.endsWith('recommendation-error')&&!retry?<Empty title="推荐暂时无法加载"><p>搜索仍可使用。此故障仅影响当前评审推荐模块。</p><button onClick={()=>setRetry(true)}>重试推荐</button></Empty>:<>
       {!resources.length&&(tab==='interest'&&!catalog.total?<Empty title="当前兴趣范围没有推荐" showSymbol={false}><p>可以设置兴趣，或浏览编辑精选。</p><Link to={moreUrl}>设置兴趣 →</Link><button onClick={()=>changeTab('featured')}>浏览编辑精选</button></Empty>:<Empty title="暂无对应资料" showSymbol={false}><button onClick={()=>update({[typeKey]:null,loaded:null})}>查看全部类型</button></Empty>)}
       <div className="discovery-card-grid">{resources.slice(0,count).map(r=><ResourceCard key={r.id} resource={r} variant="catalog" showFeaturedCover={showCatalogue} showAccessionDate={tab==='new'&&!app.review}/>)}</div>
       {count<resources.length&&<button className="load-more" onClick={()=>update({loaded:String(count+4)})}>加载更多资源</button>}</>}</section>
-    <section><div className="section-heading"><h2>专题精选</h2><Link to="/topics">全部专题 →</Link></div><div className="topic-grid">{app.data.topics.filter(t=>t.status==='published').map(t=><TopicCard key={t.id} topic={t}/>)}</div></section>
+    <HomeActivities/>
   </div>;
 }
 function SearchEditor(){
@@ -198,7 +197,7 @@ function SearchEditor(){
     }catch(e){if(!controller.signal.aborted)notify(e instanceof Error?e.message:'DeepSeek 检索失败');}
   }
   const collection=data.resources.filter(r=>r.visibility==='public'&&featuredMaterial(r));
-  return <div className="page discovery-page catalog-search-entry" data-page-id="P02"><div className="page-head"><div><h1>全站统一搜索</h1><p className="muted">检索公开题录、论文正文及图书节选。</p></div></div><TargetContext/><div className="panel"><SearchBox key={`${p.get('queryId')||'new'}:${loadCount}`} advanced/>
+  return <div className="page discovery-page catalog-search-entry" data-page-id="P02"><div className="page-head"><div><h1>全站搜索</h1><p className="muted">检索公开题录、论文正文及图书节选。</p></div></div><TargetContext/><div className="panel"><SearchBox key={`${p.get('queryId')||'new'}:${loadCount}`} advanced/>
     {collection.length>0&&<nav className="catalog-entry-links" aria-label="按类型浏览馆藏"><strong>浏览馆藏</strong>{catalogTypes.map(type=><Link key={type} to={patchUrl('/search/results',new URLSearchParams(),{types:type,source:'center_preview',targetProjectId:p.get('targetProjectId')})}>{mediaLabels[type]} <small>{collection.filter(r=>r.mediaType===type).length}</small></Link>)}</nav>}</div>
     <section className="panel strategy-list"><h2>近期检索与已保存策略</h2>{data.savedQueries.length?data.savedQueries.slice().reverse().map(query=><div className="strategy-row" key={query.id}><div><strong>{(query as NamedQuery).name||query.q||'全部公开资料'}</strong><p className="muted">{query.mode==='ai'?'AI 辅助检索':'常规检索'} · {query.rules.length} 条条件</p></div><Link className="button" onClick={e=>{if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)setLoadCount(n=>n+1);}} to={patchUrl('/search',p,{q:query.q,queryId:query.id,mode:query.mode,targetProjectId:query.targetProjectId})}>使用条件</Link><Link className="button" onClick={e=>void rerun(e,query)} to={patchUrl('/search/results',p,{q:query.q,queryId:query.id,mode:query.mode,targetProjectId:query.targetProjectId})}>重新检索</Link></div>):<p className="muted">还没有保存策略。可先搜索，再保存当前条件。</p>}</section>
   </div>;
@@ -358,7 +357,7 @@ function Recommendations(){
     }
   }
   return <div className="page discovery-page recommendation-workspace" data-page-id="P04">
-    <header className="recommendation-heading"><h1>研究资源推荐</h1><Link to={searchUrl}>检索全部馆藏 <span aria-hidden="true">→</span></Link></header>
+    <header className="recommendation-heading"><h1>资源推荐</h1><Link to={searchUrl}>检索全部馆藏 <span aria-hidden="true">→</span></Link></header>
     <div className="tabs recommendation-tabs" role="group" aria-label="推荐栏目">{Object.entries(recommendationTabs).map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>chooseTab(key)}>{label}</button>)}</div>
     {interest&&hasInterests&&<div className="recommendation-interests">
       <div>{!!prefs.subjects.length&&<p>研究兴趣 <strong>{prefs.subjects.join('、')}</strong></p>}{project&&<p>参考项目 <strong>{projectTitle(project)}</strong></p>}</div>
@@ -383,74 +382,6 @@ function Recommendations(){
       <p className="muted">选中项目后，将在本机用它的题名和研究问题匹配馆藏。</p>
       {prefsError&&<p role="alert">{prefsError}</p>}<div className="toolbar"><button onClick={()=>setDraft({subjects:[],hiddenTypes:[],projectId:''})}>清空设置草稿</button><button onClick={()=>setSettings(false)}>取消</button><button className="primary" onClick={savePreferences}>确认保存偏好</button></div>
     </Modal>}
-  </div>;
-}
-function Topics(){
-  const {data,review}=useApp(),p=useQuery();
-  const q=p.get('q')??(!p.has('adjusted')&&review.endsWith('filtered-empty')?'没有这个专题':'');
-  const status=p.get('category')??(!p.has('adjusted')&&review.endsWith('unpublished')?'planned':'');
-  const sort=p.get('sort')||'curated';
-  const query=q.trim().toLocaleLowerCase();
-  const topics=data.topics.filter(topic=>{
-    if(status&&topic.status!==status)return false;
-    if(!query)return true;
-    const names=topicResources(topic,data.resources).map(r=>[resourceTitle(r),...r.subjects].join(' '));
-    return [topicTitle(topic),topic.question,topic.intro,...names].join(' ').toLocaleLowerCase().includes(query);
-  });
-  if(sort==='title')topics.sort((a,b)=>topicTitle(a).localeCompare(topicTitle(b),'zh-CN'));
-  const update=(changes:Record<string,string|null>)=>replaceDiscoveryUrl(patchUrl('/topics',p,{...changes,adjusted:review?'1':null}));
-  return <div className="page discovery-page topic-workspace" data-page-id="P05">
-    <header className="topic-page-heading"><h1>专题板块</h1><Link to="/search">检索全部资料 <span aria-hidden="true">→</span></Link></header>
-    <div className="topic-directory-controls">
-      <label>查找专题<input type="search" value={q} onChange={e=>update({q:e.target.value})} placeholder="搜索专题、资料题名或主题"/></label>
-      {(status||data.topics.some(t=>t.status==='planned'))&&<label>专题状态<select value={status} onChange={e=>update({category:e.target.value})}><option value="">全部状态</option><option value="published">已开放</option><option value="planned">策划中</option></select></label>}
-      <label>排序<select value={sort} onChange={e=>update({sort:e.target.value==='title'?'title':null})}><option value="curated">策划顺序</option><option value="title">专题题名</option></select></label>
-    </div>
-    <p className="topic-count" role="status">共 {topics.length} 个专题</p>
-    {topics.length?<div className="topic-grid topic-directory-grid">{topics.map(t=><TopicCard key={t.id} topic={t} illustrated/>)}</div>
-    :<Empty title="没有匹配的专题" showSymbol={false}><button onClick={()=>update({q:null,category:null})}>清除专题筛选</button><Link to={patchUrl('/search/results',new URLSearchParams(),{q:q.trim()})}>在馆藏中检索</Link></Empty>}
-  </div>;
-}
-function TopicDetail(){
-  const app=useApp(),loc=useLocation(),p=useQuery();
-  const topic=app.data.topics.find(t=>t.id===loc.pathname.split('/')[2]);
-  const type=p.get('type')||'';
-  const chat=p.get('chat')==='1'||(!p.has('chat')&&app.review.endsWith('ai-no-evidence'));
-  const tabBar=useRef<HTMLDivElement>(null);
-  const directory=patchUrl('/topics',topicDirectoryParams(p),{});
-  const update=(changes:Record<string,string|null>)=>replaceDiscoveryUrl(patchUrl(loc.pathname,p,changes));
-  useEffect(()=>{
-    if(!chat||!tabBar.current)return;
-    const tabs=tabBar.current;
-    if(tabs.getBoundingClientRect().top>window.innerHeight*0.45)tabs.scrollIntoView({block:'start'});
-  },[chat]);
-  if(!topic)return <div className="page" data-page-id="P06"><Empty title="专题不存在或已移除"><Link to={directory}>返回专题目录</Link></Empty></div>;
-  if(topic.status==='planned')return <div className="page" data-page-id="P06"><Link to={directory}>← 返回专题目录</Link><Empty title={topicTitle(topic)} showSymbol={false}><p>专题正在策划中。</p><Link to="/topics?category=published">浏览已开放专题</Link></Empty></div>;
-  const resources=topicResources(topic,app.data.resources);
-  const types=[...new Set(resources.map(r=>r.mediaType))];
-  const shown=type?resources.filter(r=>r.mediaType===type):resources;
-  const searchUrl=patchUrl('/search/results',new URLSearchParams(),{topicId:topic.id,targetProjectId:p.get('targetProjectId'),types:type||null});
-  const addTopic=()=>app.openProjectPicker(refs(resources.map(r=>r.id)));
-  const closeChat=()=>update({chat:app.review.endsWith('ai-no-evidence')?'0':null});
-  return <div className="page discovery-page topic-workspace" data-page-id="P06">
-    <nav className="topic-breadcrumb" aria-label="专题导航"><Link to={directory}>← 返回专题目录</Link></nav>
-    <header className="topic-detail-heading"><h1>{topicTitle(topic)}</h1><p className="topic-detail-question">{topic.question}</p>
-      <p className="topic-detail-intro">{topic.intro}</p></header>
-    <div className="topic-navigation" ref={tabBar}><div className="tabs topic-tabs" role="group" aria-label="专题视图">
-      <button aria-pressed={!chat} onClick={closeChat}>专题资料</button>
-      <button aria-pressed={chat} onClick={()=>update({chat:'1'})}>专题 AI 问答</button>
-    </div></div>
-    {chat?<section className="topic-conversation">{app.review?<AIPanel resourceIds={resources.map(r=>r.id)} onClose={closeChat}/>:<TopicChat topic={topic} resources={resources} onClose={closeChat}/>}</section>:<>
-      <section aria-label="专题资料集">
-        <div className="topic-collection-tools">
-          <div className="topic-member-types" role="group" aria-label="专题资料类型"><button aria-pressed={!type} onClick={()=>update({type:null})}>全部资料 <span>{resources.length}</span></button>{types.map(t=><button key={t} aria-pressed={type===t} onClick={()=>update({type:t})}>{mediaLabels[t]}资料 <span>{resources.filter(r=>r.mediaType===t).length}</span></button>)}</div>
-          <div className="topic-collection-actions"><Link to={searchUrl}>在专题内检索</Link><button onClick={addTopic} disabled={!resources.length}>将资料集加入项目</button></div>
-        </div>
-        {app.review.endsWith('partial-access')&&<p className="notice">部分成员只能查看目录。</p>}
-        {app.review.endsWith('bulk-partial')&&<section className="panel"><h2>批量加入前核对</h2><p>目标项目：{app.data.projects.find(p=>p.id==='project-demo-01')?.title}</p>{resources.map(r=><p key={r.id}>{resourceTitle(r)} · {app.data.projectMembers.some(m=>m.projectId==='project-demo-01'&&m.ref.id===r.id)?'项目已存在':r.access==='restricted'?'新增受限目录引用':'可新增引用'}</p>)}<button onClick={addTopic}>选择目标并确认可加入项目</button></section>}
-        {shown.length>0?<div className="topic-members">{shown.map(r=><SearchResultCard key={r.id} resource={r} grid={false}/>)}</div>:<Empty showSymbol={false} title="当前范围暂无专题资料">{type&&<button onClick={()=>update({type:null})}>查看全部资料</button>}</Empty>}
-      </section>
-    </>}
   </div>;
 }
 function ResourcePreview({resource}:{resource:Resource}){
@@ -497,5 +428,5 @@ function ResourceDetail(){
   </div>;
 }
 export default function Discovery({pageId}:{pageId:string}) {
-  const pages:Record<string,React.ComponentType>={P01:Home,P02:SearchEditor,P03:Results,P04:Recommendations,P05:Topics,P06:TopicDetail,P07:ResourceDetail};const Page=pages[pageId];return Page?<Page/>:<Empty title="页面不存在"/>;
+  const pages:Record<string,React.ComponentType>={P01:Home,P02:SearchEditor,P03:Results,P04:Recommendations,P05:EventList,P06:EventDetail,P07:ResourceDetail};const Page=pages[pageId];return Page?<Page/>:<Empty title="页面不存在"/>;
 }

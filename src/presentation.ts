@@ -4,10 +4,10 @@ export const mediaLabels: Record<MediaType,string> = {book:'图书',paper:'论�
 
 // Figma's revised display names; source records and stable references stay intact.
 // Exact source-name checks keep user edits and imports authoritative.
-const resourceNames: Record<string, [string, string]> = {
-  'DEMO-TEXT': ['保温瓶研究准备｜合成阅读测试文本', '保温瓶研究准备｜文本笔记'],
-  'DEMO-IMAGE': ['保温瓶版面｜合成选区测试图', '保温瓶版面｜图片笔记'],
-  'DEMO-VIDEO': ['资料观察过程｜合成时间轴', '资料观察过程｜视频笔记'],
+const resourceNames: Record<string, [string, string, string?]> = {
+  'DEMO-TEXT': ['保温瓶研究准备｜合成阅读测试文本', '保温瓶研究准备｜文本笔记', '保温瓶研究准备'],
+  'DEMO-IMAGE': ['保温瓶版面｜合成选区测试图', '保温瓶版面｜图片笔记', '保温瓶版面示意图'],
+  'DEMO-VIDEO': ['资料观察过程｜合成时间轴', '资料观察过程｜视频笔记', '资料观察过程'],
   'DEMO-RESTRICTED': ['受限资料｜权限演示记录', '受限资料｜权限限制'],
   'PRIVATE-DEMO': ['私人上传｜隐私隔离测试记录', '私人上传｜测试'],
 };
@@ -15,6 +15,11 @@ const resourceNames: Record<string, [string, string]> = {
 export function resourceTitle(resource: Pick<Resource, 'id' | 'title'>): string {
   const names = resourceNames[resource.id];
   return names && resource.title === names[0] ? names[1] : resource.title;
+}
+
+export function boardResourceTitle(resource: Pick<Resource, 'id' | 'title'>): string {
+  const names = resourceNames[resource.id];
+  return names && names[2] && resource.title === names[0] ? names[2] : resourceTitle(resource);
 }
 
 export function projectTitle(project: Pick<Project, 'id' | 'title'>): string {
