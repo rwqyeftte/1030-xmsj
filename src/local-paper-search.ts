@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {paperIndexUrl} from './catalog-hosting';
 
 export type LocalPaperIndex=Record<string,{version:string;pages:string[]}>;
 let loaded:LocalPaperIndex|undefined;
@@ -6,8 +7,8 @@ let request:Promise<LocalPaperIndex>|undefined;
 
 function loadIndex() {
   if(!request) {
-    request=fetch('/api/local-papers/search-index').then(async response=>{
-      if(!response.ok)throw new Error('本地论文索引不可用');
+    request=fetch(paperIndexUrl).then(async response=>{
+      if(!response.ok)throw new Error('文献全文索引不可用');
       const index:LocalPaperIndex=await response.json();
       loaded=index;
       return index;

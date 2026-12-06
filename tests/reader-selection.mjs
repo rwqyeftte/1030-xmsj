@@ -11,7 +11,7 @@ const results=[],errors=[];
 await fs.mkdir('test-results/reader-refinement',{recursive:true});
 async function check(name,run){
   const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();
-  page.setDefaultTimeout(7000);page.on('pageerror',e=>errors.push(String(e)));
+  page.setDefaultTimeout(7000);page.setDefaultNavigationTimeout(30000);page.on('pageerror',e=>errors.push(String(e)));
   try{await page.goto(base+'/resources/DEMO-TEXT/read');await expect(page.getByTestId('reader-content')).toBeVisible();await run(page);results.push({name,result:'pass'});console.log('PASS',name);}
   catch(e){results.push({name,result:'fail',error:String(e)});console.error('FAIL',name,String(e));await page.screenshot({path:'test-results/reader-refinement/failure-'+results.length+'.png',fullPage:true});}
   finally{await context.close();}
@@ -118,8 +118,10 @@ try{
     await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(page.getByRole('button',{name:'文献对照',exact:true})).toBeFocused();
     await page.goto(base+'/compare?left=DEMO-TEXT');await expect(page.getByLabel('右侧资料',{exact:true})).toHaveValue('');await expect(page.getByTestId('reader-content')).toHaveCount(1);await expect(page.getByRole('heading',{name:'请选择右侧资料',exact:true})).toBeVisible();
     await page.goto(base+'/compare');await expect(page.getByLabel('左侧资料',{exact:true})).toHaveValue('');await expect(page.getByLabel('右侧资料',{exact:true})).toHaveValue('');await expect(page.getByTestId('reader-content')).toHaveCount(0);
-    sample.resources.filter(r=>r.id!=='DEMO-TEXT').forEach(r=>r.access='restricted');await page.evaluate(d=>localStorage.setItem('literature-center:v1:data',JSON.stringify(d)),sample);
-    await page.goto(base+'/resources/DEMO-TEXT/read');await page.reload();await page.getByRole('button',{name:'文献对照',exact:true}).click();await expect(dialog.getByRole('status')).toHaveText('暂无其他可读资料可供对照。');await expect(dialog.getByRole('button',{name:'开始对照',exact:true})).toBeDisabled();
+    sample.resources.filter(r=>r.id!=='DEMO-TEXT').forEach(r=>r.access='restricted');
+    // Keep the single-readable-resource fixture separate from the refreshed public catalog.
+    await page.evaluate(d=>sessionStorage.setItem('literature-center:v1:data:review:P08__text',JSON.stringify(d)),sample);
+    await page.goto(base+'/resources/DEMO-TEXT/read?review=P08__text');await page.reload();await page.getByRole('button',{name:'文献对照',exact:true}).click();await expect(dialog.getByRole('status')).toHaveText('暂无其他可读资料可供对照。');await expect(dialog.getByRole('button',{name:'开始对照',exact:true})).toBeDisabled();
   });
   await check('native mouse selection, no whole-paragraph fallback, save and exact return',async page=>{
     await expect(page.getByRole('button',{name:/选用第/})).toHaveCount(0);

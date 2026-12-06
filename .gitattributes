@@ -1,4 +1,6 @@
 *.pdf binary
+*.pdf.part* binary
+*.caj binary
 *.jpg binary
 *.png binary
 *.webp binary

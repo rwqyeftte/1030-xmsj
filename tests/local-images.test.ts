@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
-import {mkdtemp,rm,writeFile} from 'node:fs/promises';
+import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import type {AppData} from '../contracts/domain';
@@ -50,7 +50,8 @@ test('原图及缩略图按各自文件版本提供，缺失缩略图可从原�
   const hash=(text:string)=>createHash('sha256').update(text).digest('hex');
   const version=hash('source image'),id='LI-'+version.slice(0,12);
   const catalogFile=join(root,'index.json');
-  const handler=localImageHandler({imageRoot:root,catalogFile,thumbRoot:root});
+  const publishedRoot=join(root,'published');
+  const handler=localImageHandler({imageRoot:root,catalogFile,thumbRoot:root,publishedRoot});
   const server=createServer((req,res)=>handler(req,res,()=>{res.writeHead(404);res.end();}));
   try{
     await writeFile(catalogFile,JSON.stringify([{version,id,thumbVersion:hash('thumbnail'),filename:'原图.jpg',aliases:[],mime:'image/jpeg'}]));
@@ -67,6 +68,15 @@ test('原图及缩略图按各自文件版本提供，缺失缩略图可从原�
     assert.equal(await (await fetch(path+'-thumb.jpg')).text(),'source image');
     await writeFile(join(root,'原图.jpg'),'new image');
     assert.equal((await fetch(path+'.jpg')).status,404);
+    await mkdir(publishedRoot);
+    await writeFile(join(publishedRoot,id+'.jpg'),'source image');
+    await writeFile(join(publishedRoot,id+'-thumb.jpg'),'thumbnail');
+    assert.equal(await (await fetch(path+'.jpg')).text(),'source image');
+    assert.equal(await (await fetch(path+'-thumb.jpg')).text(),'thumbnail');
+    await writeFile(join(publishedRoot,id+'.jpg'),'unverified original');
+    await writeFile(join(publishedRoot,id+'-thumb.jpg'),'unverified thumbnail');
+    assert.equal((await fetch(path+'.jpg')).status,404);
+    assert.equal((await fetch(path+'-thumb.jpg')).status,404);
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve=>server.close(()=>resolve()));

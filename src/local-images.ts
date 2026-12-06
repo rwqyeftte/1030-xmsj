@@ -1,6 +1,7 @@
 import records from '../contracts/local-image-catalog.json';
 import type {AppData,DemoContent,Resource} from '../contracts/domain';
 import type {FeaturedItem} from './featured';
+import {catalogAvailable,imageFiles} from './catalog-hosting';
 
 type LocalImage = typeof records[number];
 const catalog=new Map(records.map(image=>[image.id,image]));
@@ -8,7 +9,7 @@ const extensions:Record<string,string>={'image/jpeg':'jpg','image/png':'png','im
 
 export function localImage(id:string){return catalog.get(id);}
 export function localImagePath(image:LocalImage,thumbnail=false){
-  return '/api/local-images/'+image.id+(thumbnail?'-thumb.jpg':'.'+extensions[image.mime]);
+  return imageFiles+image.id+(thumbnail?'-thumb.jpg':'.'+extensions[image.mime]);
 }
 
 function resourceFor(image:LocalImage):Resource {
@@ -45,8 +46,7 @@ export function withLocalImages(data:AppData):AppData {
     r.visibility==='public'&&managedId.test(r.id)));
   const reserved=new Set(resources.map(r=>r.id));
   const contents=data.contents.filter(c=>reserved.has(c.resourceId)||!managedId.test(c.resourceId)||c.id!=='local-image-'+c.resourceId);
-  const local=import.meta.env?.MODE!=='pages' && (typeof location==='undefined'||['127.0.0.1','localhost','[::1]'].includes(location.hostname));
-  if(!local)return resources.length===data.resources.length&&contents.length===data.contents.length?data:{...data,resources,contents};
+  if(!catalogAvailable())return resources.length===data.resources.length&&contents.length===data.contents.length?data:{...data,resources,contents};
   for(const image of records) {
     if(reserved.has(image.id))continue;
     const resource=resourceFor(image);

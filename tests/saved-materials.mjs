@@ -30,8 +30,11 @@ export async function savedMaterialsJourney(browser,base) {
     await page.goto(base+'/');
     await expect(workbench).toBeVisible();
     await expect(globalNav.getByRole('link',{name:'我的资料',exact:true})).toHaveCount(0);
-    await card('B01').getByRole('heading').getByRole('link').click();
-    const save=page.getByTestId('save-resource-B01');
+    const featured=page.locator('.discovery-card-grid [data-resource-id]');
+    await expect(featured.nth(1)).toBeVisible();
+    const [paper,second]=await featured.evaluateAll(rows=>rows.slice(0,2).map(row=>row.dataset.resourceId));
+    await card(paper).getByRole('heading').getByRole('link').click();
+    const save=page.getByTestId('save-resource-'+paper);
     await save.click();
     await expect(save).toHaveText('已保存到我的资料');
     const before=await state();
@@ -42,7 +45,7 @@ export async function savedMaterialsJourney(browser,base) {
 
     // A second resource is in the folder alone, without a separate personal save.
     await page.getByRole('banner').getByRole('link',{name:'文献研究中心首页',exact:true}).click();
-    await card('B02').getByRole('heading').getByRole('link').click();
+    await card(second).getByRole('heading').getByRole('link').click();
     const title=await page.getByRole('heading',{level:1}).innerText();
     await collect();
     await page.reload();
@@ -56,9 +59,9 @@ export async function savedMaterialsJourney(browser,base) {
     await expect(libraryLink).toHaveAttribute('aria-current','page');
     await expect(workbench).toHaveAttribute('aria-current','page');
     await expect(globalNav.getByRole('link',{name:'我的资料',exact:true})).toHaveCount(0);
-    for(const id of ['B01','B02'])await expect(card(id)).toBeVisible();
-    await expect(card('B01').getByTestId('save-resource-B01')).toHaveText('已保存');
-    await expect(card('B02').getByTestId('save-resource-B02')).toHaveText('保存资料');
+    for(const id of [paper,second])await expect(card(id)).toBeVisible();
+    await expect(card(paper).getByTestId('save-resource-'+paper)).toHaveText('已保存');
+    await expect(card(second).getByTestId('save-resource-'+second)).toHaveText('保存资料');
     await folderLink.click();
     const folderUrl=page.url();
     await expect(page).toHaveURL(/\/me\/library\?collectionId=/);
@@ -66,7 +69,7 @@ export async function savedMaterialsJourney(browser,base) {
     await expect(heading).toBeVisible();
     await expect(page.getByRole('heading',{name:folderName,level:2})).toBeVisible();
     await expect(page.locator('.library-entry')).toHaveCount(2);
-    for(const id of ['B01','B02'])await expect(card(id)).toBeVisible();
+    for(const id of [paper,second])await expect(card(id)).toBeVisible();
 
     await boardsLink.click();
     await expect(boardsLink).toHaveAttribute('aria-current','page');
@@ -93,11 +96,11 @@ export async function savedMaterialsJourney(browser,base) {
     await expect(page.getByRole('heading',{name:'全部资料',level:2})).toBeVisible();
     await folderLink.click();
     const after=await state();
-    for(const id of ['B01','B02']) {
+    for(const id of [paper,second]) {
       expect(currentFolder(after).members.filter(m=>m.kind==='resource'&&m.id===id)).toHaveLength(1);
     }
-    expect(after.personalSaves.filter(s=>s.userId===after.session.userId&&s.resourceId==='B01')).toHaveLength(1);
-    expect(after.personalSaves.some(s=>s.userId===after.session.userId&&s.resourceId==='B02')).toBe(false);
+    expect(after.personalSaves.filter(s=>s.userId===after.session.userId&&s.resourceId===paper)).toHaveLength(1);
+    expect(after.personalSaves.some(s=>s.userId===after.session.userId&&s.resourceId===second)).toBe(false);
     expect(after.boardNodes).toEqual(before.boardNodes);
     expect(after.projectMembers).toEqual(before.projectMembers);
     expect(errors).toEqual([]);

@@ -1,6 +1,8 @@
 import {createSourceVerifier,isLocal} from './local-source-files.mjs';
-import {open,readFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {pdfPartNames,readMultipartPdf} from './catalog-parts.mjs';
+import {randomUUID} from 'node:crypto';
+import {mkdir,open,readFile,rename,rm,writeFile} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pipeline} from 'node:stream/promises';
 
@@ -13,8 +15,30 @@ function validRange(header,size) {
   if (Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>=0&&from<=to) return {from,to};
 }
 
-export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFile}) {
+export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFile,publishedRoot}) {
   const matchingFile=createSourceVerifier();
+  const restoring=new Map();
+  async function restoreParts(filename,version) {
+    const bytes=await readMultipartPdf(publishedRoot,filename,version);
+    await mkdir(cacheRoot,{recursive:true});
+    const temporary=join(cacheRoot,filename+'.'+randomUUID()+'.tmp');
+    try {
+      await writeFile(temporary,bytes,{flag:'wx'});
+      await rename(temporary,join(cacheRoot,filename));
+    } finally {
+      await rm(temporary,{force:true});
+    }
+  }
+  async function readPublished(filename,version) {
+    if(!pdfPartNames(filename).length)return matchingFile(publishedRoot,filename,version);
+    const cached=await matchingFile(cacheRoot,filename,version);
+    if(cached)return cached;
+    if(!restoring.has(filename)) {
+      restoring.set(filename,restoreParts(filename,version).finally(()=>restoring.delete(filename)));
+    }
+    await restoring.get(filename);
+    return matchingFile(cacheRoot,filename,version);
+  }
   return async (req,res,next)=>{
     const path=(req.url||'').split('?')[0];
     if(!path.startsWith('/api/local-papers/')) return next();
@@ -51,7 +75,7 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
       }
       return;
     }
-    const match=/^\/api\/local-papers\/(LP-[0-9a-f]{12})(\.pdf|-cover\.jpg)$/.exec(path);
+    const match=/^\/api\/local-papers\/(LP-[0-9a-f]{12})(\.pdf|\.caj|-cover\.jpg)$/.exec(path);
     if(!match) return stop(404);
     const [,id,extension]=match;
     const cover=extension==='-cover.jpg';
@@ -64,25 +88,27 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
       const papers=JSON.parse(await readFile(catalogFile,'utf8'));
       const paper=papers.find(item=>item.id===id&&item.id==='LP-'+item.version.slice(0,12));
       if(!paper) return stop(404);
-      if(cover) {
-        if(paper.coverVersion)source=await matchingFile(cacheRoot,id+'-cover.jpg',paper.coverVersion);
-      } else if(paper.pdfCache===id+'.pdf'&&paper.pdfVersion) {
-        source=await matchingFile(cacheRoot,paper.pdfCache,paper.pdfVersion);
+      if(extension==='.caj'&&!paper.filename.toLowerCase().endsWith('.caj'))return stop(404);
+      const converted=extension==='.pdf'&&paper.pdfCache===id+'.pdf'&&paper.pdfVersion;
+      const version=cover?paper.coverVersion:converted||paper.version;
+      if(cover||converted) {
+        source=await matchingFile(cacheRoot,id+extension,version);
       } else {
         for(const name of [paper.filename,...paper.aliases]) {
-          if(!/\.pdf$/i.test(name)) continue;
-          source=await matchingFile(paperRoot,name,paper.version);
+          if(!name.toLowerCase().endsWith(extension)) continue;
+          source=await matchingFile(paperRoot,name,version);
           if(source) break;
         }
       }
+      if(!source&&publishedRoot)source=await readPublished(id+extension,version);
       if(!source) return stop(404);
       const {file,size}=source;
-      res.setHeader('Content-Type',cover?'image/jpeg':'application/pdf');
+      res.setHeader('Content-Type',cover?'image/jpeg':extension==='.caj'?'application/octet-stream':'application/pdf');
       res.setHeader('Accept-Ranges','bytes');
       res.setHeader('Cache-Control','private, no-cache');
       res.setHeader('Cross-Origin-Resource-Policy','same-origin');
       res.setHeader('X-Content-Type-Options','nosniff');
-      res.setHeader('ETag','"'+(cover?paper.coverVersion:paper.pdfVersion||paper.version)+'"');
+      res.setHeader('ETag','"'+version+'"');
       const header=req.headers.range;
       const range=header?validRange(header,size):{from:0,to:size-1};
       if(!range) {
@@ -109,6 +135,7 @@ export function localPaperFilesPlugin() {
     searchIndexFile:resolve(root,'contracts/local-paper-pages.json'),
     paperRoot:resolve(root,'../论文'),
     cacheRoot:resolve(root,'.local-paper-cache'),
+    publishedRoot:resolve(root,'catalog-assets/papers'),
   });
   const register=server=>{
     server.middlewares.use(middleware);
@@ -135,7 +162,7 @@ export function localPaperFilesPlugin() {
   return {
     name:'local-paper-files',
     configResolved(config){
-      config.server.fs.deny.push('**/.local-paper-cache/**','**/论文/**','**/local-paper-pages.json');
+      config.server.fs.deny.push('**/.local-paper-cache/**','**/论文/**','**/local-paper-pages.json','**/catalog-assets/papers/**');
     },
     configureServer:register,
     configurePreviewServer:register,

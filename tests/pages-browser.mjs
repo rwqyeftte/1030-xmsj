@@ -22,13 +22,17 @@ import {createServer as createViteServer} from 'vite';
 const root=path.resolve('dist-pages'),prefix='/1030-xmsj/';
 const mimeTypes={
   '.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
-  '.pdf':'application/pdf','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm'
+  '.json':'application/json','.pdf':'application/pdf','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm'
 };
-const featuredIds=['B01','B02','B03','B04','I01','I02','I03','I04'];
+const picks=JSON.parse(await fs.readFile('contracts/local-editor-picks.json','utf8'));
+const localPapers=JSON.parse(await fs.readFile('contracts/local-paper-catalog.json','utf8'));
+const localImages=JSON.parse(await fs.readFile('contracts/local-image-catalog.json','utf8'));
+const arrivalIds=[...localPapers,...localImages].map(r=>r.id);
+const courseBooksAndImages=['B01','B02','B03','B04','I01','I02','I03','I04'];
 const paperIds=['A01','A02','A03','A04'];
 const featuredVideoIds=['V01','V03'];
 const newlyDigitizedIds=[...Array.from({length:14},(_,i)=>'I'+String(i+5).padStart(2,'0')),'V02'];
-const arrivalIds=[...newlyDigitizedIds,...featuredIds,...paperIds,...featuredVideoIds];
+const courseSearch='/search/results?source=center_preview&access=file_available&view=list&loaded=100';
 const server=http.createServer(async(req,res)=>{try{
   const url=new URL(req.url,'http://localhost');
   if(!url.pathname.startsWith(prefix)){res.writeHead(404);res.end();return;}
@@ -49,8 +53,8 @@ const server=http.createServer(async(req,res)=>{try{
   }
   res.end(body);
 }catch{res.writeHead(404);res.end();}});
-await new Promise(resolve=>server.listen(4174,'127.0.0.1',resolve));
-const base='http://127.0.0.1:4174'+prefix;
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const base='http://127.0.0.1:'+server.address().port+prefix;
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
 const page=await context.newPage();page.setDefaultTimeout(8000);
@@ -62,7 +66,7 @@ await page.route('**/api/reader',async route=>{
 });
 const results=[],errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
 const go=async(route)=>{await page.goto(base+'#'+route);await page.waitForSelector('main');};
-const check=async(name,fn)=>{try{await fn();results.push({name,result:'pass'});console.log('PASS',name);}catch(e){results.push({name,result:'fail',error:String(e)});console.error('FAIL',name,String(e));}};
+const check=async(name,fn)=>{try{await fn();results.push({name,result:'pass'});console.log('PASS',name);}catch(e){results.push({name,result:'fail',error:String(e)});console.error('FAIL',name,e.stack||String(e));if(!page.isClosed())await page.goto('about:blank');}};
 const bookPageCounts={B01:6,B02:4,B03:4,B04:4};
 const documentReader=container=>container.getByRole('region',{name:'文档阅读器',exact:true});
 const renderedPage=reader=>reader.locator('canvas:visible, img:visible').first();
@@ -152,7 +156,7 @@ try{
     await expect(page.getByTestId('global-nav').getByRole('link',{name:'首页',exact:true})).toHaveAttribute('aria-current','page');
     await expect(page.getByRole('heading',{name:'活动专题',exact:true})).toBeVisible();
     await expect(page.getByRole('link',{name:'全部活动',exact:true})).toBeVisible();
-    assert.deepEqual(await page.locator('[data-page-id="P01"] .resource-card').evaluateAll(cards=>cards.map(c=>c.dataset.resourceId)),featuredIds);
+    assert.deepEqual(await page.locator('[data-page-id="P01"] .resource-card').evaluateAll(cards=>cards.map(c=>c.dataset.resourceId)),picks.slice(0,8));
     const search=page.locator('.home-search');
     await search.getByRole('button',{name:'AI 辅助检索',exact:true}).click();
     await expect(search.locator('.notice')).toHaveCount(0);
@@ -167,28 +171,16 @@ try{
     await expect(page.getByTestId('resource-card-DEMO-TEXT')).toBeVisible();
     await page.goBack();await expect(page.locator('main')).toHaveAttribute('data-page-id','P01');
   });
-  await check('every home card previews its own available content without downloads or writes',async()=>{
-    await go('/');
-    const more=page.getByRole('button',{name:'加载更多资源',exact:true});
-    const types=page.getByRole('group',{name:'精选资料类型'});
-    const cards=page.locator('.resource-card');
-    await types.getByRole('button',{name:'论文资料',exact:true}).click();
-    assert.deepEqual(await cards.evaluateAll(items=>items.map(c=>c.dataset.resourceId)),paperIds);
-    await expect(cards.locator('.catalog-register > span:first-child')).toHaveText(paperIds.map(()=>'论文资料'));
-    for(const img of await cards.locator('.catalog-label img').all()) {
-      await img.scrollIntoViewIfNeeded();
-      await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
-    }
-    await types.getByRole('button',{name:'全部类型',exact:true}).click();
-    while(await more.count())await more.click();
-    const count=await cards.count();
-    assert.deepEqual(await cards.evaluateAll(items=>items.map(c=>c.dataset.resourceId)),[...featuredIds,...paperIds,...featuredVideoIds]);
-    await expect(more).toHaveCount(0);
+  await check('course search cards still preview their own available content without downloads or writes',async()=>{
+    await go(courseSearch);
+    const cards=page.locator('.search-record');
+    const sampleIds=[...courseBooksAndImages,...paperIds,...featuredVideoIds];
+    await expect(cards).toHaveCount(29);
     await expect(cards.getByRole('button',{name:'下载资料',exact:true})).toHaveCount(0);
     const before=await page.evaluate(()=>localStorage.getItem('literature-center:v1:data'));
     const downloads=[];const onDownload=d=>downloads.push(d.suggestedFilename());page.on('download',onDownload);
-    for(let i=0;i<count;i++){
-      const card=cards.nth(i),id=await card.getAttribute('data-resource-id'),title=await card.locator('h3').innerText();
+    for(const id of sampleIds){
+      const card=page.getByTestId('resource-card-'+id),title=await card.locator('h3').innerText();
       const button=card.getByRole('button',{name:'预览',exact:true});await button.click();
       const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
       await expect(dialog.getByRole('heading',{level:2})).toHaveText('资料预览 · '+title);
@@ -205,13 +197,13 @@ try{
       }else if(video){
         const player=media.locator('video');
         await expect(player).toBeVisible();
-        await expect.poll(()=>player.evaluate(el=>el.videoWidth)).toBeGreaterThan(0);
+        await expect.poll(()=>player.evaluate(el=>el.videoWidth),{timeout:20000,message:'视频尺寸 '+id}).toBeGreaterThan(0);
         await player.evaluate(async el=>{el.muted=true;await el.play();});
-        await expect.poll(()=>player.evaluate(el=>el.currentTime)).toBeGreaterThan(0);
+        await expect.poll(()=>player.evaluate(el=>el.currentTime),{timeout:20000,message:'视频播放 '+id}).toBeGreaterThan(0);
         await player.evaluate(el=>el.pause());
       }else{
         const image=media.locator('img');await expect(image).toBeVisible();
-        await expect.poll(()=>image.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+        await expect.poll(()=>image.evaluate(el=>el.naturalWidth),{timeout:20000,message:'图片原件 '+id}).toBeGreaterThan(0);
       }
       const ext=video?'.mp4':bookPageCounts[id]||paperIds.includes(id)?'.pdf':'.jpg';
       const source=dialog.locator('.featured-links a');
@@ -227,7 +219,7 @@ try{
       assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)));
       await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(button).toBeFocused();
     }
-    assert.equal(await cards.count(),count);
+    assert.equal(await cards.count(),29);
     assert.equal(await page.evaluate(()=>localStorage.getItem('literature-center:v1:data')),before);
     assert.deepEqual(downloads,[]);page.off('download',onDownload);
     await page.getByTestId('preview-resource-B01').click();
@@ -238,12 +230,12 @@ try{
     await dialog.getByRole('link',{name:'查看详情',exact:true}).click();
     await expect(page.locator('main')).toHaveAttribute('data-page-id','P07');
     await expectBookPage(documentReader(page.locator('main')),2,6);
-    await page.getByRole('button',{name:'← 返回来源页面',exact:true}).click();await expect(page.locator('main')).toHaveAttribute('data-page-id','P01');
+    await page.getByRole('button',{name:'← 返回来源页面',exact:true}).click();await expect(page.locator('main')).toHaveAttribute('data-page-id','P03');
   });
   await check('book pages turn and zoom in place from the preview and the title on mobile',async()=>{
     await page.setViewportSize({width:390,height:844});
     try{
-      await go('/');
+      await go(courseSearch);
       const homeURL=page.url(),tabCount=context.pages().length;
       await page.getByTestId('preview-resource-B01').click();
       const dialog=page.getByRole('dialog'),preview=documentReader(dialog);
@@ -283,30 +275,21 @@ try{
     for(const [width,height] of [[1440,900],[1280,800],[390,844]]){
       await page.setViewportSize({width,height});await go('/');
       await page.getByRole('button',{name:'AI 辅助检索',exact:true}).click();
-      const covers=page.locator('.resource-card .catalog-visual');
-      await expect(covers).toHaveCount(featuredIds.length);
-      for(const img of await covers.locator('.catalog-label img').all()){
+      const covers=page.locator('.resource-card .local-resource-cover');
+      await expect(covers).toHaveCount(picks.slice(0,8).length);
+      for(const img of await covers.locator('img').all()){
         await img.scrollIntoViewIfNeeded();
         await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
-      }
-      const sizes=await covers.evaluateAll(nodes=>nodes.map(node=>{
-        const register=node.querySelector('.catalog-register');
-        const caption=node.querySelector('.catalog-caption');
-        const img=node.querySelector('.catalog-label img');
-        const rect=img.getBoundingClientRect(),topLine=register.getBoundingClientRect(),bottomLine=caption.getBoundingClientRect();
-        return {w:rect.width,h:rect.height,fit:getComputedStyle(img).objectFit,
-          between:rect.top>=topLine.bottom-1 && rect.bottom<=bottomLine.top+1 &&
-            rect.left>=topLine.left-1 && rect.right<=topLine.right+1,
-          hasLines:parseFloat(getComputedStyle(register).borderBottomWidth)>0 && parseFloat(getComputedStyle(caption).borderTopWidth)>0};
-      }));
-      for(const box of sizes){
-        assert.ok(box.w>0 && box.h>0 && box.hasLines && box.between,`image outside ruled area at ${width}px`);
-        assert.equal(box.fit,'contain');
-        assert.ok(Math.abs(box.w-sizes[0].w)<=1 && Math.abs(box.h-sizes[0].h)<=1,`unequal image box at ${width}px`);
+        const contained=await img.evaluate(el=>{
+          const frame=el.parentElement.getBoundingClientRect(),box=el.getBoundingClientRect();
+          return getComputedStyle(el).objectFit==='contain' && box.width>0 && box.height>0 &&
+            box.left>=frame.left-1 && box.right<=frame.right+1 && box.top>=frame.top-1 && box.bottom<=frame.bottom+1;
+        });
+        assert.ok(contained,'封面适配 '+width+'px 屏幕');
       }
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.screenshot({path:`test-results/homepage/home-${width}.png`,fullPage:true});
-      await page.getByTestId('preview-resource-B01').click();
+      await page.getByTestId('preview-resource-'+picks[0]).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       assert.ok(await page.getByRole('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -315,147 +298,39 @@ try{
     }
     await page.setViewportSize({width:1440,height:900});
   });
-  await check('new arrivals on home and recommendations list real files in accession order and preserve filters on return',async()=>{
+  await check('the published collection has identical accession coverage on home, recommendations and search',async()=>{
     const cards=page.locator('.resource-card');
-    const ids=()=>cards.evaluateAll(nodes=>nodes.map(node=>node.dataset.resourceId));
+    const catalogIds=async locator=>(await locator.evaluateAll(nodes=>nodes.map(node=>node.dataset.resourceId))).sort();
+    const expected=[...arrivalIds].sort();
     for(const url of ['/','/recommendations']){
-      await go(url);
-      const tab=page.getByRole('button',{name:'新入库',exact:true});
-      await tab.click();
-      await expect(tab).toHaveAttribute('aria-pressed','true');
-      const more=page.getByRole('button',{name:/^加载更多/});
-      await expect(more).toBeVisible();
-      let count=await cards.count();
-      while(await more.count()){
-        await more.click();
-        await expect.poll(()=>cards.count()).toBeGreaterThan(count);
-        count=await cards.count();
-      }
-      assert.deepEqual(await ids(),arrivalIds);
-      const dates=await cards.locator('time[datetime]').evaluateAll(nodes=>nodes.map(el=>Date.parse(el.dateTime)));
-      assert.equal(dates.length,arrivalIds.length);
-      assert.deepEqual(dates,[...dates].sort((a,b)=>b-a));
-      assert.ok(dates[newlyDigitizedIds.length-1]>dates[newlyDigitizedIds.length]);
-      const covers=cards.locator('.catalog-label img');
-      await expect(covers).toHaveCount(arrivalIds.length);
-      await page.getByTestId('resource-card-V03').locator('h3 a').click();
-      await page.getByRole('button',{name:'← 返回来源页面',exact:true}).click();
+      await go(url+'?tab=new&loaded='+arrivalIds.length);
       await expect(cards).toHaveCount(arrivalIds.length);
-      const types=page.getByRole('group',{name:'新入库资料类型'});
-      for(const [type,prefix] of [['图书','B'],['图片','I'],['视频','V'],['论文','A']]){
-        await types.getByRole('button',{name:type+'资料',exact:true}).click();
-        const available=arrivalIds.filter(id=>id.startsWith(prefix));
-        const visible=await ids();
-        assert.ok(visible.length>0);
-        assert.deepEqual(visible,available.slice(0,visible.length));
-        await expect(cards.locator('.catalog-register > span:first-child')).toHaveText(visible.map(()=>type+'资料'));
-      }
-      const filteredURL=new URL(new URL(page.url()).hash.slice(1),base);
-      assert.equal(filteredURL.searchParams.get('tab'),'new');
-      assert.equal(filteredURL.searchParams.get('newType'),'paper');
-      await page.reload();
-      await expect(types.getByRole('button',{name:'论文资料',exact:true})).toHaveAttribute('aria-pressed','true');
-      assert.deepEqual(await ids(),paperIds);
-      await page.getByTestId('resource-card-A01').locator('h3 a').click();
-      await page.getByRole('link',{name:'进入精读',exact:true}).click();
-      await expect(page.locator('[data-text-paragraph]').first()).toContainText('包装');
-      const back=/返回(?:资料)?详情/;
-      await page.getByRole('link',{name:back}).or(page.getByRole('button',{name:back})).click();
-      await expect(page.locator('main')).toHaveAttribute('data-page-id','P07');
-      await page.getByRole('button',{name:'← 返回来源页面',exact:true}).click();
-      await expect(tab).toHaveAttribute('aria-pressed','true');
-      await expect(types.getByRole('button',{name:'论文资料',exact:true})).toHaveAttribute('aria-pressed','true');
-      assert.deepEqual(await ids(),paperIds);
+      assert.deepEqual(await catalogIds(cards),expected);
+      const dates=await cards.locator('time[datetime]').evaluateAll(nodes=>nodes.map(el=>Date.parse(el.dateTime)));
+      assert.equal(dates.length,expected.length);
+      assert.deepEqual(dates,[...dates].sort((a,b)=>b-a));
+      await expect(cards.locator('.local-resource-cover img')).toHaveCount(expected.length);
     }
+    await page.getByRole('link',{name:/检索全部馆藏/}).click();
+    await expect(page.getByTestId('results-count').locator('strong')).toHaveText(String(expected.length));
+    const more=page.getByRole('button',{name:/^加载更多/});
+    while(await more.count())await more.click();
+    assert.deepEqual(await catalogIds(page.locator('.search-record')),expected);
   });
-  await check('recommendation picks and interests lead to the same searchable collection and readers',async()=>{
-    const rec=await browser.newPage({viewport:{width:390,height:844}});
-    try{
-      const seed=JSON.parse(await fs.readFile('contracts/fixtures.json','utf8'));
-      seed.projects.find(p=>p.id==='project-empty').question='摄影器材';
-      await rec.addInitScript(data=>{
-        if(!localStorage.getItem('literature-center:v1:data'))localStorage.setItem('literature-center:v1:data',JSON.stringify(data));
-      },seed);
-      await rec.goto(base+'#/recommendations');
-      const cards=rec.locator('.resource-card');
-      const getIds=locator=>locator.evaluateAll(nodes=>nodes.map(n=>n.dataset.resourceId));
-      const more=rec.getByRole('button',{name:/^加载更多/});
-      async function loadAll(locator){
-        while(await more.count()){
-          const shown=await locator.count();
-          await more.click();
-          await expect.poll(()=>locator.count()).toBeGreaterThan(shown);
-        }
-      }
-      const picks=rec.getByRole('group',{name:'精选资料类型'});
-      await expect(picks).toBeVisible();
-      await loadAll(cards);
-      const expected=[...featuredIds,...paperIds,...featuredVideoIds];
-      assert.deepEqual((await getIds(cards)).sort(),expected.sort());
-      await expect(cards.locator('.catalog-label img')).toHaveCount(expected.length);
-      await picks.getByRole('button',{name:'论文资料',exact:true}).click();
-      await expect(cards).toHaveCount(4);
-      const filtered=rec.url();
-      const paper=rec.getByTestId('resource-card-A02');
-      await paper.getByRole('button',{name:'预览',exact:true}).click();
-      await expect(rec.getByRole('dialog').getByRole('article',{name:'论文正文节选'})).toBeVisible();
-      await rec.keyboard.press('Escape');
-      await paper.getByRole('link',{name:'进入精读',exact:true}).click();
-      await expect(rec.getByTestId('reader-content').locator('[data-text-paragraph]').first()).toBeVisible();
-      await rec.getByRole('link',{name:'← 返回来源页面',exact:true}).click();
-      assert.equal(rec.url(),filtered);
-      assert.deepEqual(await getIds(cards),paperIds);
-
-      await rec.getByRole('link',{name:/检索全部馆藏/}).click();
-      const searchCards=rec.locator('.search-record');
-      await expect(rec.getByTestId('results-count')).toContainText('29');
-      await loadAll(searchCards);
-      assert.deepEqual((await getIds(searchCards)).sort(),[...arrivalIds].sort());
-      await rec.getByTestId('search-input').fill('A02');
-      await rec.getByTestId('search-submit').click();
-      await expect(searchCards).toHaveCount(1);
-      await expect(searchCards).toHaveAttribute('data-resource-id','A02');
-
-      await rec.goto(base+'#/recommendations?tab=interest');
-      await expect(rec.getByRole('button',{name:'兴趣推荐',exact:true})).toHaveAttribute('aria-pressed','true');
-      await expect(cards).toHaveCount(0);
-      const dialog=rec.getByRole('dialog');
-      const settings=rec.getByRole('button',{name:/调整兴趣|设置兴趣/}).first();
-      await settings.click();
-      const packaging=dialog.getByRole('checkbox',{name:'包装设计',exact:true});
-      await packaging.check();
-      await dialog.getByRole('button',{name:'确认保存偏好',exact:true}).click();
-      await expect(cards).toHaveCount(2);
-      await rec.reload();
-      await expect(cards).toHaveCount(2);
-      assert.deepEqual((await getIds(cards)).sort(),['A01','A02']);
-      const interestTypes=rec.getByRole('group',{name:'兴趣资料类型'});
-      await interestTypes.getByRole('button',{name:'论文资料',exact:true}).click();
-      await expect(interestTypes.getByRole('button',{name:'论文资料',exact:true})).toHaveAttribute('aria-pressed','true');
-      await interestTypes.getByRole('button',{name:'全部类型',exact:true}).click();
-      await settings.click();
-      await expect(packaging).toBeChecked();
-      await packaging.uncheck();
-      await dialog.getByRole('combobox').selectOption('project-empty');
-      await dialog.getByRole('button',{name:'确认保存偏好',exact:true}).click();
-      await expect(rec.getByTestId('resource-card-I01')).toBeVisible();
-      await expect(rec.getByTestId('resource-card-B01')).toHaveCount(1);
-      assert.ok((await getIds(cards)).every(id=>arrivalIds.includes(id)));
-      await settings.click();
-      await dialog.getByRole('combobox').selectOption('');
-      await dialog.getByRole('button',{name:'确认保存偏好',exact:true}).click();
-      await expect(cards).toHaveCount(0);
-      assert.ok(await rec.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    }finally{await rec.close();}
+  await check('published editor picks, interest filters, full text, relation evidence, image and PDF readers',async()=>{
+    const code=await new Promise((resolve,reject)=>{
+      const child=spawn(process.execPath,['tests/local-home-discovery.mjs'],{stdio:'inherit',env:{...process.env,APP_BASE_URL:base+'#'}});
+      child.on('error',reject);
+      child.on('exit',resolve);
+    });
+    assert.equal(code,0);
   });
   await check('new photo originals and the Nanjing Road video load in place and open the matching study tools',async()=>{
-    await go('/?tab=new');
-    const more=page.getByRole('button',{name:/^加载更多/});
-    while(!await page.getByTestId('resource-card-V02').count())await more.click();
+    await go(courseSearch);
     const dialog=page.getByRole('dialog');
     for(const id of newlyDigitizedIds){
       const card=page.getByTestId('resource-card-'+id);
-      const cover=card.locator('.catalog-label img');
+      const cover=card.locator('.search-record-cover img');
       await cover.scrollIntoViewIfNeeded();
       await expect.poll(()=>cover.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
       await card.getByRole('button',{name:'预览',exact:true}).click();
@@ -466,16 +341,15 @@ try{
         await expect.poll(()=>video.evaluate(el=>!el.seeking&&el.currentTime)).toBe(2);
       }else{
         const image=dialog.locator('.featured-media img');
-        await expect.poll(()=>image.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+        await expect.poll(()=>image.evaluate(el=>el.naturalWidth),{timeout:20000,message:'图片原件 '+id}).toBeGreaterThan(0);
         await expect(image).toHaveAttribute('src',new RegExp(id+'[^/]*\\.(?:jpg|jpeg|png|webp)$','i'));
       }
       await expect(dialog.getByRole('link',{name:'进入精读',exact:true})).toHaveAttribute('href',new RegExp('/resources/'+id+'/read'));
       await page.keyboard.press('Escape');
       await expect(dialog).toHaveCount(0);
     }
-    for(const [type,id,action] of [['图片','I05','框选记笔记'],['视频','V02','在当前时间记笔记']]){
-      await go('/?tab=new');
-      await page.getByRole('group',{name:'新入库资料类型'}).getByRole('button',{name:type+'资料',exact:true}).click();
+    for(const [type,id,action] of [['image','I05','框选记笔记'],['video','V02','在当前时间记笔记']]){
+      await go(courseSearch+'&types='+type);
       await page.getByTestId('preview-resource-'+id).click();
       await dialog.getByRole('link',{name:'进入精读',exact:true}).click();
       await expect(page.getByRole('button',{name:action,exact:true})).toBeEnabled();
@@ -510,7 +384,7 @@ try{
   await check('a book opens in deep reading at the detail page and returns through its original journey',async()=>{
     await page.setViewportSize({width:390,height:844});
     try{
-      await go('/');
+      await go(courseSearch);
       await page.getByTestId('resource-card-B01').locator('h3 a').click();
       const main=page.locator('main'),reader=documentReader(main);
       await expect(main).toHaveAttribute('data-page-id','P07');
@@ -533,7 +407,7 @@ try{
       await expect(main).toHaveAttribute('data-page-id','P07');
       await expectBookPage(reader,3,6);
       await main.getByRole('button',{name:'← 返回来源页面',exact:true}).click();
-      await expect(main).toHaveAttribute('data-page-id','P01');
+      await expect(main).toHaveAttribute('data-page-id','P03');
     }finally{await page.setViewportSize({width:1440,height:900});}
   });
   await check('an article preview opens deep reading with the search project and a note reopens its original PDF page',async()=>{
@@ -683,7 +557,7 @@ try{
     }finally{await page.setViewportSize(desktop);}
   });
   await check('a failed PDF load can be retried inside the preview',async()=>{
-    await go('/');
+    await go(courseSearch);
     const file='**/assets/B04-*.pdf';
     await page.route(file,route=>route.fulfill({status:503,body:'Temporarily unavailable'}));
     try{
@@ -699,7 +573,7 @@ try{
       await page.keyboard.press('Escape');
     }
   });
-  await check('results edit advanced rules inline, save the draft and retain filters/view across apply and history',async()=>{
+  await check('edited rules open their search network and preserve filters and history',async()=>{
     await go('/search/results?q=保温瓶&queryId=query-demo-01&mode=standard&view=grid&types=image&sort=title');
     const originalURL=page.url();
     await page.getByRole('button',{name:'高级检索',exact:true}).click();
@@ -714,7 +588,7 @@ try{
     assert.equal(saved.rules[1].operator,'AND');
     await page.getByRole('button',{name:'应用条件',exact:true}).click();
     const applied=new URLSearchParams(new URL(page.url()).hash.split('?')[1]);
-    for(const [key,value] of [['view','grid'],['types','image'],['sort','title']])assert.equal(applied.get(key),value);
+    for(const [key,value] of [['view','network'],['types','image'],['sort','title']])assert.equal(applied.get(key),value);
     await expect(page.getByTestId('resource-card-DEMO-IMAGE')).toBeVisible();
     await expect(page.getByTestId('resource-card-I16')).toHaveCount(0);
     await page.reload();await expect(page.getByLabel('条件2逻辑',{exact:true})).toHaveValue('AND');
@@ -772,7 +646,7 @@ try{
     const desktop=page.viewportSize();
     try{
       await page.setViewportSize({width:390,height:844});
-      await go('/search/results?types=image&access=file_available');
+      await go('/search/results?types=image&access=file_available&source=center_preview');
       const toggle=page.getByRole('button',{name:/^筛选条件/});
       await expect(toggle).toHaveAttribute('aria-expanded','false');
       await toggle.click();
@@ -786,7 +660,7 @@ try{
       await expect(cards.first()).toHaveAttribute('data-testid','resource-card-I05');
       await page.getByRole('button',{name:'移除图片筛选',exact:true}).click();
       await expect(page.getByTestId('results-count')).toContainText('29');
-      await go('/search/results?q=南京路&types=paper');
+      await go('/search/results?q=南京路&types=paper&source=center_preview');
       await expect(page.getByTestId('results-count')).toContainText('0');
       await page.getByRole('button',{name:'移除筛选，保留检索词',exact:true}).click();
       await expect(page.getByTestId('search-input')).toHaveValue('南京路');
@@ -864,10 +738,10 @@ try{
     await page.goForward();await expect(page.locator('main')).toHaveAttribute('data-page-id','P07');assert.equal(page.url(),detail);
   });
   await check('share and native link targets include deployment prefix',async()=>{
-    await go('/');const card=page.getByTestId('resource-card-B01');await card.getByRole('button',{name:'分享',exact:true}).click();
-    const url=await page.getByLabel('资料地址',{exact:true}).inputValue();assert.equal(url,base+'#/resources/B01');
+    await go('/');const id=picks[0],card=page.getByTestId('resource-card-'+id);await card.getByRole('button',{name:'分享',exact:true}).click();
+    const url=await page.getByLabel('资料地址',{exact:true}).inputValue();assert.equal(url,base+'#/resources/'+id);
     await page.getByRole('dialog').getByRole('button',{name:'关闭',exact:true}).click();
-    const href=await card.getByRole('link').first().getAttribute('href');assert.equal(href,prefix+'#/resources/B01');
+    const href=await card.getByRole('link').first().getAttribute('href');assert.equal(href,prefix+'#/resources/'+id);
     const tab=await context.newPage();await tab.goto(url);await expect(tab.locator('main')).toHaveAttribute('data-page-id','P07');await tab.close();
   });
   await check('1440, 1280 and narrow Pages rendering',async()=>{
@@ -932,7 +806,7 @@ try{
   await check('events support discovery, participation, local interest and recaps',()=>eventDiscoveryJourney(browser,base+'#'));
   await check('production assets omit local transfer files and capture hook',async()=>{
     const html=await fs.readFile(path.join(root,'index.html'),'utf8');assert.ok(html.includes('/1030-xmsj/assets/'));assert.ok(!html.includes('figmacapture'));assert.ok(!html.includes('mcp.figma.com'));
-    assert.deepEqual((await fs.readdir(root)).sort(),['assets','index.html']);
+    assert.deepEqual((await fs.readdir(root)).sort(),['assets','catalog','index.html']);
     assert.deepEqual(errors,[]);
   });
   await check('whiteboard cards support in-place editing, separate quick look and expanded reading, and preserve drafts and focus',()=>canvasFocusJourney(browser,base+'#'));

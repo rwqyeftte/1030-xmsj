@@ -1,5 +1,6 @@
 import records from '../contracts/local-paper-catalog.json';
 import type {AppData, Resource} from '../contracts/domain';
+import {catalogAvailable,paperFiles} from './catalog-hosting';
 
 export interface LocalPaper {
   id:string;
@@ -32,11 +33,11 @@ export function localPaperFor(resource:Resource) {
 }
 
 export function localPaperCover(paper:LocalPaper) {
-  return paper.coverVersion?'/api/local-papers/'+encodeURIComponent(paper.id)+'-cover.jpg':undefined;
+  return paper.coverVersion?paperFiles+encodeURIComponent(paper.id)+'-cover.jpg':undefined;
 }
 
 export function localPdfPath(id:string) {
-  return '/api/local-papers/'+encodeURIComponent(id)+'.pdf';
+  return paperFiles+encodeURIComponent(id)+'.pdf';
 }
 
 export function localPaperResource(paper:LocalPaper):Resource {
@@ -47,7 +48,7 @@ export function localPaperResource(paper:LocalPaper):Resource {
     visibility:'public', ownerId:null, isDemo:false, access:'file_available',
     authors:paper.authors.length?paper.authors:null, sourceDate:paper.date??null,
     sourceDateType:paper.date?'publication':null, dateNote:'', description:'',
-    subjects:paper.subjects??[], provenance:{kind:'user_input',sourceLabel:'本地文献 · '+label,sourceUrl:localPdfPath(paper.id)},
+    subjects:paper.subjects??[], provenance:{kind:'user_input',sourceLabel:'论文文件夹 · '+label,sourceUrl:localPdfPath(paper.id)},
     availabilityNote:'可按原文件页序阅读，共 '+paper.pageCount+' 页。', rightsStatus:'unverified',
     contentId:null, createdAt:'2026-12-06T00:00:00.000Z',
   };
@@ -56,7 +57,7 @@ export function localPaperResource(paper:LocalPaper):Resource {
 export function withLocalPapers(data:AppData):AppData {
   // Refresh only managed paper records. Images and user collections share this store.
   const preserved=data.resources.filter(r=>!(r.catalogOrigin==='local_catalog' && r.visibility==='public' && /^LP-[0-9a-f]{12}$/.test(r.id)));
-  if(import.meta.env?.MODE==='pages' || (typeof location!=='undefined' && !['127.0.0.1','localhost','[::1]'].includes(location.hostname))) {
+  if(!catalogAvailable()) {
     return preserved.length===data.resources.length?data:{...data,resources:preserved};
   }
   const reserved=new Set(preserved.map(r=>r.id));

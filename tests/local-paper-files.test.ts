@@ -18,7 +18,8 @@ test('local paper service checks exact content, duplicate copies, file bounds an
   const publish=(record:object)=>writeFile(catalogFile,JSON.stringify([record]));
   await publish(original);
   const searchIndexFile=join(root,'pages.json');
-  const handler=localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFile});
+  const publishedRoot=join(root,'published');
+  const handler=localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFile,publishedRoot});
   async function request(headers:Record<string,string>={},method='GET',url='/api/local-papers/'+id+'.pdf') {
     const chunks:Buffer[]=[],fields:Record<string,string>={};
     const res=Object.assign(new Writable({write(bytes,_encoding,done){chunks.push(bytes);done();}}),{
@@ -81,4 +82,18 @@ test('local paper service checks exact content, duplicate copies, file bounds an
   assert.equal((await request()).body,'%PDF-converted');
   await writeFile(join(cacheRoot,converted.pdfCache),'%PDF-edited');
   assert.equal((await request()).status,404);
+
+  await mkdir(publishedRoot);
+  await publish({...converted,coverVersion:hash(cover)});
+  await writeFile(join(publishedRoot,id+'.caj'),pdf);
+  await writeFile(join(publishedRoot,id+'.pdf'),'%PDF-converted');
+  await writeFile(join(publishedRoot,id+'-cover.jpg'),cover);
+  assert.equal((await request()).body,'%PDF-converted');
+  assert.equal((await request({},'HEAD',coverPath)).fields.ETag,'"'+hash(cover)+'"');
+  assert.equal((await request({},'GET','/api/local-papers/'+id+'.caj')).body,pdf.toString());
+  await publish({...original,filename:'absent.pdf',aliases:[]});
+  assert.equal((await request()).status,404);
+  await writeFile(join(publishedRoot,id+'.pdf'),pdf);
+  assert.equal((await request({range:'bytes=0-3'})).body,'%PDF');
+  assert.equal((await request({},'GET','/api/local-papers/'+id+'.caj')).status,404);
 });

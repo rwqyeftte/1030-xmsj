@@ -6,7 +6,7 @@ import {createSourceVerifier,isLocal} from './local-source-files.mjs';
 
 const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
 
-export function localImageHandler({imageRoot,catalogFile,thumbRoot}) {
+export function localImageHandler({imageRoot,catalogFile,thumbRoot,publishedRoot}) {
   const matchingFile=createSourceVerifier();
   return async (req,res,next)=>{
     const path=(req.url||'').split('?')[0];
@@ -25,6 +25,7 @@ export function localImageHandler({imageRoot,catalogFile,thumbRoot}) {
       let version=record.version,mime=record.mime;
       if(thumbnail) {
         source=await matchingFile(thumbRoot,id+'.jpg',record.thumbVersion);
+        if(!source&&publishedRoot)source=await matchingFile(publishedRoot,id+'-thumb.jpg',record.thumbVersion);
         if(source){version=record.thumbVersion;mime='image/jpeg';}
       }
       if(!source) {
@@ -32,6 +33,7 @@ export function localImageHandler({imageRoot,catalogFile,thumbRoot}) {
           source=await matchingFile(imageRoot,filename,record.version);
           if(source)break;
         }
+        if(!source&&publishedRoot)source=await matchingFile(publishedRoot,id+'.'+extensions[record.mime],record.version);
       }
       if(!source)return stop(404);
       res.setHeader('Content-Type',mime);
@@ -55,12 +57,12 @@ export function localImageFilesPlugin() {
   const root=fileURLToPath(new URL('../',import.meta.url));
   const handler=localImageHandler({
     catalogFile:resolve(root,'contracts/local-image-catalog.json'),
-    imageRoot:resolve(root,'../图片'),thumbRoot:resolve(root,'.local-image-cache'),
+    imageRoot:resolve(root,'../图片'),thumbRoot:resolve(root,'.local-image-cache'),publishedRoot:resolve(root,'catalog-assets/images'),
   });
   const register=server=>{server.middlewares.use(handler);};
   return {
     name:'local-image-files',
-    configResolved(config){config.server.fs.deny.push('**/图片/**','**/.local-image-cache/**');},
+    configResolved(config){config.server.fs.deny.push('**/图片/**','**/.local-image-cache/**','**/catalog-assets/images/**');},
     configureServer:register,configurePreviewServer:register,
   };
 }

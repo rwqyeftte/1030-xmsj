@@ -7,6 +7,7 @@ const base=process.env.APP_BASE_URL||'http://127.0.0.1:5191';
 const catalog=async filename=>JSON.parse(await readFile(new URL('../contracts/'+filename,import.meta.url),'utf8'));
 const documents=await catalog('local-paper-catalog.json');
 const images=await catalog('local-image-catalog.json');
+const relations=await catalog('local-paper-relations.json');
 const records=new Map([...documents,...images].map(item=>[item.id,item]));
 const cards=page=>page.locator('.resource-card[data-resource-id]');
 const ids=page=>cards(page).evaluateAll(els=>els.map(el=>el.dataset.resourceId));
@@ -42,12 +43,40 @@ async function openOriginal(page,id) {
   await page.locator('.detail-reader-entry').click();
   if(id.startsWith('LP-')){
     await expect(page.locator('.pdf-page-number')).toHaveText('第 1 / '+record.pageCount+' 页',{timeout:25000});
+    await expect(page.locator('.pdf-viewport canvas')).toBeVisible();
   }else{
     const artwork=page.getByTestId('image-note-canvas').locator('image');
     await expect(artwork).toHaveAttribute('href',new RegExp(id));
     const original=await page.request.get(new URL(await artwork.getAttribute('href'),page.url()).href);
     assert.equal(original.status(),200);
     assert.equal(createHash('sha256').update(await original.body()).digest('hex'),record.version);
+  }
+}
+
+async function searchAndReadEvidence(page) {
+  const phrase='如何吸收日本图案教育体系为我所用';
+  const paper=records.get('LP-9645c50e1693');
+  await page.goto(base+'/search');
+  await page.getByTestId('search-input').fill(phrase);
+  await page.getByTestId('search-submit').click();
+  const result=page.getByTestId('resource-card-'+paper.id);
+  await expect(result).toContainText(phrase,{timeout:30000});
+  await result.getByTestId('search-hit-source').click();
+  await expect(page.locator('.pdf-page-number')).toHaveText('第 3 / '+paper.pageCount+' 页',{timeout:30000});
+
+  const relation=relations.find(edge=>edge.id==='tianjin-carpets');
+  await page.goto(base+'/search/results?'+new URLSearchParams({q:'天津地毯'}));
+  const graph=page.getByTestId('context-network');
+  const edge=graph.locator('[data-edge-id="'+relation.id+'"]');
+  await edge.focus();
+  await page.keyboard.press('Enter');
+  const evidence=page.getByTestId('network-evidence');
+  for(const item of relation.evidence){
+    await expect(evidence).toContainText(item.quote);
+    await evidence.locator('a[href*="/resources/'+item.paperId+'/read"]').click();
+    await expect(page.locator('.pdf-page-number')).toHaveText('第 '+item.page+' / '+records.get(item.paperId).pageCount+' 页',{timeout:30000});
+    await page.getByRole('link',{name:/返回来源页面|返回原位置/}).click();
+    await expect(edge).toHaveAttribute('aria-pressed','true');
   }
 }
 
@@ -94,6 +123,15 @@ try {
   await desktop.goto(base+'/?tab=interest');
   const matches=await ids(desktop);
   assert.ok(matches.length && matches.every(id=>records.get(id)?.subjects.includes('月份牌')));
+  await allRecommendations(desktop).click();
+  await desktop.getByRole('group',{name:'兴趣资料类型'}).getByRole('button',{name:/^文献/}).click();
+  await desktop.reload();
+  const interestedPapers=await ids(desktop);
+  assert.ok(interestedPapers.length&&interestedPapers.every(id=>id.startsWith('LP-')&&records.get(id).subjects.includes('月份牌')));
+  await desktop.getByRole('button',{name:'调整兴趣',exact:true}).click();
+  await expect(settings.getByRole('checkbox',{name:'月份牌',exact:true})).toBeChecked();
+  await settings.getByRole('button',{name:'取消',exact:true}).click();
+  await searchAndReadEvidence(desktop);
 
   const phoneFeatured=await initial(mobile);
   assert.deepEqual(phoneFeatured,featured);
@@ -103,7 +141,7 @@ try {
   assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   await openOriginal(mobile,phoneImages[0]);
   assert.deepEqual(errors,[]);
-  console.log('PASS 首页混合发现、文件夹类型和数量、全部推荐范围、图片原件及 PDF 原页、手机点击');
+  console.log('PASS 首页混合发现、资料筛选、全文第 3 页、天津地毯关系两端原文、图片原件及手机点击');
 }finally{
   await browser.close();
 }
