@@ -13,3 +13,16 @@
 .map-resume strong {font-weight:600;overflow-wrap:anywhere;}
 .map-resume svg {flex:none;}
 .map-resume:hover strong {text-decoration:underline;text-underline-offset:3px;}
+
+.map-network-link {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-left:auto;
+  padding:4px 0;
+  color:#365e48;
+  font-size:12px;
+  white-space:nowrap;
+  text-decoration:none;
+}
+.map-network-link:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px;}

@@ -1,13 +1,14 @@
-import {lazy,useEffect,useRef,useState,type ReactNode} from 'react';
+import {lazy,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import type {AppData} from '../contracts/domain';
 import {projectTitle} from './presentation';
 import {uid,useApp} from './store';
-import {Link,Modal,nav,useLocation} from './ui';
+import {boardReturnPath,Link,Modal,nav,returnPath,useLocation} from './ui';
 import {whiteboardPath} from './whiteboards';
-import {canvasUrl,lastOpenedCanvas,workbenchUrl} from './workbench-navigation';
+import {boardProjectId,canvasUrl,lastOpenedCanvas,literatureGraphUrl,workbenchUrl} from './workbench-navigation';
 import Icon from './WorkspaceIcon';
 import WorkspaceMap from './WorkspaceMap';
 
+const LiteratureGraph=lazy(()=>import('./LiteratureGraph'));
 const LegacyWorkspacePage=lazy(()=>import('./LegacyWorkspacePage'));
 
 function BoardSwitcher({data,active,onCreate}:{data:AppData;active:string;onCreate:()=>void}) {
@@ -53,22 +54,33 @@ function BoardSwitcher({data,active,onCreate}:{data:AppData;active:string;onCrea
 }
 
 export default function KnowledgeWorkspace({children,screen}:{children?:ReactNode;screen:string}) {
-  const {data,commit}=useApp();
+  const {data,commit,openProjectPicker}=useApp();
   const loc=useLocation();
   const params=new URLSearchParams(loc.search);
-  const projectId=loc.pathname.match(/^\/me\/projects\/([^/]+)\/(archive|plan)$/)?.[1];
+  const projectId=boardProjectId(loc.pathname);
   const focusId=params.get('focusNodeId');
   const boardId=params.get('boardId')||data.boardNodes.find(n=>n.projectId===projectId&&n.id===focusId)?.boardId;
   const boardPath=projectId?whiteboardPath(data,projectId,boardId):[];
   const isBoard=screen==='P14';
   const isMap=screen==='P13';
   const isLibrary=screen==='P10';
-  const isIndex=isMap||isLibrary;
+  const isLiterature=screen==='literature';
+  const origin=(isLiterature||isBoard)?new URL(returnPath('/'),window.location.origin):undefined;
+  const isIndex=isMap||isLibrary||isLiterature;
+  const literatureResources=useMemo(()=>isLiterature
+    ? data.resources.filter(r=>r.visibility==='public'&&(r.mediaType==='paper'||r.catalogOrigin==='local_catalog'))
+    : [],[isLiterature,data.resources]);
+  const graphProjectId=isLiterature?params.get('projectId'):null;
+  const graphProject=graphProjectId&&data.session.userId?data.projects.find(p=>p.id===graphProjectId&&p.ownerId===data.session.userId):undefined;
+  const graphBoardId=graphProject&&data.whiteboards?.find(b=>b.projectId===graphProject.id&&b.id===params.get('boardId'))?.id;
+  const graphBack=graphProject?boardReturnPath(graphProject.id):null;
   const recent=lastOpenedCanvas(data);
   const listLocation=useRef<string>();
   const libraryLocation=useRef<string>();
   const archived=data.projects.some(p=>p.id===projectId&&p.ownerId===data.session.userId&&p.status==='archived');
-  const listUrl=listLocation.current??(archived?workbenchUrl+'?status=archived':workbenchUrl);
+  const listUrl=origin?.pathname===workbenchUrl?origin.pathname+origin.search:
+    listLocation.current??(archived||graphProject?.status==='archived'?workbenchUrl+'?status=archived':workbenchUrl);
+  const libraryUrl=origin?.pathname==='/me/library'?origin.pathname+origin.search:libraryLocation.current??'/me/library';
   const [creating,setCreating]=useState(false);
   const [name,setName]=useState('');
   useEffect(()=>{
@@ -102,13 +114,23 @@ export default function KnowledgeWorkspace({children,screen}:{children?:ReactNod
     <div className="desk-surface">{isIndex?<div className="workbench-content">
       <header className="desk-page-head">
         <h1>工作台</h1>
+        {origin?.pathname==='/search/results'
+          ? <Link className="canvas-back" to={origin.pathname+origin.search}><Icon name="left" size={15}/>返回搜索结果</Link>
+          : graphBack&&<Link className="canvas-back" to={graphBack}><Icon name="left" size={15}/>返回白板</Link>}
         {isMap&&<button className="desk-primary" onClick={newBoard}><Icon name="plus" size={16}/>新建白板</button>}
       </header>
       <nav className="workbench-views" aria-label="工作台视图">
-        <Link to={isMap?loc.pathname+loc.search:listLocation.current??workbenchUrl} aria-current={isMap?'page':undefined}><Icon name="board" size={17}/>我的白板</Link>
-        <Link to={isLibrary?loc.pathname+loc.search:libraryLocation.current??'/me/library'} aria-current={isLibrary?'page':undefined}><Icon name="folder" size={17}/>我的资料</Link>
+        <Link to={isMap?loc.pathname+loc.search:listUrl} aria-current={isMap?'page':undefined}><Icon name="board" size={17}/>我的白板</Link>
+        <Link to={isLibrary?loc.pathname+loc.search:libraryUrl} aria-current={isLibrary?'page':undefined}><Icon name="folder" size={17}/>我的资料</Link>
+        <Link to={isLiterature?loc.pathname+loc.search:literatureGraphUrl} preserveContext={!isLiterature} aria-current={isLiterature?'page':undefined}>
+          <Icon name="relations" size={17}/>主题文献关联图
+        </Link>
       </nav>
-      {isMap?<WorkspaceMap/>:children}
+      {isMap?<WorkspaceMap/>:isLiterature?<LiteratureGraph
+        resources={literatureResources}
+        onAddToProject={params.has('projectId')&&graphProject?.status!=='active'?undefined:
+          refs=>openProjectPicker(refs,graphProject&&graphBoardId?{projectId:graphProject.id,boardId:graphBoardId}:undefined)}
+      />:children}
     </div>
       :screen==='workspace'?<LegacyWorkspacePage projectId={recent?.project.id} boardId={recent?.board?.id}/>
       :children}</div>

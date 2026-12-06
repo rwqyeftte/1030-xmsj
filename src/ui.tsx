@@ -1,5 +1,6 @@
+import {localImageMedia} from './local-images';
 import {currentLocation,browserHref} from './routing';
-import {allProjectsUrl,canvasUrl} from './workbench-navigation';
+import {allProjectsUrl,boardProjectId,canvasUrl,literatureGraphUrl,workbenchUrl} from './workbench-navigation';
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {collectionImage} from './collection-images';
@@ -7,12 +8,14 @@ import {accessionDate,coursePdf,featuredMaterial} from './featured';
 import {isValidPdfSelection} from './pdf-selection';
 import {resolveTextAnchor} from './text-anchors';
 import {paperParagraphs,type PaperView} from './paper-text';
+import PdfReader from './PdfReader';
+import {localPaper,localPaperCover,localPaperFor} from './local-papers';
 import {FeaturedMedia,FeaturedLinks} from './FeaturedMedia';
 import CatalogVisual from './CatalogVisual';
 import type {Project,Resource,SourceAnchor} from '../contracts/domain';
-import {useApp,uid,mediaLabels,anchorLabel} from './store';
+import {useApp,uid,anchorLabel} from './store';
 import {readLocalBlob} from './imports';
-import {resourceTitle,projectTitle,resourceDateLabel} from './presentation';
+import {resourceMediaLabel,resourceTitle,projectTitle,resourceDateLabel} from './presentation';
 import ResearchChat from './ResearchChat';
 
 interface AIPanelProps {
@@ -36,9 +39,35 @@ export function useLocation(){const [loc,setLoc]=useState({pathname:currentLocat
 export function useQuery(){return new URLSearchParams(useLocation().search);}
 function keepReview(to:string){const u=new URL(to,location.origin);const review=new URLSearchParams(currentLocation().search).get('review');if(review&&!u.searchParams.has('review')&&!u.pathname.startsWith('/__review'))u.searchParams.set('review',review);return u.pathname+u.search+u.hash;}
 export function nav(to:string,{preserveScroll=false,replace=false}={}){if(!to.startsWith('/')||to.startsWith('//'))return;try{sessionStorage.setItem(`literature-center:scroll:${currentLocation().pathname}${currentLocation().search}`,String(window.scrollY));}catch{}if(replace)history.replaceState({},'',browserHref(keepReview(to)));else history.pushState({},'',browserHref(keepReview(to)));locationEvent();if(!preserveScroll)window.scrollTo(0,0);}
-export function contextUrl(to:string){const u=new URL(to,location.origin);const query=new URLSearchParams(currentLocation().search);const project=query.get('targetProjectId')||query.get('projectId');if(project&&!u.searchParams.has('projectId'))u.searchParams.set('projectId',project);if(!u.searchParams.has('ctx')){const id=uid('ctx');try{sessionStorage.setItem(`literature-center:ctx:${id}`,JSON.stringify({pathname:currentLocation().pathname,search:currentLocation().search,scrollY:window.scrollY}));u.searchParams.set('ctx',id);}catch{}}return keepReview(u.pathname+u.search+u.hash);}
+export function contextUrl(to:string) {
+  const target=new URL(to,location.origin);
+  const current=currentLocation();
+  const query=new URLSearchParams(current.search);
+  const project=boardProjectId(current.pathname)||query.get('targetProjectId')||query.get('projectId');
+  if(project&&!boardProjectId(target.pathname)&&!target.searchParams.has('projectId'))target.searchParams.set('projectId',project);
+  if(!target.searchParams.has('ctx')){
+    const id=uid('ctx');
+    try {
+      sessionStorage.setItem('literature-center:ctx:'+id,JSON.stringify({...current,scrollY:window.scrollY}));
+      target.searchParams.set('ctx',id);
+    } catch {/* An ordinary link still works without session storage. */}
+  }
+  return keepReview(target.pathname+target.search+target.hash);
+}
+export function returnPath(fallback:string){const q=new URLSearchParams(currentLocation().search);try{const c=JSON.parse(sessionStorage.getItem('literature-center:ctx:'+q.get('ctx'))||'null');if(c?.pathname?.startsWith('/')&&!c.pathname.startsWith('//'))return c.pathname+(c.search||'');}catch{}return fallback;}
 export function returnTo(fallback='/',destination?:string){const id=new URLSearchParams(currentLocation().search).get('ctx');if(id)try{const raw=sessionStorage.getItem(`literature-center:ctx:${id}`);if(raw){const ctx=JSON.parse(raw);if(typeof ctx.pathname==='string'&&ctx.pathname.startsWith('/')&&!ctx.pathname.startsWith('//')){nav(destination??ctx.pathname+(ctx.search||''));requestAnimationFrame(()=>window.scrollTo(0,ctx.scrollY||0));return;}}}catch{}nav(destination??fallback);}
-export function Link({to,children,onClick,preserveContext=true,...props}:React.AnchorHTMLAttributes<HTMLAnchorElement>&{to:string;preserveContext?:boolean}){const href=browserHref(keepReview(to));return <a {...props} href={href} onClick={e=>{onClick?.(e);if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||props.target==='_blank')return;e.preventDefault();nav(preserveContext&&(to.startsWith('/resources/')||to.startsWith('/me/notes/')||to.startsWith('/compare'))?contextUrl(to):to);}}>{children}</a>;}
+export function Link({to,children,onClick,preserveContext=true,...props}:React.AnchorHTMLAttributes<HTMLAnchorElement>&{to:string;preserveContext?:boolean}) {
+  const href=browserHref(keepReview(to));
+  return <a {...props} href={href} onClick={e=>{
+    onClick?.(e);
+    if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||props.target==='_blank')return;
+    e.preventDefault();
+    const target=new URL(to,location.origin);
+    const fromProjectList=currentLocation().pathname===workbenchUrl && boardProjectId(target.pathname) && target.searchParams.get('view')==='network';
+    const keepSource=fromProjectList||to.startsWith('/resources/')||to.startsWith('/me/notes/')||to.startsWith('/compare')||target.pathname===literatureGraphUrl;
+    nav(preserveContext&&keepSource?contextUrl(to):to);
+  }}>{children}</a>;
+}
 export function Empty({title,children,showSymbol=true}:{title:string;children?:React.ReactNode;showSymbol?:boolean}){return <section className="empty-state">{showSymbol&&<div className="empty-symbol" aria-hidden="true">□</div>}<h2>{title}</h2>{children||<p>调整条件或添加第一份材料。</p>}</section>;}
 export function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:React.ReactNode}){const ref=useRef<HTMLDivElement>(null);const restore=useRef<Element|null>(null);const close=useRef(onClose);close.current=onClose;const titleId=useRef(uid('modal-title'));useEffect(()=>{restore.current=document.activeElement;const root=ref.current;const items=()=>Array.from(root?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')||[]).filter(el=>el.offsetParent!==null);(root?.querySelector<HTMLElement>('[data-initial-focus]')??items()[0])?.focus();const f=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();close.current();}if(e.key==='Tab'){const focusable=items();if(!focusable.length){e.preventDefault();return;}if(e.shiftKey&&document.activeElement===focusable[0]){e.preventDefault();focusable.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===focusable.at(-1)){e.preventDefault();focusable[0].focus();}}};root?.addEventListener('keydown',f);return()=>{root?.removeEventListener('keydown',f);if(restore.current instanceof HTMLElement&&restore.current.isConnected)restore.current.focus();};},[]);return <div className="modal-backdrop"><div className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId.current} ref={ref}><header className="panel-heading"><h2 id={titleId.current}>{title}</h2><button onClick={onClose} aria-label="关闭对话框">×</button></header>{children}</div></div>;}
 export function PersonalShell({children}:{children:React.ReactNode}){
@@ -63,14 +92,15 @@ export function ResourcePreview({resource:r}:{resource:Resource}) {
   const [page,setPage]=useState(1);
   const [paperView,setPaperView]=useState<PaperView>('text');
   const pdf=coursePdf(r);
+  const paper=localPaper(r.id);
   const resourcePath='/resources/'+encodeURIComponent(r.id);
-  const fileQuery=pdf?'?page='+page+(r.mediaType==='paper'?'&view='+paperView:''):'';
+  const fileQuery=pdf?'?page='+page+(r.mediaType==='paper'?'&view='+(paper?'pdf':paperView):''):'';
   const allowed=r.visibility==='public'||r.ownerId===data.session.userId;
   const content=allowed&&r.access==='demo_readable'
     ? data.contents.find(c=>c.resourceId===r.id&&c.id===r.contentId&&c.versionId===r.versionId)
     : undefined;
   const title=resourceTitle(r);
-  const item=featuredMaterial(r);
+  const item=localImageMedia(r)||featuredMaterial(r);
   const [imageUrl,setImageUrl]=useState('');const [imageError,setImageError]=useState('');
   const blobKey=data.importJobs.find(job=>job.resourceId===r.id)?.blobKey;
   useEffect(()=>{
@@ -91,14 +121,14 @@ export function ResourcePreview({resource:r}:{resource:Resource}) {
     <Modal title={'资料预览 · '+title} onClose={()=>setOpen(false)}>
       <div className="resource-preview" data-testid="resource-preview">
         <div className="preview-entry-row">
-          <span className="muted">{mediaLabels[r.mediaType]} · {r.id}{r.isDemo?' · 合成演示材料':''}</span>
-          {item&&<div className="actions">
+          <span className="muted">{resourceMediaLabel(r)} · {r.id}{r.isDemo?' · 合成演示材料':''}</span>
+          {(item||paper)&&<div className="actions">
             <Link className="button" to={resourcePath+fileQuery}>查看详情</Link>
             <Link className="button primary" to={resourcePath+'/read'+fileQuery}>进入精读</Link>
           </div>}
         </div>
         <section className="resource-preview-content" aria-label="资料预览内容">
-          {item?<FeaturedMedia item={item} initialPage={page} onPageChange={setPage} paperView={paperView} onPaperViewChange={setPaperView}/>:content?.kind==='text'?<><h3>文本片段</h3>{content.paragraphs.slice(0,3).map(p=><p key={p.id}>{p.text.slice(0,600)}{p.text.length>600?'…':''}</p>)}</>
+          {paper&&pdf?<PdfReader file={pdf.file} title={title} initialPage={page} onPageChange={setPage}/>:item?<FeaturedMedia item={item} initialPage={page} onPageChange={setPage} paperView={paperView} onPaperViewChange={setPaperView}/>:content?.kind==='text'?<><h3>文本片段</h3>{content.paragraphs.slice(0,3).map(p=><p key={p.id}>{p.text.slice(0,600)}{p.text.length>600?'…':''}</p>)}</>
           :content?.kind==='image'?<><h3>{content.label}</h3>{r.isDemo?<svg viewBox={`0 0 ${content.width} ${content.height}`} role="img" aria-label={content.label}><rect width={content.width} height={content.height} fill="#f3f3f0"/>{content.shapes.map((shape,i)=><g key={i}><rect x={shape.x} y={shape.y} width={shape.width} height={shape.height} fill="#ddd" stroke="#666"/><text x={shape.x+8} y={shape.y+24} fontSize="16">{shape.label}</text></g>)}</svg>:imageError?<p role="status">{imageError}</p>:imageUrl?<img src={imageUrl} alt={content.label} onError={()=>setImageError('本地图片无法显示，可查看目录信息。')}/>:<p role="status">正在读取本地图片…</p>}</>
           :content?.kind==='video_timeline'?<><h3>时间轴片段</h3>{content.segments.slice(0,3).map((s,i)=><p key={i}><strong>{s.startSec}–{s.endSec} 秒</strong> · {s.text}</p>)}</>
           :<><h3>目录预览</h3><p>{r.description}</p><p className="muted">{r.access==='restricted'?'原件访问受限，当前仅可预览目录信息。':'当前未提供可预览的原文内容，以下为已有目录信息。'}</p></>}
@@ -106,7 +136,7 @@ export function ResourcePreview({resource:r}:{resource:Resource}) {
         {item&&<FeaturedLinks item={item}/>}
         {content&&<p className="muted">{content.warning}</p>}
         <dl className="download-metadata"><dt>作者／机构</dt><dd>{r.authors?.join('、')||'未详'}</dd><dt>原始日期</dt><dd>{r.sourceDate||'未详'}</dd><dt>来源</dt><dd>{r.provenance.sourceLabel}</dd><dt>主题</dt><dd>{r.subjects.join('、')||'未详'}</dd></dl>
-        {!item&&<div className="actions"><Link className="button" to={resourcePath} onClick={()=>setOpen(false)}>查看详情</Link>{content&&<Link className="button primary" to={resourcePath+'/read'} onClick={()=>setOpen(false)}>继续阅读</Link>}</div>}
+        {!item&&!paper&&<div className="actions"><Link className="button" to={resourcePath} onClick={()=>setOpen(false)}>查看详情</Link>{content&&<Link className="button primary" to={resourcePath+'/read'} onClick={()=>setOpen(false)}>继续阅读</Link>}</div>}
       </div>
     </Modal>,document.body)}</>;
 }
@@ -116,30 +146,51 @@ export function ResourceShare({resource:r}:{resource:Resource}) {
   const copy=async()=>{try{await navigator.clipboard.writeText(url);setCopied(true);setError('');}catch{setError('浏览器未允许复制，请选中下方地址手动复制。');}};
   return <><button disabled={r.visibility==='private'} title={r.visibility==='private'?'私人资料仅在本机可见，不生成公开分享':''} onClick={()=>{setOpen(true);setCopied(false);setError('');}}>分享</button>{open&&<Modal title="分享资料链接" onClose={()=>setOpen(false)}><h3>{resourceTitle(r)}</h3><p>{['localhost','127.0.0.1','[::1]'].includes(location.hostname)?'这是本地原型的资料地址，仅在运行此网页的电脑上可用，不会上传资料或发送给他人。':'链接指向网站公开目录，不包含你的本机笔记、项目或上传文件。'}</p><label>资料地址<input readOnly value={url} onFocus={e=>e.currentTarget.select()}/></label>{error&&<p role="alert">{error}</p>}<div className="actions"><button onClick={()=>setOpen(false)}>关闭</button><button onClick={()=>void copy()}>{copied?'已复制链接':'复制资料链接'}</button></div></Modal>}</>;
 }
+function LocalCatalogCover({src,alt,detailUrl}:{src?:string;alt:string;detailUrl:string}) {
+  const [failed,setFailed]=useState<string>();
+  if(!src||src===failed)return null;
+  return <Link to={detailUrl} className="local-resource-cover">
+    <img src={src} alt={alt} loading="lazy" decoding="async" onError={()=>setFailed(src)}/>
+  </Link>;
+}
+
 export function ResourceCard({resource:r,compact=false,selectable=false,selected=false,onSelect,hideMetadataFooter=false,hideAvailability=false,showFeaturedCover=false,showAccessionDate=false,variant=compact?'result':'catalog'}:{resource:Resource;hideMetadataFooter?:boolean;hideAvailability?:boolean;showFeaturedCover?:boolean;showAccessionDate?:boolean;compact?:boolean;selectable?:boolean;selected?:boolean;onSelect?:()=>void;variant?:'catalog'|'result'|'recommendation'}) {
   const app=useApp();const [unsaving,setUnsaving]=useState(false);
   const saved=app.data.personalSaves.some(s=>s.resourceId===r.id&&s.userId===app.data.session.userId);
   const collected=app.data.collections.some(c=>c.ownerId===app.data.session.userId&&c.members.some(m=>m.kind==='resource'&&m.id===r.id));
   const title=resourceTitle(r);
   const recommended=variant==='recommendation';
+  const discoveryCover=showFeaturedCover&&!compact&&variant!=='result';
+  const paper=discoveryCover?localPaperFor(r):undefined;
+  const image=discoveryCover?localImageMedia(r):undefined;
+  const local=!!(paper||image);
   const edition=recommended?featuredMaterial(r)?.source:undefined;
   const extent=edition?.pageCount?edition.pageCount+' 页节选':edition?.durationSec?edition.durationSec+' 秒视频节选':undefined;
   return <article className={`resource-card resource-card-${recommended?'catalog recommendation-resource':variant} ${compact?'compact':''}`} data-testid={`resource-card-${r.id}`} data-resource-id={r.id}>
     {selectable&&<label className="card-select"><input type="checkbox" checked={selected} onChange={()=>onSelect?.()} aria-label={`选择 ${title}`}/></label>}
-    {!compact&&<CatalogVisual resource={r} showFeaturedCover={showFeaturedCover}/>}
+    {local
+      ?<LocalCatalogCover src={paper?localPaperCover(paper):image?.image}
+        alt={image?.source.imageAlt||title+' · 原文第 1 页'} detailUrl={'/resources/'+r.id}/>
+      :!compact&&<CatalogVisual resource={r} showFeaturedCover={showFeaturedCover}/>}
     <div className="resource-info">
       <h3><Link to={`/resources/${r.id}`}>{title}</Link>{hideMetadataFooter&&r.isDemo&&<> <span className="badge">合成演示</span></>}</h3>
-      <p className="resource-description">{r.description}</p>
-      {(!recommended||!!r.authors?.length)&&<p className="muted resource-author">作者：{r.authors?.join('、')||'未详'}</p>}
-      {(!recommended||extent||r.sourceDate||showAccessionDate)&&<p className="muted resource-bibliography">{extent&&<span>{extent}</span>}{(!recommended||r.sourceDate)&&<span>{resourceDateLabel(r)}</span>}{showAccessionDate&&<span>入库日期 <time dateTime={accessionDate(r)}>{accessionDate(r).slice(0,10)}</time></span>}{r.mediaType==='book'&&r.access!=='file_available'&&<span>ISBN：未详</span>}</p>}
+      {local?<>
+        <p className="local-resource-meta">{[resourceMediaLabel(r),r.authors?.join('、'),r.sourceDate,paper&&paper.pageCount+' 页'].filter(Boolean).join(' · ')}</p>
+        {r.description&&<p className="resource-description">{r.description}</p>}
+        {showAccessionDate&&<p className="muted resource-bibliography"><span>入库日期 <time dateTime={accessionDate(r)}>{accessionDate(r).slice(0,10)}</time></span></p>}
+      </>:<>
+        <p className="resource-description">{r.description}</p>
+        {(!recommended||!!r.authors?.length)&&<p className="muted resource-author">作者：{r.authors?.join('、')||'未详'}</p>}
+        {(!recommended||extent||r.sourceDate||showAccessionDate)&&<p className="muted resource-bibliography">{extent&&<span>{extent}</span>}{(!recommended||r.sourceDate)&&<span>{resourceDateLabel(r)}</span>}{showAccessionDate&&<span>入库日期 <time dateTime={accessionDate(r)}>{accessionDate(r).slice(0,10)}</time></span>}{r.mediaType==='book'&&r.access!=='file_available'&&<span>ISBN：未详</span>}</p>}
+      </>}
       <div className="actions">
-        {edition&&<Link className="recommendation-read" to={'/resources/'+r.id+'/read'}>进入精读</Link>}
+        {(edition||local)&&<Link className="recommendation-read" to={'/resources/'+r.id+'/read'}>进入精读</Link>}
         <ResourcePreview resource={r}/>
         {variant==='result'&&<button data-testid={`add-to-project-${r.id}`} onClick={()=>app.openProjectPicker([{kind:'resource',id:r.id}])}>加入项目</button>}
         <button aria-label={`将 ${title} 加入收藏夹`} onClick={()=>app.openCollectionPicker([{kind:'resource',id:r.id}])}>{collected?'已收藏':'收藏'}</button>
         {variant!=='result'&&<ResourceShare resource={r}/>}
       </div>
-      {!hideMetadataFooter&&(variant==='result'?<><div className="meta resource-footer"><span>{mediaLabels[r.mediaType]}</span><span>{r.id}</span>{r.isDemo&&<span className="badge">合成演示</span>}{r.visibility==='private'&&<span className="badge">私有</span>}<button className="text-button resource-save-link" data-testid={`save-resource-${r.id}`} onClick={()=>saved?setUnsaving(true):app.saveResource(r.id)}>{saved?'已保存':'保存资料'}</button></div>{!hideAvailability&&<p className="availability">{r.access==='file_available'?r.availabilityNote:r.access==='demo_readable'?(r.isDemo?'合成内容可读 · 非史料':'本地原件可读'):r.access==='restricted'?'受限 · 仅目录可见':'仅目录，原件未提供'}</p>}</>:r.isDemo&&!hideAvailability?<p className="availability">合成演示材料 · 非史料原件</p>:null)}
+      {!hideMetadataFooter&&(variant==='result'?<><div className="meta resource-footer"><span>{resourceMediaLabel(r)}</span><span>{r.id}</span>{r.isDemo&&<span className="badge">合成演示</span>}{r.visibility==='private'&&<span className="badge">私有</span>}<button className="text-button resource-save-link" data-testid={`save-resource-${r.id}`} onClick={()=>saved?setUnsaving(true):app.saveResource(r.id)}>{saved?'已保存':'保存资料'}</button></div>{!hideAvailability&&<p className="availability">{r.access==='file_available'?r.availabilityNote:r.access==='demo_readable'?(r.isDemo?'合成内容可读 · 非史料':'本地原件可读'):r.access==='restricted'?'受限 · 仅目录可见':'仅目录，原件未提供'}</p>}</>:r.isDemo&&!hideAvailability?<p className="availability">合成演示材料 · 非史料原件</p>:null)}
     </div>
     {variant==='result'&&compact&&<aside className="resource-metrics" aria-label="文献统计未提供"><div><span>未详</span><small>引用</small></div><div><span>未详</span><small>参考文献</small></div></aside>}
     {unsaving&&<Modal title="取消个人保存" onClose={()=>setUnsaving(false)}><p>取消保存「{title}」只移除个人保存关系。已有收藏夹、项目文件、画布与笔记均保留；收藏夹仍引用的资料仍会在个人库显示。</p><div className="actions"><button onClick={()=>setUnsaving(false)}>保留保存</button><button onClick={()=>{if(app.commit(d=>{d.personalSaves=d.personalSaves.filter(s=>!(s.userId===d.session.userId&&s.resourceId===r.id));},'已取消个人保存，收藏夹和项目引用保留'))setUnsaving(false);}}>确认取消保存</button></div></Modal>}

@@ -1,0 +1,128 @@
+.lit-graph {
+  --lit-ink: #20352e;
+  --lit-green: #356352;
+  --lit-copper: #974523;
+  --lit-line: #d6ded6;
+  --lit-paper: #fbfaf6;
+  container-type: inline-size;
+  min-width: 0;
+  margin: 12px 0 24px;
+  color: var(--lit-ink);
+  border: 1px solid var(--lit-line);
+  border-radius: 10px;
+  background: var(--lit-paper);
+  line-height: 1.5;
+}
+.lit-graph .lit-header, .lit-graph .lit-evidence > header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: 6px 16px;
+}
+.lit-graph .lit-header {
+  margin: 0 24px; padding: 19px 0 14px;
+  border-bottom: 1px solid var(--lit-line);
+}
+.lit-graph .lit-header h2 {
+  margin: 0; font: 600 23px/1.4 "Songti SC","Noto Serif CJK SC",serif;
+  color: var(--lit-ink); letter-spacing: .015em;
+}
+.lit-graph .lit-header p {margin: 0; font-size: 13px; color: #54685e;}
+.lit-header p > span {margin: 0 .35em; color: #92a298;}
+.lit-graph :is(a,button):focus-visible {outline: 2px solid var(--lit-green); outline-offset: 3px;}
+.lit-graph .lit-evidence {
+  margin: 0; padding: 18px 24px 20px; border-top: 1px solid var(--lit-line);
+  background: #f1f4ee; border-radius: 0 0 10px 10px; scroll-margin: 18px;
+}
+.lit-evidence:focus {outline: none;}
+.lit-evidence-heading {display: flex; align-items: baseline; gap: 10px;}
+.lit-evidence-heading > span {color: var(--lit-copper); font-size: 13px; font-weight: 600;}
+.lit-graph .lit-evidence-heading h3 {margin: 0; font-size: 20px; line-height: 1.4; color: var(--lit-ink);}
+.lit-graph .lit-add {
+  background: transparent; color: var(--lit-green); border: 1px solid #b9c7bd;
+  border-radius: 5px; padding: 4px 10px; min-height: 32px; font-size: 13px;
+}
+.lit-graph .lit-add:hover {background: #e5ece2;}
+.lit-graph .lit-explanation {margin: 7px 0 14px; font-size: 14px; line-height: 1.65; color: #384e42;}
+.lit-quotes {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--lit-line); padding-top: 16px;}
+.lit-quotes article {min-width: 0; padding-right: 18px;}
+.lit-quotes article + article {border-left: 1px solid var(--lit-line); padding: 0 0 0 18px;}
+.lit-graph .lit-quotes h4 {margin: 0; font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--lit-ink);}
+.lit-graph .lit-quotes blockquote {
+  padding: 0; margin: 8px 0 12px; border: 0; background: none;
+  color: var(--lit-ink); font: 17px/1.8 "Songti SC","Noto Serif CJK SC",serif;
+  overflow-wrap: anywhere;
+}
+.lit-quotes mark {background: #e5d4aa; color: #2d3427; padding: 1px 0;}
+.lit-quotes mark.lit-result {background: #d6e6d8;}
+.lit-graph .lit-quotes a {display: inline-flex; gap: 5px; align-items: baseline; color: var(--lit-green); font-size: 13px; text-underline-offset: 3px;}
+.lit-graph .lit-empty {margin: 0; padding: 18px 24px 24px; font-size: 14px; color: #54685e;}
+.lit-directory {position: relative; margin-left: auto;}
+.lit-directory summary {display: flex; align-items: center; gap: 8px; list-style: none;}
+.lit-directory summary::-webkit-details-marker {display: none;}
+.lit-directory summary::after {content: '⌄'; line-height: 1; font-size: 14px;}
+.lit-directory summary:focus-visible, .lit-controls select:focus-visible {outline: 2px solid var(--lit-green); outline-offset: 2px;}
+.lit-directory-body {
+  position: absolute; right: 0; top: calc(100% + 5px); width: min(350px, calc(100cqw - 34px)); box-sizing: border-box;
+  background: #fffefa; border: 1px solid var(--lit-line); border-radius: 7px; padding: 12px; box-shadow: 0 8px 22px #162e251c;
+}
+.lit-directory-body label {display: grid; gap: 5px; font-size: 13px;}
+.lit-directory-body input {min-width: 0; width: 100%; padding: 6px 9px; font: inherit; background: white; color: var(--lit-ink); border: 1px solid #a8b8ac; border-radius: 4px;}
+.lit-directory-body ul, .lit-isolates ul {list-style: none; margin: 8px 0 0; padding: 0;}
+.lit-directory-body ul {max-height: min(270px, 45vh); overflow: auto; overscroll-behavior: contain;}
+.lit-directory-body p {margin: 12px 0 0; font-size: 13px;}
+.lit-graph .lit-directory-body li > button {display: block; width: 100%; text-align: left; padding: 8px 5px; color: var(--lit-ink); background: none; border: 0; border-bottom: 1px solid var(--lit-line); border-radius: 0;}
+.lit-directory-body li > button:hover, .lit-directory-body li > button:focus-visible {background: #f0f3eb;}
+.lit-graph .lit-groups {display: grid; gap: 9px; grid-template-columns: repeat(auto-fill,minmax(min(100%, 260px),1fr)); padding: 0 24px 22px;}
+.lit-graph .lit-group-choice {display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
+  border: 1px solid var(--lit-line); border-radius: 6px; background: #fffefa; color: var(--lit-ink); padding: 14px 12px; min-height: 78px;}
+.lit-graph .lit-group-choice:hover {border-color: var(--lit-green);}
+.lit-group-choice strong, .lit-group-choice small {display: block;}
+.lit-group-choice strong {font-size: 15px; font-weight: 600;}
+.lit-group-choice small {margin-top: 4px; color: #54685e; font-size: 12px;}
+.lit-group-choice svg {width: 84px; max-width: 30%; height: 47px; flex: none;}
+.lit-group-choice line {stroke: #82a08f; stroke-width: 1; vector-effect: non-scaling-stroke;}
+.lit-group-choice circle {fill: var(--lit-green);}
+.lit-isolates {padding: 5px 24px 18px;}
+.lit-isolates h3 {font-size: 16px; margin: 0;}
+.lit-isolates ul {display: grid; gap: 0 18px; grid-template-columns: repeat(auto-fill,minmax(min(100%, 255px),1fr)); max-height: 350px; overflow: auto;}
+.lit-isolates li {padding: 9px 0; border-top: 1px solid var(--lit-line);}
+.lit-isolates a {display: block; text-decoration: none; color: var(--lit-ink);}
+.lit-isolates a:hover strong {text-decoration: underline;}
+
+.lit-graph .lit-controls {
+  position: relative; z-index: 2; display: flex; align-items: center; flex-wrap: wrap;
+  gap: 10px 14px; margin: 0 24px; padding: 12px 0;
+}
+.lit-controls > label {display: inline-flex; flex-direction: row; align-items: center; gap: 8px; color: #54685e; font-size: 13px;}
+.lit-controls select, .lit-graph .lit-view-toggle, .lit-directory summary, .lit-graph .lit-close {
+  min-height: 34px; padding: 5px 10px; border: 1px solid #bfcdc3; border-radius: 5px;
+  color: var(--lit-ink); font: inherit; font-size: 13px; background: var(--lit-paper); cursor: pointer;
+}
+.lit-controls select {max-width: min(56cqw, 260px);}
+.lit-full-topic {color: var(--lit-green); font-size: 13px; text-underline-offset: 3px;}
+.lit-directory-body :is(strong,small), .lit-isolates :is(strong,small) {display: block;}
+.lit-directory-body strong, .lit-isolates strong {font-size: 14px; font-weight: 600; line-height: 1.4;}
+.lit-directory-body small, .lit-isolates small, .lit-quotes article > small {color: #54685e; margin-top: 3px; font-size: 12px;}
+.lit-isolates p {font-size: 14px; color: #54685e;}
+.lit-isolates li[data-active="true"] {background: #f9e9df;}
+.lit-evidence-actions {display: flex; align-items: center; flex-wrap: wrap; gap: 8px;}
+.lit-header h2:focus {outline: none;}
+@container (max-width:735px) {
+  .lit-graph .lit-header {margin: 0 16px; padding-top: 14px;}
+  .lit-graph .lit-controls {margin: 0 16px; gap: 8px;}
+  .lit-graph .lit-evidence {padding: 14px 16px 18px;}
+  .lit-quotes {grid-template-columns: 1fr; gap: 14px;}
+  .lit-quotes article, .lit-quotes article + article {padding: 0; border-left: 0;}
+  .lit-quotes article + article {border-top: 1px solid var(--lit-line); padding-top: 14px;}
+  .lit-graph .lit-quotes blockquote {margin-bottom: 6px;}
+  .lit-graph .lit-groups, .lit-isolates {padding-left: 16px; padding-right: 16px;}
+}
+@container (max-width:465px) {
+  .lit-directory {position: static;}
+  .lit-directory-body {width: 100%; top: calc(100% - 5px);}
+}
+
+.context-network > .topic-map {margin-top: 14px;}
+.context-network .lit-quotes > article:only-child {grid-column: 1 / -1; padding: 0;}
+.context-edge-select {margin: 0 24px 12px; color: #54685e; font-size: 13px;}
+.context-edge-select label {display: flex; align-items: center; gap: 8px;}
+.context-edge-select select {max-width: min(100% - 70px, 450px); min-width: 0; text-overflow: ellipsis;}

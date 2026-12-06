@@ -1,7 +1,35 @@
 import type {AppData, BoardNode, BoardView, ObjectRef, Project} from '../contracts/domain';
 
 export const workbenchUrl = '/me/projects';
+export const literatureGraphUrl = '/me/literature';
 export const allProjectsUrl = workbenchUrl+'?view=all';
+
+export function boardProjectId(path:string) {
+  const segment=path.match(/^\/me\/projects\/([^/]+)\/(?:archive|plan)$/)?.[1];
+  if(!segment)return;
+  try {return decodeURIComponent(segment);} catch {return;}
+}
+
+export function projectNetworkUrl(projectId:string,boardId?:string) {
+  const query=new URLSearchParams({view:'network'});
+  if(boardId)query.set('boardId',boardId);
+  return archiveUrl(projectId,query);
+}
+
+export function legacyProjectNetworkUrl(path:string,search:string,originPath?:string) {
+  const query=new URLSearchParams(search);
+  let projectId;
+  if(path.endsWith('/relations')) {
+    projectId=boardProjectId(path.replace(/\/relations$/, '/archive'));
+  } else if(path===literatureGraphUrl && originPath!=='/search/results' &&
+    !['paperGroup','paperRelation','paperFocus','paperView'].some(key=>query.has(key))) {
+    projectId=query.get('projectId');
+  }
+  if(!projectId)return;
+  query.delete('projectId');
+  query.set('view','network');
+  return archiveUrl(projectId,query);
+}
 
 export function workspaceCardUrl(ref:ObjectRef) {
   return '/me/workspace/card?'+new URLSearchParams({kind:ref.kind,id:ref.id});
@@ -11,7 +39,11 @@ export function canvasUrl(projectId:string,boardId?:string,focusNodeId?:string) 
   const query=new URLSearchParams({view:'board'});
   if (boardId) query.set('boardId',boardId);
   if (focusNodeId) {query.set('mode','preview');query.set('focusNodeId',focusNodeId);}
-  return '/me/projects/'+encodeURIComponent(projectId)+'/archive?'+query;
+  return archiveUrl(projectId,query);
+}
+
+function archiveUrl(projectId:string,query:URLSearchParams) {
+  return workbenchUrl+'/'+encodeURIComponent(projectId)+'/archive?'+query;
 }
 
 type WorkspaceData=Pick<AppData,'projects'|'session'|'whiteboards'>;
@@ -55,11 +87,9 @@ export function lastCanvasUrl(data:WorkspaceData) {
 
 export function resolveBoardLocation(query: URLSearchParams, saved: Pick<BoardView, 'view' | 'mode' | 'selectedNodeIds'>, nodes: BoardNode[], reviewState = '') {
   const reviewPanel = ['preview', 'deep', 'relation'].includes(reviewState);
-  const focus = query.get('focusNodeId');
-  const ids = saved.selectedNodeIds.filter(id => nodes.some(node => node.id === id));
-  // A saved multi-selection can share its first node with a deep link. Restore all
-  // selected cards only when returning to their saved board, not a link to one card.
-  const selected = focus ? nodes.filter(node => node.id === focus).map(node => node.id) : ids;
+  const focus = query.getAll('focusNodeId');
+  const valid = new Set(nodes.map(node=>node.id));
+  const selected = [...new Set(focus.length ? focus : saved.selectedNodeIds)].filter(id=>valid.has(id));
   if (!selected.length && reviewPanel && nodes[0]) selected.push(nodes[0].id);
   const view = ['files', 'analysis'].includes(reviewState) ? reviewState : query.get('view') || saved.view;
   const mode = reviewPanel && query.get('mode') === 'overview' ? reviewState : query.get('mode') || saved.mode;

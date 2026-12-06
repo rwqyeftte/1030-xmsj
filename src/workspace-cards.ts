@@ -1,6 +1,6 @@
 import type {AppData,ObjectRef,SourceAnchor,WorkspaceTag} from '../contracts/domain';
 import {personalResourceIds} from './personal-library';
-import {mediaLabels,noteLinkLabel,resourceTitle} from './presentation';
+import {resourceMediaLabel,noteLinkLabel,resourceTitle} from './presentation';
 
 export interface WorkspaceCard {
   ref:ObjectRef;
@@ -48,7 +48,7 @@ export function workspaceCards(data:AppData,scope:'active'|'trash'='active'):Wor
   return [...noteCards,...data.ideas.filter(i=>projectIds.has(i.projectId)&&!!i.trashedAt===trash).map(i=>({
     ref:{kind:'idea' as const,id:i.id},title:i.title,body:i.body,trashedAt:i.trashedAt,type:{question:'研究问题',memo:'备忘',tentative_claim:'待验证观点',summary:'汇总'}[i.type],anchors:[],
   })),...data.resources.filter(r=>!trash&&resourceIds.has(r.id)&&(r.visibility==='public'||r.ownerId===owner)).map(r=>({
-    ref:{kind:'resource' as const,id:r.id},title:resourceTitle(r),body:r.description,type:mediaLabels[r.mediaType],anchors:[],
+    ref:{kind:'resource' as const,id:r.id},title:resourceTitle(r),body:r.description,type:resourceMediaLabel(r),anchors:[],
   }))];
 }
 

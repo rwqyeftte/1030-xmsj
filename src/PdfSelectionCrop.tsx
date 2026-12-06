@@ -1,3 +1,4 @@
+import {pdfOptions} from './pdf-options';
 import {useEffect, useRef, useState} from 'react';
 import type {PDFDocumentLoadingTask, RenderTask} from 'pdfjs-dist';
 import type {PdfSelection} from '../contracts/domain';
@@ -15,7 +16,7 @@ export function PdfSelectionCrop({file, page, selection, title}: {file:string;pa
       const [engine,{default:workerUrl}]=await Promise.all([import('pdfjs-dist'),import('pdfjs-dist/build/pdf.worker.min.mjs?url')]);
       if (!active) return;
       engine.GlobalWorkerOptions.workerSrc=workerUrl;
-      loading=engine.getDocument({url:file,isEvalSupported:false});
+      loading=engine.getDocument(pdfOptions(file));
       const doc=await loading.promise;
       if (!active) return;
       const pdfPage=await doc.getPage(page);

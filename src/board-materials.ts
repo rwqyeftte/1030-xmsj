@@ -1,5 +1,5 @@
 import type {AppData,ObjectRef,Resource,SourceAnchor} from '../contracts/domain';
-import {boardResourceTitle,resourceTitle,mediaLabels} from './presentation';
+import {resourceMediaLabel,boardResourceTitle,resourceTitle} from './presentation';
 import {anchorLabel,canRead} from './store';
 import {cardKey,displayCardBody,isWorkspaceCardTrashed,workspaceCards} from './workspace-cards';
 
@@ -27,7 +27,7 @@ export function materialInfo(data:AppData,ref:ObjectRef):Material|undefined {
   if(ref.kind==='resource') {
     const resource=data.resources.find(item=>item.id===ref.id)!;
     const title=boardResourceTitle(resource);
-    const kind=mediaLabels[resource.mediaType];
+    const kind=resourceMediaLabel(resource);
     return {ref,title,kind,description:resource.description,resource,
       searchText:[title,resourceTitle(resource),kind,resource.description,...resource.subjects].join(' ')};
   }
@@ -52,14 +52,19 @@ export function materialInfo(data:AppData,ref:ObjectRef):Material|undefined {
     searchText:[note.title,kind,observation,...sourceNames,...anchors.map(sourceExcerpt)].join(' ')};
 }
 
-export function boardShelfMaterials(data:AppData,projectId:string) {
+export function projectMaterialRefs(data:AppData,projectId:string):ObjectRef[] {
   if(!data.session.userId || !data.projects.some(p=>p.id===projectId&&p.ownerId===data.session.userId))return [];
-  const projectRefs=[
+  return [
     ...data.projectMembers.filter(m=>m.projectId===projectId).map(m=>m.ref),
     ...data.boardNodes.filter(n=>n.projectId===projectId).map(n=>n.ref),
     ...data.notes.filter(n=>n.originProjectId===projectId).map(n=>({kind:'note' as const,id:n.id})),
     ...data.ideas.filter(i=>i.projectId===projectId).map(i=>({kind:'idea' as const,id:i.id})),
   ];
+}
+
+export function boardShelfMaterials(data:AppData,projectId:string) {
+  if(!data.session.userId || !data.projects.some(p=>p.id===projectId&&p.ownerId===data.session.userId))return [];
+  const projectRefs=projectMaterialRefs(data,projectId);
   const projectKeys=new Set(projectRefs.map(cardKey));
   const seen=new Set<string>();
   const materials=[];

@@ -2,7 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {AppData} from '../contracts/domain';
 import fixtures from '../contracts/fixtures.json';
-import {workbenchUrl, canvasUrl, lastCanvasUrl, lastOpenedCanvas, lastOpenedProject, rememberCanvas, resolveBoardLocation} from '../src/workbench-navigation';
+import {workbenchUrl, boardProjectId, canvasUrl, legacyProjectNetworkUrl, lastCanvasUrl, lastOpenedCanvas, lastOpenedProject, projectNetworkUrl, rememberCanvas, resolveBoardLocation} from '../src/workbench-navigation';
+
+test('project network links open in the board, and older bookmarks preserve the selected relation and original sub-board',()=>{
+  const canonical=new URL(projectNetworkUrl('地毯 项目','子板'),'https://local.test');
+  assert.equal(boardProjectId(canonical.pathname),'地毯 项目');
+  assert.equal(canonical.searchParams.get('view'),'network');
+  assert.equal(canonical.searchParams.get('boardId'),'子板');
+  const oldQuery=new URLSearchParams({boardId:'子板',networkRelation:'关系/一',ctx:'reading-context',review:'test'});
+  for (const path of [canonical.pathname.replace('/archive','/relations'),'/me/literature']) {
+    const migrated=legacyProjectNetworkUrl(path,'?'+new URLSearchParams([...oldQuery,['projectId','地毯 项目']]));
+    assert.ok(migrated);
+    const result=new URL(migrated,'https://local.test');
+    assert.equal(result.pathname,canonical.pathname);
+    for(const [key,value] of oldQuery)assert.equal(result.searchParams.get(key),value);
+    assert.equal(result.searchParams.get('view'),'network');
+    assert.equal(result.searchParams.has('projectId'),false);
+    assert.equal(legacyProjectNetworkUrl(result.pathname,result.search),undefined);
+  }
+  assert.equal(legacyProjectNetworkUrl('/me/literature','?projectId=p&paperGroup=carpet'),undefined);
+  assert.equal(legacyProjectNetworkUrl('/me/literature','?projectId=p','/search/results'),undefined);
+  assert.equal(legacyProjectNetworkUrl('/me/literature',''),undefined);
+});
 
 test('the workbench directory is independent of the optional last active canvas for this user', () => {
   const data = structuredClone(fixtures) as AppData;
@@ -53,6 +74,8 @@ test('returning to the canvas restores the selection, while a source link target
   assert.deepEqual(resume, {view:'board', mode:'preview', selected:[b.id,a.id]});
   const deepLink = resolveBoardLocation(new URLSearchParams({focusNodeId:a.id,view:'board'}), saved, nodes);
   assert.deepEqual(deepLink.selected, [a.id]);
+  const fromNetwork = new URLSearchParams([['view','board'],['focusNodeId',b.id],['focusNodeId',a.id]]);
+  assert.deepEqual(resolveBoardLocation(fromNetwork,{...saved,selectedNodeIds:[]},nodes).selected,[b.id,a.id]);
   const stale = resolveBoardLocation(new URLSearchParams({focusNodeId:'deleted'}), saved, nodes);
   assert.deepEqual(stale.selected, []);
   assert.equal(stale.mode, 'overview');

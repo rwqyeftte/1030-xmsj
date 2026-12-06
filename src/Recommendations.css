@@ -51,7 +51,31 @@
 .recommendation-grid .actions .recommendation-read { font-size: 13px; padding: 5px 0; margin-right: auto; }
 .recommendation-grid .actions button:hover { background: #eee; }
 .recommendation-workspace .interest-options input { accent-color: var(--ink); }
+.recommendation-workspace .interest-options.local-subjects {
+  max-height: min(38dvh, 300px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 8px;
+  padding: 8px 4px;
+}
 .recommendation-workspace :focus-visible { outline: 2px solid #404040; outline-offset: 2px; }
+.local-resource-cover {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  height: clamp(170px, 16vw, 210px);
+  padding: 9px;
+  background: #f1f0eb;
+}
+.local-resource-cover img {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.discovery-card-grid .local-resource-cover { margin: 12px 12px 0; }
+.resource-info .local-resource-meta { color: #595953; font-size: 13px; line-height: 1.65; }
+.discovery-card-grid .recommendation-read { font-size: 13px; margin-right: auto; }
 @media (max-width: 1100px) {
   .recommendation-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }

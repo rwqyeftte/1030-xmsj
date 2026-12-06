@@ -1,7 +1,11 @@
 import type {AppData, MediaType, QueryRecord, Resource} from '../contracts/domain';
 import pdfPassages from '../contracts/pdf-passages.json';
+import paperRelations from '../contracts/local-paper-relations.json';
 import {accessionDate, coursePdf, featuredMaterial} from './featured';
-import {mediaLabels, resourceTitle} from './presentation';
+import {localPaper} from './local-papers';
+import {localImage} from './local-images';
+import type {LocalPaperIndex} from './local-paper-search';
+import {resourceMediaLabel,resourceTitle} from './presentation';
 
 export interface SearchEvidence {
   field: string;
@@ -10,6 +14,20 @@ export interface SearchEvidence {
   page?: number;
   paragraphId?: string;
 }
+/** Deep link for a match with a source location. Metadata matches lead to the catalogue entry. */
+export function searchHitUrl(resource: Resource, evidence?: SearchEvidence) {
+  const location = new URLSearchParams();
+  if (evidence?.page) {
+    location.set('page', String(evidence.page));
+    if (localPaper(resource.id)) location.set('view', 'pdf');
+  }
+  if (evidence?.paragraphId) {
+    if (resource.mediaType === 'paper') location.set('view', 'text');
+    location.set('paragraphId', evidence.paragraphId);
+  }
+  if (location.size) return '/resources/' + encodeURIComponent(resource.id) + '/read?' + location;
+}
+
 export interface CatalogSearch {
   results: Resource[];
   evidence: Map<string, SearchEvidence>;
@@ -25,14 +43,25 @@ type Field = keyof typeof fieldInfo;
 type Entry = {key:Field; text:string; label?:string; page?:number; paragraphId?:string};
 type TextContent = Extract<AppData['contents'][number], {kind:'text'}>;
 const pages:Record<string,string[]> = pdfPassages;
+const localPassages=new Map<string,Map<string,Entry>>();
+for(const relation of paperRelations){
+  for(const evidence of relation.evidence){
+    const paper=localPaper(evidence.paperId);
+    if(!paper||!('version' in evidence)||evidence.version!==paper.version
+      ||!Number.isInteger(evidence.page)||evidence.page<1||evidence.page>paper.pageCount) continue;
+    const passages=localPassages.get(paper.id)??new Map<string,Entry>();
+    passages.set(evidence.page+'-'+evidence.quote,{key:'fulltext',label:'原文摘录',text:evidence.quote,page:evidence.page});
+    localPassages.set(paper.id,passages);
+  }
+}
 const normalize = (value:string)=>value.trim().toLowerCase();
 const alternateTerms=new Map([['照相机','相机'],['相机','照相机'],['保温瓶','热水瓶'],['热水瓶','保温瓶']]);
 
-function entries(resource:Resource, content?:TextContent): Entry[] {
+function entries(resource:Resource, content?:TextContent, index?:LocalPaperIndex): Entry[] {
   const title=resourceTitle(resource);
   const fields:Entry[]=[
     {key:'title',text:title}, {key:'id',text:resource.id},
-    {key:'type',text:mediaLabels[resource.mediaType]+'资料'},
+    {key:'type',text:resourceMediaLabel(resource)+'资料'},
     {key:'subject',text:resource.subjects.join('、')},
     {key:'author',text:resource.authors?.join('、')||''},
     {key:'description',text:resource.description}, {key:'source',text:resource.provenance.sourceLabel},
@@ -41,6 +70,27 @@ function entries(resource:Resource, content?:TextContent): Entry[] {
   if(title!==resource.title) fields.push({key:'title',label:'原题名',text:resource.title});
   const material=featuredMaterial(resource);
   if(material?.source.imageAlt) fields.push({key:'visual',text:material.source.imageAlt});
+  const image=resource.catalogOrigin==='local_catalog'&&resource.mediaType==='image'?localImage(resource.id):undefined;
+  if(image&&image.version===resource.versionId&&resource.access==='file_available'){
+    if(image.caption)fields.push({key:'visual',label:'图版题注',text:image.caption});
+    for(const name of [image.filename,...image.aliases]){
+      fields.push({key:'source',label:'原始文件名',text:name});
+    }
+  }
+  const paper=resource.catalogOrigin==='local_catalog'?localPaper(resource.id):undefined;
+  if(paper&&resource.access==='file_available'&&paper.version===resource.versionId){
+    for(const name of [paper.filename,...paper.aliases]){
+      fields.push({key:'source',label:'原始文件名',text:name});
+    }
+    fields.push(...(localPassages.get(resource.id)?.values()??[]));
+    const item=index?.[paper.id];
+    if(item?.version===paper.version&&item.pages.length===paper.pageCount){
+      const recognized=new Set(paper.ocrPages);
+      item.pages.forEach((text,i)=>{
+        if(text)fields.push({key:'fulltext',label:recognized.has(i+1)?'PDF 原页文字（OCR）':'PDF 原页文字',text,page:i+1});
+      });
+    }
+  }
 
   if(content && content.id===resource.contentId && content.resourceId===resource.id
       && content.versionId===resource.versionId
@@ -120,7 +170,7 @@ function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:
   return {score:score+found.size,aliasCount:aliases.size,evidence};
 }
 
-export function searchCatalog(data:AppData, params:URLSearchParams):CatalogSearch {
+export function searchCatalog(data:AppData, params:URLSearchParams, index?:LocalPaperIndex):CatalogSearch {
   const results:Resource[]=[], evidence=new Map<string,SearchEvidence>(), typeCounts:CatalogSearch['typeCounts']={};
   const catalog={results,evidence,typeCounts};
   const resources=data.resources.filter(r=>r.visibility==='public');
@@ -139,12 +189,15 @@ export function searchCatalog(data:AppData, params:URLSearchParams):CatalogSearc
   const ranking=new Map<string,{score:number;aliasCount:number}>();
   for(const r of resources){
     if(topicId&&!topic?.resourceIds.includes(r.id)) continue;
-    if(access&&r.access!==access || source&&r.catalogOrigin!==source) continue;
+    if(access&&r.access!==access) continue;
+    if(source==='paper_folder'||source==='image_folder'){
+      if(r.catalogOrigin!=='local_catalog'||(source==='image_folder')!==(r.mediaType==='image'))continue;
+    } else if(source&&r.catalogOrigin!==source)continue;
     if((date==='known'&&!r.sourceDate)||(date==='unknown'&&r.sourceDate)) continue;
     if(subjects.length&&!subjects.some(s=>r.subjects.includes(s))) continue;
     if(plan?.types.length&&!plan.types.includes(r.mediaType)) continue;
 
-    const fields=entries(r,r.contentId?contents.get(r.contentId):undefined);
+    const fields=terms.length||query?.rules.length?entries(r,r.contentId?contents.get(r.contentId):undefined,index):[];
     const match=matchResource(fields,terms,!!plan,query?.rules||[]);
     if(!match) continue;
     typeCounts[r.mediaType]=(typeCounts[r.mediaType]??0)+1;
@@ -160,7 +213,8 @@ export function searchCatalog(data:AppData, params:URLSearchParams):CatalogSearc
     case 'new': results.sort((a,b)=>Date.parse(accessionDate(b))-Date.parse(accessionDate(a))); break;
     default: results.sort((a,b)=>{
       const left=ranking.get(a.id)!,right=ranking.get(b.id)!;
-      return Number(a.isDemo)-Number(b.isDemo)||left.aliasCount-right.aliasCount||right.score-left.score;
+      return Number(a.isDemo)-Number(b.isDemo)||left.aliasCount-right.aliasCount||right.score-left.score||
+        Number(b.catalogOrigin==='local_catalog')-Number(a.catalogOrigin==='local_catalog');
     });
   }
   return catalog;

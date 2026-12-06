@@ -6,6 +6,8 @@ import arrivalImages from '../contracts/new-arrivals-images.json';
 import arrivalVideos from '../contracts/new-arrivals-videos.json';
 import curatedTopics from '../contracts/topics.json';
 import {paperTextContent} from './paper-text';
+import {localPaper,localPdfPath} from './local-papers';
+import {localImageMedia} from './local-images';
 import type {AppData, DemoContent, MediaType, Resource, Topic} from '../contracts/domain';
 
 interface CourseSource {
@@ -59,13 +61,17 @@ export function accessionDate(resource: Resource) {
 
 export function coursePdf(resource?: Resource) {
   if (!resource || (resource.mediaType !== 'book' && resource.mediaType !== 'article' && resource.mediaType !== 'paper')) return;
+  if (resource.catalogOrigin==='local_catalog' && resource.access==='file_available') {
+    const paper=localPaper(resource.id);
+    if (paper && paper.version===resource.versionId) return {file:localPdfPath(paper.id),source:{pageCount:paper.pageCount}};
+  }
   const item = featuredMaterial(resource);
   if (item?.mediaType === resource.mediaType && item.source.pageCount) return item;
 }
 
 export function hasStudySource(data: AppData, resource?: Resource) {
   if (!resource) return false;
-  return !!coursePdf(resource) || ((resource.access === 'demo_readable' || !!featuredMaterial(resource)) && data.contents.some(
+  return !!coursePdf(resource) || ((resource.access === 'demo_readable' || !!featuredMaterial(resource) || !!localImageMedia(resource)) && data.contents.some(
     content => content.id === resource.contentId && content.resourceId === resource.id && content.versionId === resource.versionId
   ));
 }

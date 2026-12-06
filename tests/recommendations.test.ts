@@ -3,11 +3,48 @@ import assert from 'node:assert/strict';
 import storedCatalogue from '../contracts/fixtures.json';
 import type {AppData, Resource} from '../contracts/domain';
 import {withCourseFiles} from '../src/featured';
+import {withLocalImages} from '../src/local-images';
+import {withLocalPapers} from '../src/local-papers';
+import localPicks from '../contracts/local-editor-picks.json';
 import {recommendationCatalog} from '../src/recommendations';
 import {searchCatalog} from '../src/search';
 
 const library=()=>withCourseFiles(structuredClone(storedCatalogue) as AppData);
 const ids=(records:Resource[])=>records.map(r=>r.id);
+const localLibrary=()=>withLocalImages(withLocalPapers(library()));
+
+test('本地首页和全部推荐共用精选顺序、文献分组与可读馆藏范围',()=>{
+  const data=localLibrary();
+  const featured=recommendationCatalog(data,{tab:'featured'});
+  assert.equal(featured.source,'local_catalog');
+  assert.deepEqual(ids(featured.results),localPicks);
+  assert.deepEqual(featured.results.slice(0,8).map(r=>r.mediaType==='image'),[false,true,false,true,false,true,false,true]);
+  const arrivals=recommendationCatalog(data,{tab:'new'});
+  const search=searchCatalog(data,new URLSearchParams({source:'local_catalog',access:'file_available'}));
+  assert.deepEqual(ids(arrivals.results).sort(),ids(search.results).sort());
+  const documents=recommendationCatalog(data,{tab:'new',type:'literature'}).results;
+  const images=recommendationCatalog(data,{tab:'new',type:'image'}).results;
+  assert.ok(['article','book','paper'].every(type=>documents.some(r=>r.mediaType===type)));
+  assert.equal(documents.length,arrivals.typeCounts.literature);
+  assert.equal(images.length,arrivals.typeCounts.image);
+  assert.equal(documents.length+images.length,arrivals.total);
+  assert.ok(documents.every(r=>r.mediaType!=='image')&&images.every(r=>r.mediaType==='image'));
+  images.at(-1)!.createdAt='2027-01-01T00:00:00.000Z';
+  assert.equal(recommendationCatalog(data,{tab:'new'}).results[0],images.at(-1));
+});
+
+test('本地推荐排除下架、版本失配、缺少原件的资料，兴趣使用本地目录主题',()=>{
+  const data=localLibrary();
+  data.resources.find(r=>r.id===localPicks[1])!.visibility='private';
+  data.resources.find(r=>r.id===localPicks[2])!.versionId='stale';
+  data.resources.find(r=>r.id===localPicks[3])!.access='metadata_only';
+  const featured=recommendationCatalog(data,{tab:'featured'});
+  assert.deepEqual(ids(featured.results),[localPicks[0],...localPicks.slice(4)]);
+  const preferences={subjects:['月份牌'],hiddenTypes:[],projectId:''};
+  const interested=recommendationCatalog(data,{tab:'interest',preferences});
+  assert.ok(interested.results.some(r=>r.mediaType==='paper')&&interested.results.some(r=>r.mediaType==='image'));
+  assert.ok(interested.results.every(r=>r.catalogOrigin==='local_catalog'&&r.subjects.includes('月份牌')));
+});
 
 test('最新馆藏与检索的可读课程资料一致，精选是其中独立的一组',()=>{
   const data=library();

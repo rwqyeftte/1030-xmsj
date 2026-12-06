@@ -4,7 +4,7 @@ import {projectTitle} from './presentation';
 import BoardThumbnail from './BoardThumbnail';
 import {useApp} from './store';
 import {Link,Modal,useQuery,nav} from './ui';
-import {canvasUrl,lastOpenedCanvas} from './workbench-navigation';
+import {canvasUrl,lastOpenedCanvas,projectNetworkUrl} from './workbench-navigation';
 import Icon from './WorkspaceIcon';
 import WhiteboardActions from './WhiteboardActions';
 import {whiteboardPath} from './whiteboards';
@@ -53,6 +53,7 @@ export default function WorkspaceMap() {
     <div className="project-card-grid map-cards">{projects.map(({project:p,children,expand})=><article key={p.id}>
       <Link className="map-card-link" aria-label={projectTitle(p)} to={canvasUrl(p.id)}><BoardThumbnail data={data} projectId={p.id}/><h2><Icon name="board" size={18}/>{projectTitle(p)}</h2></Link>
       <div className="map-card-meta"><small>{data.boardNodes.filter(n=>n.projectId===p.id&&!n.boardId&&!isWorkspaceCardTrashed(data,n.ref)).length} 张卡片 · {p.updatedAt.slice(0,10)}</small>
+        <Link className="map-network-link" to={projectNetworkUrl(p.id)} aria-label={projectTitle(p)+'的项目关系网'}><Icon name="relations" size={14}/>项目关系网</Link>
         <details><summary aria-label={projectTitle(p)+'的更多操作'}><Icon name="more" size={17}/></summary><div>
           <Link to={`/me/projects/${p.id}/archive?view=files`}>项目文件</Link>
           <Link to={`/me/projects/${p.id}/archive?view=analysis`}>资料分析</Link>

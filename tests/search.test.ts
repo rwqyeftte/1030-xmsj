@@ -4,7 +4,42 @@ import fixture from '../contracts/fixtures.json';
 import type {AppData, QueryRecord} from '../contracts/domain';
 import {publicResults,searchCatalog} from '../src/search';
 import {withCourseFiles} from '../src/featured';
+import {localPaper,withLocalPapers} from '../src/local-papers';
 const seed=()=>structuredClone(fixture) as AppData;
+
+test('逐页检索使用当前版本，正文命中保留物理页，文件别名仅作来源',()=>{
+  const data=withLocalPapers(seed());
+  const resource=data.resources.find(r=>r.id==='LP-9645c50e1693')!;
+  const record=localPaper(resource.id)!;
+  const pages=Array<string>(record.pageCount).fill('');
+  pages[2]='某份原页所特有的检索短语';
+  const index={[record.id]:{version:resource.versionId,pages}};
+  const query=new URLSearchParams({q:'所特有的检索短语',source:'paper_folder'});
+  const hit=searchCatalog(data,query,index).evidence.get(record.id);
+  assert.equal(hit?.page,3);
+  assert.equal(hit?.text,pages[2]);
+  query.set('source','image_folder');
+  assert.equal(searchCatalog(data,query,index).results.length,0);
+  index[record.id].version='old';
+  query.set('source','paper_folder');
+  assert.equal(searchCatalog(data,query,index).results.length,0);
+  const aliasRecord=data.resources.map(r=>localPaper(r.id)).find(r=>r?.aliases.length)!;
+  const alias=searchCatalog(data,new URLSearchParams({q:aliasRecord.aliases[0]})).evidence.get(aliasRecord.id);
+  assert.equal(alias?.field,'原始文件名');
+  assert.equal(alias?.page,undefined);
+});
+
+test('本地文献的原文摘录按版本和物理页返回，并可按资料来源筛选',()=>{
+  const data=withLocalPapers(seed());
+  const q=new URLSearchParams({q:'伊斯法罕地毯纹样',source:'local_catalog'});
+  const id='LP-a2f64bba1d19';
+  const evidence=searchCatalog(data,q).evidence.get(id);
+  assert.equal(evidence?.page,1);
+  assert.ok(evidence?.text.includes('伊斯法罕地毯纹样'));
+  assert.equal(evidence?.paragraphId,undefined);
+  data.resources.find(resource=>resource.id===id)!.versionId='changed';
+  assert.ok(!searchCatalog(data,q).evidence.has(id));
+});
 const params=(q:Record<string,string>={})=>new URLSearchParams(q);
 const ids=(resources:ReturnType<typeof publicResults>)=>resources.map(r=>r.id);
 const addQuery=(data:AppData,rules:QueryRecord['rules'])=>{data.savedQueries.push({id:'test-query',ownerId:'demo-user',scope:'public',q:'',mode:'standard',rules,targetProjectId:null});return params({queryId:'test-query'});};

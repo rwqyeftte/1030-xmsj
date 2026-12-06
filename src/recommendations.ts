@@ -1,5 +1,8 @@
-import type {AppData, MediaType} from '../contracts/domain';
+import type {AppData, MediaType, Resource} from '../contracts/domain';
+import localPicks from '../contracts/local-editor-picks.json';
 import {accessionDate, featuredMaterial, hasStudySource, isEditorPick} from './featured';
+import {localImage} from './local-images';
+import {localPaper} from './local-papers';
 import {projectTitle} from './presentation';
 import {publicResults} from './search';
 
@@ -42,14 +45,33 @@ interface RecommendationOptions {
   preferences?:RecommendationPreferences;
 }
 
+export type RecommendationType = MediaType|'literature';
+const pickOrder=new Map(localPicks.map((id,index)=>[id,index]));
+const isLiterature=(r:Resource)=>r.mediaType==='paper'||r.mediaType==='book'||r.mediaType==='article';
+
+function mixedLocalOrder(items:Resource[]) {
+  const documents=items.filter(r=>r.mediaType!=='image');
+  const images=items.filter(r=>r.mediaType==='image');
+  const result:Resource[]=[];
+  for(let i=0;i<Math.max(documents.length,images.length);i++){
+    if(i<documents.length)result.push(documents[i]);
+    if(i<images.length)result.push(images[i]);
+  }
+  return result;
+}
+
 export function recommendationCatalog(data:AppData, options:RecommendationOptions) {
   const {tab,type,review=''}=options;
   const preferences=options.preferences??defaultPreferences(review);
+  const local=!review&&data.resources.some(r=>r.catalogOrigin==='local_catalog'&&r.visibility==='public');
+  const source=local?'local_catalog':'center_preview';
   const available=data.resources.filter(resource=>{
     if(resource.visibility!=='public') return false;
     if(review) return true;
-    return resource.catalogOrigin==='center_preview' && !resource.isDemo
-      && featuredMaterial(resource)?.mediaType===resource.mediaType && hasStudySource(data,resource);
+    if(resource.catalogOrigin!==source || resource.isDemo || resource.access!=='file_available')return false;
+    const isCatalogued=local ? (localPaper(resource.id)??localImage(resource.id))?.version===resource.versionId
+      : featuredMaterial(resource)?.mediaType===resource.mediaType;
+    return isCatalogued && hasStudySource(data,resource);
   });
   const subjects=[...new Set(available.flatMap(r=>r.subjects))];
   const project=data.projects.find(p=>p.id===preferences.projectId&&p.ownerId===data.session.userId);
@@ -60,7 +82,7 @@ export function recommendationCatalog(data:AppData, options:RecommendationOption
   if(tab==='interest'&&!review){
     for(const subject of interests){
       if(!subject.trim()||subjects.includes(subject)) continue;
-      const params=new URLSearchParams({q:subject,source:'center_preview',access:'file_available'});
+      const params=new URLSearchParams({q:subject,source,access:'file_available'});
       for(const resource of publicResults(data,params)) legacyMatches.add(resource.id);
     }
   }
@@ -72,15 +94,22 @@ export function recommendationCatalog(data:AppData, options:RecommendationOption
     }
   }
   const hidden=new Set(preferences.hiddenTypes);
-  const matches=available.filter(r=>{
+  let matches=available.filter(r=>{
     if(hidden.has(r.mediaType)) return false;
     if(tab==='interest') return legacyMatches.has(r.id)||r.subjects.some(s=>interests.has(s));
-    return tab==='new'||!!review||isEditorPick(r);
+    return tab==='new'||!!review||(local?pickOrder.has(r.id):isEditorPick(r));
   });
+  if(local) {
+    if(tab==='featured')matches.sort((a,b)=>pickOrder.get(a.id)!-pickOrder.get(b.id)!);
+    else matches=mixedLocalOrder(matches);
+  }
   if(tab==='new') matches.sort((a,b)=>Date.parse(accessionDate(b))-Date.parse(accessionDate(a)));
 
-  const typeCounts:Partial<Record<MediaType,number>>={};
-  for(const resource of matches) typeCounts[resource.mediaType]=(typeCounts[resource.mediaType]??0)+1;
-  const results=type&&!review ? matches.filter(r=>r.mediaType===type) : matches;
-  return {results,total:matches.length,typeCounts,subjects,project};
+  const typeCounts:Partial<Record<RecommendationType,number>>={};
+  for(const resource of matches){
+    typeCounts[resource.mediaType]=(typeCounts[resource.mediaType]??0)+1;
+    if((local||type==='literature')&&isLiterature(resource))typeCounts.literature=(typeCounts.literature??0)+1;
+  }
+  const results=type&&!review ? matches.filter(r=>type==='literature'?isLiterature(r):r.mediaType===type) : matches;
+  return {results,total:matches.length,typeCounts,subjects,project,source};
 }

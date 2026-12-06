@@ -1,6 +1,7 @@
 import type {CSSProperties} from 'react';
 
 const paths={
+  relations:'M5.5 10.5 10 5 M13 5l5 5 M6 13l4.5 5 M14 18l4-5 M6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M14 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M22 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M14 20a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
   workspace:'M4 4h16v16H4z M9 4v16 M13 9h4 M13 13h3',
   board:'m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',
   library:'m3 8 9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5',

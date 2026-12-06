@@ -141,6 +141,8 @@ main.desk-host {width:100%;max-width:none;margin:0;padding:0;min-width:0;}
 .knowledge-desk.workbench-index {height:auto;min-height:60dvh;overflow:visible;}
 .workbench-index .desk-surface {overflow:visible;}
 @media(max-width:440px) {
+  .workbench-views {gap:clamp(7px,3vw,13px);}
+  .workbench-views a {gap:4px;font-size:14px;white-space:nowrap;}
   .canvas-topbar:has(.canvas-board-heading) {display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:2px;}
   .canvas-header-actions {grid-column:1/-1;justify-content:flex-end;margin-left:0;border-top:1px solid var(--desk-line);padding-top:3px;}
 }

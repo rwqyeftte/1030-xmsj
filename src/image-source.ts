@@ -1,3 +1,4 @@
+import {localImageMedia} from './local-images';
 import {useEffect,useState} from 'react';
 import {featuredMaterial} from './featured';
 import {collectionImage} from './collection-images';
@@ -14,7 +15,7 @@ export function useImageSource(resourceId:string){
     if(key)readLocalBlob(key).then(blob=>{if(!live)return;if(blob){url=URL.createObjectURL(blob);setSource({url,loading:false,missing:false});}else setSource({url:'',loading:false,missing:true});}).catch(()=>{if(live)setSource({url:'',loading:false,missing:true});});
     return()=>{live=false;if(url)URL.revokeObjectURL(url);};
   },[resourceId,key,required]);
-  const material=resource&&featuredMaterial(resource);
+  const material=resource&&(localImageMedia(resource)||featuredMaterial(resource));
   const asset=material?.mediaType==='image'?material.file:collectionImage(resourceId);
   return asset ? {url:asset,loading:false,missing:false} : source;
 }

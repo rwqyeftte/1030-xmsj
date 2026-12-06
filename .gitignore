@@ -10,3 +10,7 @@ screenshots/flow-failure-*.png
 screenshots/pages-preparation/
 .env
 .env.*
+
+# PDF derivatives for reading the local CAJ originals
+.local-paper-cache/
+.local-image-cache/

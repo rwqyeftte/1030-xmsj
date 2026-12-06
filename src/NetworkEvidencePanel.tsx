@@ -1,0 +1,58 @@
+import {useId, type ReactNode, type Ref} from 'react';
+import type {ContextEdge, ContextEvidence} from './context-network';
+import {Link} from './ui';
+
+function markedQuote(evidence:ContextEvidence, courseMethod:boolean) {
+  const terms=[...new Set(evidence.highlights?.filter(Boolean))].sort((a,b)=>b.length-a.length);
+  if (!terms.length) return evidence.quote;
+  const pattern=new RegExp(terms.map(term=>term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'giu');
+  const parts:ReactNode[]=[];
+  let start=0;
+  for (const match of evidence.quote.matchAll(pattern)) {
+    const word=match[0];
+    parts.push(evidence.quote.slice(start,match.index), <mark key={match.index}
+      className={courseMethod && word===evidence.highlights?.[1]?'lit-result':undefined}>{word}</mark>);
+    start=match.index+word.length;
+  }
+  return <>{parts}{evidence.quote.slice(start)}</>;
+}
+
+interface Props {
+  edge: ContextEdge;
+  titleOf: (id:string) => string;
+  panelRef: Ref<HTMLElement>;
+  onClose: () => void;
+  onAdd?: () => void;
+  addLabel?: string;
+  literature?: boolean;
+}
+
+export default function NetworkEvidencePanel({edge,titleOf,panelRef,onClose,onAdd,addLabel,literature}:Props) {
+  const titleId=useId();
+  return <section ref={panelRef} tabIndex={-1} className="lit-evidence" aria-labelledby={titleId}
+    data-testid={literature?'literature-evidence':'network-evidence'}>
+    <header>
+      <div className="lit-evidence-heading"><span>{edge.category}</span><h3 id={titleId}>{edge.label}</h3></div>
+      <div className="lit-evidence-actions">
+        {onAdd && <button className="lit-add" onClick={onAdd}>{addLabel}</button>}
+        <button className="lit-close" onClick={onClose}>{literature?'收起对读':'收起依据'}</button>
+      </div>
+    </header>
+    <p className="lit-explanation">{edge.explanation}</p>
+    {edge.evidence.length>0 && <div className="lit-quotes">{edge.evidence.map((e,i)=>{
+      const title=titleOf(e.paperId) || e.heading;
+      const isPdf=e.heading==='PDF 原文' || new URLSearchParams(e.href?.split('?')[1]).get('view')==='pdf';
+      const page=e.page ? (isPdf?'PDF 第 ':e.linkLabel?'第 ':'节选第 ')+e.page+' 页' : '';
+      const location=[page,e.heading==='PDF 原文'?'':e.heading].filter(Boolean).join(' · ');
+      return <article key={e.paperId+'-'+i}>
+        <h4>{title}</h4>
+        {edge.direction==='cites' && <small>{e.paperId===edge.from?'引用方':'被引文献'}</small>}
+        {!literature && e.linkLabel && e.heading!==title && <small>{e.heading}</small>}
+        {e.quote && <blockquote>{markedQuote(e,edge.id==='method')}</blockquote>}
+        {e.href && <Link to={e.href} aria-label={(e.linkLabel||'阅读原文')+'：'+title}>
+          <span>{e.linkLabel || location || '查看资料'}</span>{page && e.linkLabel && <span> · {page}</span>}<span aria-hidden="true">↗</span>
+        </Link>}
+      </article>;
+    })}</div>}
+  </section>;
+}

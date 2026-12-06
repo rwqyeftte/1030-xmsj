@@ -1,10 +1,10 @@
 import {currentLocation,browserHref} from './routing';
-import {allProjectsUrl, canvasUrl, rememberCanvas, resolveBoardLocation} from './workbench-navigation';
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {allProjectsUrl, boardProjectId, canvasUrl, rememberCanvas, resolveBoardLocation} from './workbench-navigation';
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {AppData,ObjectRef,BoardNode,BoardView,BoardCardColor,EdgeBinding,Relation} from '../contracts/domain';
 import {useApp,canRead,placeNode,uid,addMembers,mediaLabels,download} from './store';
 import {Link,useQuery,useLocation,useDraft,Empty,Modal} from './ui';
-import {boardResourceTitle,projectTitle} from './presentation';
+import {resourceMediaLabel,boardResourceTitle,projectTitle,projectRelationLabels as relLabels} from './presentation';
 import {useBoardGestures} from './useBoardGestures';
 import {BoardFind} from './BoardFind';
 import {CanvasMenu,useWhiteboardShortcuts,type CanvasMenuLocation} from './WhiteboardTools';
@@ -32,19 +32,21 @@ import {FreeObject,FreeObjectEditor,type ObjectDraft} from './BoardFreeObjects';
 import {useBoardDirectTools} from './BoardDirectTools';
 import type {Point} from './board-geometry';
 
-const relLabels:Record<string,string>={same_source:'同一来源',compare:'比较',supports:'支持',contradicts:'反驳',background:'背景',hypothesis:'待验证联系',summary_source:'汇总来源'};
+const ProjectNetworkView=lazy(()=>import('./ProjectNetworkView'));
+
 export default function Board(){
  const {pathname,search}=useLocation();
  const query=new URLSearchParams(search);
  const {data}=useApp();
- const projectId=pathname.split('/')[3];
+ const projectId=boardProjectId(pathname);
+ if(!projectId)return <Empty title="项目不存在或无权访问"><Link to={allProjectsUrl}>返回全部项目</Link></Empty>;
  const focusNodeId=query.get('focusNodeId');
  // Older source links carry only a placement ID, which is unique across boards.
  const boardId=query.get('boardId')||data.boardNodes.find(node=>node.id===focusNodeId && node.projectId===projectId)?.boardId;
- return <ProjectBoard key={pathname+'@'+(boardId??'')} pathname={pathname} boardId={boardId}/>;
+ return <ProjectBoard key={pathname+'@'+(boardId??'')} pathname={pathname} pid={projectId} boardId={boardId}/>;
 }
-function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
- const {data,commit,commitBoard,boardSteps,replayBoard,error,review,notify}=useApp();const q=useQuery();const pid=pathname.split('/')[3];const project=data.projects.find(p=>p.id===pid&&p.ownerId===data.session.userId);
+function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId?:string}){
+ const {data,commit,commitBoard,boardSteps,replayBoard,error,review,notify}=useApp();const q=useQuery();const project=data.projects.find(p=>p.id===pid&&p.ownerId===data.session.userId);
  const nodes=data.boardNodes.filter(n=>n.projectId===pid && n.boardId===boardId && !isWorkspaceCardTrashed(data,n.ref));
  const members=data.projectMembers.filter(m=>m.projectId===pid && !isWorkspaceCardTrashed(data,m.ref));
  const saved=data.boardViews.find(b=>b.projectId===pid && b.boardId===boardId);
@@ -55,14 +57,21 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  const [view,setView]=useState(route.view);
  const [mode,setMode]=useState(route.mode);
  const [selected,setSelected]=useState(route.selected);
+ const networkOpen=view==='network';
+ const canvasOrNetwork=view==='board'||networkOpen;
+ const lastRelation=useRef<string|null>(null);
+ const relationId=q.get('networkRelation');
+ useEffect(()=>{
+   if(networkOpen)lastRelation.current=relationId;
+ },[networkOpen,relationId]);
  const [compactBoard,setCompactBoard]=useState(()=>window.matchMedia('(max-width:760px)').matches);
  const [localViewport,setLocalViewport]=useState<typeof viewport|null>(null);
- const linkTarget=q.get('focusNodeId');
+ const linkTarget=q.getAll('focusNodeId').length===1?q.get('focusNodeId'):null;
  const pendingLocate=useRef<BoardNode|null>(null);
  const revealLinkedCard=useRef(linkTarget && !initial.selectedNodeIds.includes(linkTarget)?linkTarget:null);
  useEffect(()=>{
-   if(view==='board'&&project&&!review&&(!boardId||data.whiteboards?.some(b=>b.id===boardId&&b.projectId===pid)))rememberCanvas(project,data.session.userId,boardId);
- },[pid,project?.ownerId,project?.status,data.session.userId,review,view,boardId]);
+   if(canvasOrNetwork&&project&&!review&&(!boardId||data.whiteboards?.some(b=>b.id===boardId&&b.projectId===pid)))rememberCanvas(project,data.session.userId,boardId);
+ },[pid,project?.ownerId,project?.status,data.session.userId,review,canvasOrNetwork,boardId]);
  const [search,setSearch]=useState('');const [fileFilter,setFileFilter]=useState('all');const [fileOpen,setFileOpen]=useState(()=>!window.matchMedia("(max-width: 760px)").matches);
  const [modal,setModal]=useState('');const [title,setTitle]=useState('');const [reason,setReason]=useState('');const [relType,setRelType]=useState('compare');const [target,setTarget]=useState(nodes[1]?.id||'');
  const steps=boardSteps(pid,boardId);
@@ -181,7 +190,7 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  const [cardHeights,setCardHeights]=useState<Record<string,number>>({});
  const [resizing,setResizing]=useState<{id:string;width:number}|null>(null);
  const [canvasSize,setCanvasSize]=useState({width:800,height:600});
- const inPlace=mode==='inline'&&!readonly&&!compactBoard&&view==='board'&&sel&&sel.ref.kind!=='resource'?inPlaceFrame(sel,viewport,canvasSize.width,canvasSize.height,cardHeights[sel.id]):null;
+ const inPlace=mode==='inline'&&!readonly&&!compactBoard&&canvasOrNetwork&&sel&&sel.ref.kind!=='resource'?inPlaceFrame(sel,viewport,canvasSize.width,canvasSize.height,cardHeights[sel.id]):null;
  const workingViewport=inPlace?(localViewport??inPlace.view):viewport;
  const sizedNodes=nodes.map(n=>{
    if(inPlace&&sel?.id===n.id)return {...n,width:inPlace.width/workingViewport.zoom,
@@ -225,7 +234,7 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  const {motion,displayViewport,canvasRef}=gestures;
  useLayoutEffect(()=>{
    const frame=canvasRef.current;
-   if(!frame)return;
+   if(!frame||view!=='board')return;
    const measure=()=>setCanvasSize(size=>size.width===frame.clientWidth&&size.height===frame.clientHeight?size:{width:frame.clientWidth,height:frame.clientHeight});
    measure();
    const observer=new ResizeObserver(measure);observer.observe(frame);
@@ -235,7 +244,7 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  const nodeIds=JSON.stringify(nodes.map(node=>node.id));
  useLayoutEffect(()=>{
    const cards=canvasRef.current?.querySelectorAll<HTMLElement>('[data-node-id]');
-   if (!cards?.length) return;
+   if (view!=='board'||!cards?.length) return;
    function measure() {
      const heights=Object.fromEntries(Array.from(cards!,card=>[card.dataset.nodeId!,card.offsetHeight]));
      setCardHeights(previous=>Object.keys(heights).length===Object.keys(previous).length &&
@@ -283,18 +292,21 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
    createConnector,changeConnector,saveRelation:(from,to,type,why,edgeId)=>connectCards(from,to,type,why,false,edgeId),
    chooseTarget:id=>{setLinkStart(id);updateView('board','overview',[id]);}
  });
- const latestBoard=useRef({initial,nodes,state});
- latestBoard.current={initial,nodes,state};
+ const latestBoard=useRef({initial,nodes,state,selected,mode});
+ latestBoard.current={initial,nodes,state,selected,mode};
  useEffect(()=>{
    function applyRoute() {
      const location=currentLocation();
      if (location.pathname!==pathname) return;
      const latest=latestBoard.current;
-     const route=resolveBoardLocation(new URLSearchParams(location.search),latest.initial,latest.nodes,latest.state);
-     const linked=new URLSearchParams(location.search).get('focusNodeId');
-     revealLinkedCard.current=linked && !latest.initial.selectedNodeIds.includes(linked)?linked:null;
-     setLocalViewport(null);setSelected(route.selected);
+     const params=new URLSearchParams(location.search);
+     const route=resolveBoardLocation(params,latest.initial,latest.nodes,latest.state);
      setView(route.view);
+     if(route.view==='network')return;
+     const linked=params.getAll('focusNodeId').length===1?params.get('focusNodeId'):null;
+     revealLinkedCard.current=linked && !latest.initial.selectedNodeIds.includes(linked)?linked:null;
+     if(route.mode!==latest.mode||route.selected.length!==latest.selected.length||route.selected.some((id,i)=>id!==latest.selected[i]))setLocalViewport(null);
+     setSelected(route.selected);
      setMode(route.mode);
    }
    window.addEventListener('popstate',applyRoute);
@@ -428,7 +440,7 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
  const filtered=members.filter(m=>(objTitle(m.ref)||'').includes(search)&&(fileFilter==='all'||m.ref.kind==='resource'&&data.resources.find(r=>r.id===m.ref.id)?.mediaType===fileFilter));
  const resources=members.filter(m=>m.ref.kind==='resource').map(m=>data.resources.find(r=>r.id===m.ref.id)).filter((r):r is NonNullable<typeof r>=>!!r);
  const focused=sel && view==='board' && (['preview','deep','look'].includes(mode)||(compactBoard||readonly||sel.ref.kind==='resource')&&mode==='inline')?sel:undefined;
- const kind=resource?mediaLabels[resource.mediaType]:selectedIdea?ideaLabels[selectedIdea.type]:'研究笔记';
+ const kind=resource?resourceMediaLabel(resource):selectedIdea?ideaLabels[selectedIdea.type]:'研究笔记';
  const quick=mode==='inline'&&!readonly&&sel?.ref.kind!=='resource';
  const cardTitle=sel?objTitle(sel.ref)||'卡片':'';
  const occupied=[...renderedNodes,...childTiles];
@@ -441,25 +453,44 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
        boardCommit={boardCommit} expandQuick={quick?()=>openCard(sel):undefined} onLocate={id=>{const node=nodes.find(n=>n.id===id);if(node)locate(node);}}/>}
  </>:null;
  const placements=focused?cardLocations(data,focused.ref):[];
+ function tabUrl(next:'board'|'network'){
+   const params=new URLSearchParams(q);
+   params.set('view',next);
+   if(boardId)params.set('boardId',boardId);
+   params.set('mode',mode);
+   params.delete('focusNodeId');
+   for(const id of selected)params.append('focusNodeId',id);
+   const edge=networkOpen?relationId:lastRelation.current;
+   if(next==='network'&&edge)params.set('networkRelation',edge);
+   else params.delete('networkRelation');
+   return pathname+'?'+params;
+ }
  const boardControls=<div className="simple-board-tools" aria-label="白板操作" data-testid="board-mode">
    {view==='board'?<>
      {!readonly&&<button className="board-write" onClick={writeCard}><Icon name="plus" size={16}/>写卡片</button>}
      <button ref={libraryToggle} className="board-material-trigger" onClick={toggleMaterialLibrary} aria-expanded={materialLibraryVisible} aria-controls="board-material-library"><Icon name="library" size={16}/>资料与摘录</button>
-   </>:<button onClick={()=>updateView('board','overview')}><Icon name="left" size={15}/>返回白板</button>}
+   </>:!networkOpen&&<button onClick={()=>updateView('board','overview')}><Icon name="left" size={15}/>返回白板</button>}
    {view==='board'&&<div className="board-more" ref={moreBox} onBlur={event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))setMore(false);}}>
      <button ref={moreButton} aria-label="更多" aria-expanded={more} aria-controls="board-more-options" title="更多" onClick={()=>setMore(!more)}><Icon name="more" size={18}/></button>
      {more&&<div className="board-more-options" id="board-more-options" onClick={event=>{if((event.target as Element).closest('button,a'))setMore(false);}}>
        <button onClick={openFind}>查找当前白板</button>
      </div>}
    </div>}
+   {canvasOrNetwork&&<nav className="board-view-switch" aria-label="白板视图">
+     <Link to={tabUrl('board')} preserveContext={false} aria-current={!networkOpen?'page':undefined} onClick={event=>{if(!networkOpen)event.preventDefault();}}><Icon name="board" size={15}/>画布</Link>
+     <Link to={tabUrl('network')} preserveContext={false} aria-current={networkOpen?'page':undefined} onClick={event=>{if(networkOpen)event.preventDefault();}}><Icon name="relations" size={15}/>项目关系网</Link>
+   </nav>}
  </div>;
  return <div className="project-page research-board" data-workspace-view={view}>{readonly&&<div className="notice">只读归档项目 · 可查看和导出，恢复后才能编辑。<Link to="/me/projects?status=archived">管理归档</Link></div>}
  {headerHost?createPortal(boardControls,headerHost):boardControls}
  {pending&&<div className="error" role="alert">工作版未保存：{error}。操作仍保留，可重试。<button onClick={()=>apply(pending)}>重试保存</button><button onClick={()=>{const draft=structuredClone(data);pending(draft);download('工作版未保存草稿.json',JSON.stringify(draft,null,2),'application/json')}}>导出草稿</button></div>}
- <div onKeyDown={e=>{if(e.key==='Escape'&&!cardMenu&&!modal&&!summaryIds&&mode==='relation'){e.preventDefault();closePanel();}}} className={'workspace '+(fileOpen?'':'files-collapsed')+' '+(mode==='relation'&&view==='board'?'with-panel':'')}>
- {view!=='board'&&<aside className="project-files" aria-label="项目材料文件栏" data-testid="project-members"><div className="toolbar"><h3>项目文件 <span className="tag">{members.length}</span></h3><button onClick={()=>setFileOpen(false)} aria-label="收起项目文件">‹</button></div><label>搜索当前项目<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="资料、笔记或想法"/></label><div className="file-list">{filtered.map(m=>{const n=nodes.find(n=>n.ref.id===m.ref.id&&n.ref.kind===m.ref.kind);return <div className="file-item" key={m.id} data-resource-id={m.ref.id}><span className="eyebrow">{m.ref.kind==='resource'?'资料':m.ref.kind==='note'?'笔记':'想法'} · {n?'已放置':'未放上工作版'}</span><strong>{objTitle(m.ref)||'来源失效'}</strong><button disabled={readonly&&!n} onClick={()=>n?locate(n):place(m.ref)}>{n?'定位节点':'放到工作版'}</button></div>})}{!filtered.length&&<p>暂无项目材料。可查找资料或导入。</p>}</div><Link to={"/me/library?targetProjectId="+pid}>从我的资料选择 →</Link></aside>}
+ {networkOpen&&<Suspense fallback={<p role="status">正在打开项目关系网…</p>}>
+   <ProjectNetworkView data={data} project={project} boardId={boardId}/>
+ </Suspense>}
+ <div hidden={networkOpen} onKeyDown={e=>{if(e.key==='Escape'&&!cardMenu&&!modal&&!summaryIds&&mode==='relation'){e.preventDefault();closePanel();}}} className={'workspace '+(fileOpen?'':'files-collapsed')+' '+(mode==='relation'&&view==='board'?'with-panel':'')}>
+ {!canvasOrNetwork&&<aside className="project-files" aria-label="项目材料文件栏" data-testid="project-members"><div className="toolbar"><h3>项目文件 <span className="tag">{members.length}</span></h3><button onClick={()=>setFileOpen(false)} aria-label="收起项目文件">‹</button></div><label>搜索当前项目<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="资料、笔记或想法"/></label><div className="file-list">{filtered.map(m=>{const n=nodes.find(n=>n.ref.id===m.ref.id&&n.ref.kind===m.ref.kind);return <div className="file-item" key={m.id} data-resource-id={m.ref.id}><span className="eyebrow">{m.ref.kind==='resource'?'资料':m.ref.kind==='note'?'笔记':'想法'} · {n?'已放置':'未放上工作版'}</span><strong>{objTitle(m.ref)||'来源失效'}</strong><button disabled={readonly&&!n} onClick={()=>n?locate(n):place(m.ref)}>{n?'定位节点':'放到工作版'}</button></div>})}{!filtered.length&&<p>暂无项目材料。可查找资料或导入。</p>}</div><Link to={"/me/library?targetProjectId="+pid}>从我的资料选择 →</Link></aside>}
  <div className="work-center"><div className={"workspace-caption "+(view==='board'?'board-caption':'')}><button onClick={()=>setFileOpen(!fileOpen)}>{fileOpen?'收起文件栏':'展开文件栏'}</button><span>{view==='board'?'单击选择卡片，双击打开':view==='files'?'同一项目的去重材料':'当前项目 · 去重统计'}</span><span className="muted">{resources.length} 份资料 · {members.filter(m=>m.ref.kind==='note').length} 条笔记</span></div>
- {view==='board'?<><div ref={canvasRef} tabIndex={0} aria-label="研究画布" className={'board-canvas '+(dragMaterial?'material-drag-active ':'')+(gestures.panReady?'pan-ready ':'')+(gestures.panning?'panning':'')} data-testid="board-canvas" onDragOver={event=>{
+ {canvasOrNetwork?<><div ref={canvasRef} tabIndex={0} aria-label="研究画布" className={'board-canvas '+(dragMaterial?'material-drag-active ':'')+(gestures.panReady?'pan-ready ':'')+(gestures.panning?'panning':'')} data-testid="board-canvas" onDragOver={event=>{
    if (!readonly && dragMaterial && event.dataTransfer.types.includes(materialDragType)) {
      event.preventDefault();event.dataTransfer.dropEffect='move';
    }
@@ -531,19 +562,19 @@ function ProjectBoard({pathname,boardId}:{pathname:string;boardId?:string}){
      {placements.map(location=><Link key={location.nodeId} to={canvasUrl(location.projectId,location.boardId,location.nodeId)}>{location.title}</Link>)}
    </details>}
  </BoardFocusDialog>}
- {cardMenu&&<BoardCardMenu {...cardMenu} selectedIds={cardMenu.ids} colors={nodes.filter(n=>cardMenu.ids.includes(n.id)).map(n=>n.color)} onColor={color=>colorCards(cardMenu.ids,color)} readonly={readonly} onClose={()=>setCardMenu(null)} onSummary={openSummary} onRemove={()=>removePlacements(cardMenu.ids)} onPreview={()=>{const node=nodes.find(n=>n.id===cardMenu.nodeId);if(node)openCard(node,'edit');}}/>}
- {inspectedRelation&&<Modal title={relLabels[inspectedRelation.type]} onClose={()=>setInspectedRelationId(null)}>
+ {!networkOpen&&cardMenu&&<BoardCardMenu {...cardMenu} selectedIds={cardMenu.ids} colors={nodes.filter(n=>cardMenu.ids.includes(n.id)).map(n=>n.color)} onColor={color=>colorCards(cardMenu.ids,color)} readonly={readonly} onClose={()=>setCardMenu(null)} onSummary={openSummary} onRemove={()=>removePlacements(cardMenu.ids)} onPreview={()=>{const node=nodes.find(n=>n.id===cardMenu.nodeId);if(node)openCard(node,'edit');}}/>}
+ {!networkOpen&&inspectedRelation&&<Modal title={relLabels[inspectedRelation.type]} onClose={()=>setInspectedRelationId(null)}>
    <p className="relation-endpoints">{objTitle(inspectedRelation.from)} → {objTitle(inspectedRelation.to)}</p>
    <p className="board-observation">{inspectedRelation.rationale}</p>
  </Modal>}
- {summaryIds&&<BoardSummaryDialog data={data} projectId={pid} nodeIds={summaryIds} readonly={readonly} error={error} onClose={()=>setSummaryIds(null)} onCreate={createSummary}/>}
- {modal&&<Modal title={{group:'将选中节点分组','rename-section':'重命名分区','remove-member':'移出项目','remove-relation':'删除研究关系'}[modal]||''} onClose={()=>setModal('')}>
+ {!networkOpen&&summaryIds&&<BoardSummaryDialog data={data} projectId={pid} nodeIds={summaryIds} readonly={readonly} error={error} onClose={()=>setSummaryIds(null)} onCreate={createSummary}/>}
+ {!networkOpen&&modal&&<Modal title={{group:'将选中节点分组','rename-section':'重命名分区','remove-member':'移出项目','remove-relation':'删除研究关系'}[modal]||''} onClose={()=>setModal('')}>
  {modal==='rename-section'?<form className="stack" onSubmit={event=>{
     event.preventDefault();if(!title.trim())return;
     if(apply(d=>{const group=d.groups.find(g=>g.id===editingSection);if(group)group.title=title.trim();},'分区名称已保存'))setModal('');
   }}><label>分区名称<input autoFocus value={title} onChange={event=>setTitle(event.target.value)}/></label><button disabled={readonly||!title.trim()} className="primary">保存名称</button></form>:modal==='group'?<div className="stack"><p>将 {selected.length} 个选中节点加入组，不复制原始材料。</p><label>组名<input value={title} onChange={e=>setTitle(e.target.value)}/></label><button disabled={!title.trim()||readonly} onClick={()=>{if(apply(d=>{const id=uid('group');d.groups.push({id,projectId:pid,boardId,title,memberRefs:nodes.filter(n=>selected.includes(n.id)).map(n=>n.ref),sourceCollectionId:null,sourceCollectionRevision:null});d.boardNodes.filter(n=>selected.includes(n.id)).forEach(n=>n.groupId=id)}))setModal('')}}>确认分组</button></div>:<div className="stack"><p>{modal==='remove-member'?'移除项目引用及对应摆放，相关关系失效、计划引用标待复核；个人资料和原件保留。':'删除这条研究关系及其所有可视绑定。资料保留，可撤销。'}</p><button autoFocus onClick={()=>setModal('')}>取消</button><button disabled={readonly} onClick={()=>{if(apply(d=>{if(modal==='remove-member'){const m=d.projectMembers.find(m=>m.id===removeId);if(!m)return;const ids=d.boardNodes.filter(n=>n.projectId===pid&&n.ref.id===m.ref.id).map(n=>n.id);d.projectMembers=d.projectMembers.filter(m=>m.id!==removeId);d.boardNodes=d.boardNodes.filter(n=>!ids.includes(n.id));d.edgeBindings=d.edgeBindings.filter(e=>!ids.includes(e.sourceNodeId)&&!ids.includes(e.targetNodeId));d.relations.filter(r=>r.projectId===pid&&(r.from.id===m.ref.id||r.to.id===m.ref.id)).forEach(r=>r.state='inactive');const plan=d.researchPlans.find(p=>p.projectId===pid);if(plan)Object.values(plan.sections).filter(s=>s.refs.some(r=>r.id===m.ref.id)).forEach(s=>s.needsReview=true);}else{d.relations=d.relations.filter(r=>r.id!==removeId);d.edgeBindings=d.edgeBindings.filter(e=>e.relationId!==removeId);}})){setModal('');setSelected([]);setMode('overview')}}}>确认{modal==='remove-member'?'移出项目':'删除关系'}</button></div>}
  </Modal>}
- {view!=='board'&&<div className="group-list">{data.groups.filter(g=>g.projectId===pid && g.boardId===boardId).map(g=>{const c=data.collections.find(c=>c.id===g.sourceCollectionId);return <div className="row" key={g.id}><span>组：{g.title} · {g.memberRefs.length} 项</span>{c&&c.revision!==g.sourceCollectionRevision&&<><strong>收藏夹已有变更，未同步</strong><button disabled={readonly} onClick={()=>apply(d=>{const a=d.groups.find(x=>x.id===g.id)!;addMembers(d,pid,c.members);a.memberRefs=structuredClone(c.members);a.sourceCollectionRevision=c.revision;})}>确认同步当前成员</button></>}<button disabled={readonly} onClick={()=>apply(d=>{d.groups=d.groups.filter(x=>x.id!==g.id);d.boardNodes.filter(n=>n.groupId===g.id).forEach(n=>n.groupId=null)})}>解组（保留材料）</button></div>})}</div>}
+ {!canvasOrNetwork&&<div className="group-list">{data.groups.filter(g=>g.projectId===pid && g.boardId===boardId).map(g=>{const c=data.collections.find(c=>c.id===g.sourceCollectionId);return <div className="row" key={g.id}><span>组：{g.title} · {g.memberRefs.length} 项</span>{c&&c.revision!==g.sourceCollectionRevision&&<><strong>收藏夹已有变更，未同步</strong><button disabled={readonly} onClick={()=>apply(d=>{const a=d.groups.find(x=>x.id===g.id)!;addMembers(d,pid,c.members);a.memberRefs=structuredClone(c.members);a.sourceCollectionRevision=c.revision;})}>确认同步当前成员</button></>}<button disabled={readonly} onClick={()=>apply(d=>{d.groups=d.groups.filter(x=>x.id!==g.id);d.boardNodes.filter(n=>n.groupId===g.id).forEach(n=>n.groupId=null)})}>解组（保留材料）</button></div>})}</div>}
  </div>;
 }
 function historyReplace(url:string){window.history.replaceState({},'',browserHref(url));}

@@ -1,6 +1,6 @@
 import {isWorkspaceCardTrashed} from './workspace-cards';
 import type {AppData,BoardNode,ObjectRef,SummarySource} from '../contracts/domain';
-import {resourceTitle} from './presentation';
+import {projectRelationLabels,resourceTitle} from './presentation';
 import {freeCardPosition,type BoardRect} from './board-geometry';
 import {childBoardTiles} from './board-layout';
 
@@ -47,10 +47,9 @@ export function composeSummary(data:AppData,projectId:string,sources:SummarySour
   const themes=new Map<string,number[]>();sources.forEach((s,i)=>{if(s.ref.kind==='resource')for(const tag of data.resources.find(r=>r.id===s.ref.id)?.subjects||[]){const ids=themes.get(tag)||[];ids.push(i+1);themes.set(tag,ids);}});
   const shared=[...themes].filter(([,ids])=>ids.length>1);
   const relations=data.relations.filter(r=>r.projectId===projectId&&(!relationIds||relationIds.has(r.id))&&r.state==='confirmed'&&r.type!=='summary_source'&&titles.has(refKey(r.from))&&titles.has(refKey(r.to)));
-  const labels={same_source:'同一来源',compare:'比较',supports:'支持',contradicts:'反驳',background:'背景',hypothesis:'待验证联系',summary_source:'汇总来源'};
   const parts=[focus.trim()?`整理重点：${focus.trim()}`:'材料汇总',shared.length?'共同主题（依据已有标签）\n'+shared.map(([tag,ids])=>`${tag} ${ids.map(i=>`[${i}]`).join(' ')}`).join('\n'):'',
     '材料要点\n'+sources.map((s,i)=>`[${i+1}] ${s.title}\n${sourceBasis[s.basis]}：${s.excerpt||'暂无文字内容，待补充笔记。'}`).join('\n\n'),
-    relations.length?'已记录的关系\n'+relations.map(r=>`[${titles.get(refKey(r.from))}] ${labels[r.type]} [${titles.get(refKey(r.to))}]：${r.rationale}`).join('\n'):'',
+    relations.length?'已记录的关系\n'+relations.map(r=>`[${titles.get(refKey(r.from))}] ${projectRelationLabels[r.type]} [${titles.get(refKey(r.to))}]：${r.rationale}`).join('\n'):'',
     sources.some(s=>s.basis==='metadata'||s.basis==='description')?'阅读范围\n'+sources.flatMap((s,i)=>s.basis==='metadata'?[`[${i+1}] 只有目录，未用于全文分析。`]:s.basis==='description'?[`[${i+1}] 使用已有文字描述，未识别图片或视频画面。`]:[]).join('\n'):''];
   return parts.filter(Boolean).join('\n\n');
 }

@@ -1,3 +1,4 @@
+import {localImageMedia} from './local-images';
 import {Link} from './ui';
 import {useMemo,useState} from 'react';
 import type {DragEvent} from 'react';
@@ -14,7 +15,7 @@ export const materialDragType='application/x-literature-board-material';
 
 export function MaterialImage({resource,diagram}:{resource:Resource;diagram?:ImageContent}) {
   const source=useImageSource(resource.id);
-  const item=featuredMaterial(resource);
+  const item=localImageMedia(resource)||featuredMaterial(resource);
   const src=item?.image || source.url;
   if (!src && diagram && resource.isDemo && resource.access==='demo_readable') {
     return <svg className="board-material-image" viewBox={`0 0 ${diagram.width} ${diagram.height}`}

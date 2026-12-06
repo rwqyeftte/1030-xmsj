@@ -1,0 +1,169 @@
+import localComparisons from '../contracts/local-paper-relations.json';
+import {localPaper} from './local-papers';
+import type {DemoContent, Resource} from '../contracts/domain';
+
+type TextContent = Extract<DemoContent, {kind: 'text'}>;
+
+interface Quotation {
+  paperId: string;
+  paragraphId: string;
+  quote: string;
+  highlights: string[];
+}
+
+export interface LiteratureEvidence extends Quotation {
+  heading: string;
+  page: number;
+  href: string;
+}
+
+interface Comparison {
+  id: string;
+  category: string;
+  label: string;
+  summary: string;
+  explanation: string;
+}
+
+export interface LiteratureEdge extends Comparison {
+  group?: string;
+  direction?: 'cites';
+  from: string;
+  to: string;
+  evidence: [LiteratureEvidence, LiteratureEvidence];
+}
+
+export interface LiteratureGraph {
+  nodes: Resource[];
+  edges: LiteratureEdge[];
+}
+
+const comparisons: (Comparison & {evidence: [Quotation, Quotation]})[] = [
+  {
+    id: 'object', category: '共同对象', label: '包装设计',
+    summary: '朱和平梳理包装设计的历史价值，薛艳敏、武优考察老字号如何借包装叙事。',
+    explanation: '朱和平从历史演变讨论包装设计的价值，薛艳敏、武优把研究范围聚焦到老字号包装如何叙事。',
+    evidence: [
+      {
+        paperId: 'A01', paragraphId: 'A01-p2-intro',
+        quote: '在历史反思的基础上，对包装设计的价值问题展开讨论与研究',
+        highlights: ['历史反思', '包装设计的价值问题']
+      },
+      {
+        paperId: 'A02', paragraphId: 'A02-p1-abstract',
+        quote: '研究叙事学在老字号包装设计上的创新应用。',
+        highlights: ['叙事学', '老字号包装设计']
+      }
+    ]
+  },
+  {
+    id: 'method', category: '方法相近', label: '归纳设计特征',
+    summary: '两篇都从案例中归纳设计特征，一篇看包装叙事，一篇看虚拟展馆交互。',
+    explanation: '两篇都从已有设计中归纳特征。一篇提炼老字号包装的叙事共性，另一篇归纳虚拟博物馆的交互设计原则。',
+    evidence: [
+      {
+        paperId: 'A02', paragraphId: 'A02-p2-features',
+        quote: '本文对现有的案例进行分析提炼，总结得出包装叙事性设计蕴含的共性',
+        highlights: ['分析提炼', '共性']
+      },
+      {
+        paperId: 'A03', paragraphId: 'A03-p1-abstract',
+        quote: '归纳分析国内外的虚拟博物馆展示中交互设计的特征与原则',
+        highlights: ['归纳分析', '特征与原则']
+      }
+    ]
+  },
+  {
+    id: 'theme', category: '主题交集', label: '人机交互',
+    summary: '吕屏等研究观众如何与虚拟展馆交互，徐江把人机交互列为设计研究主题。',
+    explanation: '吕屏等具体研究参观者怎样与虚拟展馆互动。徐江从学科层面把人机交互列为设计研究的八个主题之一。',
+    evidence: [
+      {
+        paperId: 'A03', paragraphId: 'A03-p1-abstract',
+        quote: '针对虚拟现实技术的特点，探讨沉浸式虚拟博物馆在展示过程中的交互设计。',
+        highlights: ['沉浸式虚拟博物馆', '交互设计']
+      },
+      {
+        paperId: 'A04', paragraphId: 'A04-p2-structure',
+        quote: '将设计研究主要主题划分为“设计认知”“设计历史”“设计艺术理论”“设计教育”“设计工程”“人机交互”“人机工程”和“设计管理”8 类',
+        highlights: ['人机交互']
+      }
+    ]
+  }
+];
+
+function resolveEvidence(source: Quotation, texts: Map<string, TextContent>): LiteratureEvidence | undefined {
+  const paragraph = texts.get(source.paperId)?.paragraphs.find(item => item.id === source.paragraphId);
+  if (!paragraph || !paragraph.text.includes(source.quote)) return;
+  if (!('page' in paragraph) || typeof paragraph.page !== 'number' || !Number.isSafeInteger(paragraph.page) || paragraph.page < 1) return;
+  if (!('heading' in paragraph) || typeof paragraph.heading !== 'string') return;
+  const query = new URLSearchParams({view: 'text', paragraphId: paragraph.id});
+  return {...source, page: paragraph.page, heading: paragraph.heading, href: '/resources/' + source.paperId + '/read?' + query};
+}
+
+interface SourceExcerpt {
+  paperId: string;
+  paragraphId?: string;
+  version?: string;
+  page?: number;
+  quote: string;
+  highlights: string[];
+}
+
+interface LocalComparison extends Comparison {
+  group: string;
+  direction?: string;
+  evidence: SourceExcerpt[];
+}
+
+const importedComparisons: LocalComparison[] = localComparisons;
+
+function locateExcerpt(source: SourceExcerpt, eligible: Set<string>, texts: Map<string, TextContent>): LiteratureEvidence | undefined {
+  if (!eligible.has(source.paperId) || !source.quote.trim() || !source.highlights.every(word => source.quote.includes(word))) return;
+  if (source.paragraphId) return resolveEvidence({...source, paragraphId: source.paragraphId}, texts);
+  const paper = localPaper(source.paperId);
+  const page = source.page;
+  if (!paper || paper.version !== source.version || typeof page !== 'number' ||
+      !Number.isSafeInteger(page) || page < 1 || page > paper.pageCount) return;
+  return {
+    paperId: paper.id, paragraphId: 'pdf-page-' + page, page, heading: 'PDF 原文',
+    quote: source.quote, highlights: source.highlights,
+    href: '/resources/' + encodeURIComponent(paper.id) + '/read?view=pdf&page=' + page
+  };
+}
+
+export function buildLiteratureGraph(resources: readonly Resource[], contents: readonly DemoContent[]): LiteratureGraph {
+  const nodes: Resource[] = [];
+  const texts = new Map<string, TextContent>();
+  for (const id of ['A01', 'A02', 'A03', 'A04']) {
+    const paper = resources.find(item => item.id === id);
+    if (!paper || paper.mediaType !== 'paper' || paper.visibility !== 'public' || paper.isDemo ||
+        paper.access !== 'file_available' || paper.provenance.kind !== 'course_catalog') continue;
+    const content = contents.find((c): c is TextContent => c.kind === 'text' && c.resourceId === id &&
+      c.id === paper.contentId && c.versionId === paper.versionId);
+    if (!content?.paragraphs.length) continue;
+    nodes.push(paper);
+    texts.set(id, content);
+  }
+  const edges: LiteratureEdge[] = [];
+  for (const comparison of comparisons) {
+    const left = resolveEvidence(comparison.evidence[0], texts);
+    const right = resolveEvidence(comparison.evidence[1], texts);
+    if (left && right) edges.push({...comparison, group: '课程论文', from: left.paperId, to: right.paperId, evidence: [left, right]});
+  }
+  for (const resource of resources) {
+    const paper = localPaper(resource.id);
+    if (paper && resource.catalogOrigin === 'local_catalog' && resource.versionId === paper.version &&
+      resource.visibility === 'public' && resource.access === 'file_available' && !resource.isDemo) nodes.push(resource);
+  }
+  const eligible = new Set(nodes.map(p => p.id));
+  for (const {id, group, category, label, summary, explanation, direction, evidence} of importedComparisons) {
+    if (evidence.length !== 2) continue;
+    const left = locateExcerpt(evidence[0], eligible, texts);
+    const right = locateExcerpt(evidence[1], eligible, texts);
+    if (!left || !right || left.paperId === right.paperId) continue;
+    edges.push({id, group, category, label, summary, explanation, direction: direction === 'cites' ? 'cites' : undefined,
+      from: left.paperId, to: right.paperId, evidence: [left, right]});
+  }
+  return {nodes, edges};
+}

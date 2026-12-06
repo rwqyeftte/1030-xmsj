@@ -5,6 +5,7 @@ import {boxBetween,clamp} from './image-annotations';
 import type {Point} from './image-annotations';
 import {isValidPdfSelection, selectedPdfText} from './pdf-selection';
 import {renderPdfText} from './pdf-text-layer';
+import {pdfOptions} from './pdf-options';
 import type {PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask} from 'pdfjs-dist';
 
 interface PdfReaderProps {
@@ -110,7 +111,7 @@ export default function PdfReader({file, title, resourceId, initialPage = 1, onP
         ]);
         if (!active) return;
         engine.GlobalWorkerOptions.workerSrc = workerUrl;
-        loading = engine.getDocument({url: file, isEvalSupported: false});
+        loading = engine.getDocument(pdfOptions(file));
         const document = await loading.promise;
         if (active) setPdf(document);
       } catch {
@@ -190,7 +191,7 @@ export default function PdfReader({file, title, resourceId, initialPage = 1, onP
     <div className="pdf-toolbar">
       <div className="pdf-controls">
         <button type="button" disabled={!pdf || !!error} aria-disabled={page <= 1} onClick={() => setPage(Math.max(1, page - 1))}>上一页</button>
-        <span className="pdf-page-number" aria-live="polite">{pdf ? `第 ${page} / ${pdf.numPages} 页` : 'PDF 节选'}</span>
+        <span className="pdf-page-number" aria-live="polite">{pdf ? `第 ${page} / ${pdf.numPages} 页` : 'PDF'}</span>
         <button type="button" disabled={!pdf || !!error} aria-disabled={!pdf || page >= pdf.numPages} onClick={() => pdf && setPage(Math.min(pdf.numPages, page + 1))}>下一页</button>
       </div>
       <div className="pdf-controls">

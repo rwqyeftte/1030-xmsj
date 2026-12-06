@@ -1,7 +1,9 @@
+import {localImageMedia} from './local-images';
+import {localPaper} from './local-papers';
 import type {Resource} from '../contracts/domain';
 import {featuredMaterial,hasStudySource} from './featured';
-import {mediaLabels,resourceDateLabel,resourceTitle} from './presentation';
-import type {SearchEvidence} from './search';
+import {resourceMediaLabel,resourceDateLabel,resourceTitle} from './presentation';
+import {searchHitUrl, type SearchEvidence} from './search';
 import {useApp} from './store';
 import {Link,ResourcePreview} from './ui';
 import './SearchResultCard.css';
@@ -24,26 +26,22 @@ function HitText({text,terms}:{text:string;terms:string[]}) {
 
 export default function SearchResultCard({resource,grid,selected,onSelect,evidence}:Props) {
   const app=useApp();
-  const item=featuredMaterial(resource);
+  const item=localImageMedia(resource)||featuredMaterial(resource);
+  const paper=localPaper(resource.id);
   const title=resourceTitle(resource);
   const path='/resources/'+encodeURIComponent(resource.id);
   const readable=hasStudySource(app.data,resource);
   const collected=app.data.collections.some(c=>c.ownerId===app.data.session.userId&&c.members.some(m=>m.kind==='resource'&&m.id===resource.id));
   const terms=evidence?.terms??[];
   const page=evidence?.page;
-  const target=new URLSearchParams();
-  if(page)target.set('page',String(page));
-  if(evidence?.paragraphId){
-    if(resource.mediaType==='paper')target.set('view','text');
-    target.set('paragraphId',evidence.paragraphId);
-  }
-  const hasLocation=readable&&target.size>0;
-  const readUrl=path+'/read'+(hasLocation?'?'+target:'');
-  const edition=item?.source.pageCount ? item.source.pageCount+' 页节选'
+  const hitUrl=readable ? searchHitUrl(resource,evidence) : undefined;
+  const hasLocation=!!hitUrl;
+  const readUrl=hitUrl || path+'/read';
+  const edition=paper?paper.pageCount+' 页':item?.source.pageCount ? item.source.pageCount+' 页节选'
     :item?.source.durationSec ? item.source.durationSec+' 秒节选' : undefined;
   const access=resource.access==='restricted'?'访问受限':readable?'可精读':'仅目录';
-  const journal=resource.mediaType==='paper'?resource.provenance.sourceLabel.split(' · ')[0]:null;
-  const typeLabel=mediaLabels[resource.mediaType]+'资料';
+  const journal=!paper&&resource.mediaType==='paper'?resource.provenance.sourceLabel.split(' · ')[0]:null;
+  const typeLabel=resourceMediaLabel(resource)+(paper?'':'资料');
   const metadata=[resource.authors?.join('、'),journal||resource.subjects.filter(s=>s!=='演示').join(' / '),
     !journal&&resource.sourceDate?resourceDateLabel(resource):null].filter((v):v is string=>!!v);
   const visibleFields=[title,typeLabel,resource.id,...metadata].map(value=>value.toLowerCase());
@@ -70,7 +68,7 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
       {metadata.length>0&&<p className="search-record-metadata">{metadata.map((value,i)=><span key={i}><HitText text={value} terms={terms}/></span>)}</p>}
       {summary&&<p className="search-record-summary">
         <HitText text={summary} terms={terms}/>
-        {hasLocation&&<Link to={readUrl} data-testid="search-hit-source">{page?'查看节选第 '+page+' 页':'查看原文段落'}</Link>}
+        {hasLocation&&<Link to={readUrl} data-testid="search-hit-source">{page?(paper?'查看原文第 ':'查看节选第 ')+page+' 页':'查看原文段落'}</Link>}
       </p>}
       <div className="search-record-actions">
         <ResourcePreview resource={resource}/>

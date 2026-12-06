@@ -1,6 +1,16 @@
-import type { MediaType, Project, Resource } from '../contracts/domain';
+import {localPaper,localPaperTypes} from './local-papers';
+import type { MediaType, Project, Relation, Resource } from '../contracts/domain';
 
 export const mediaLabels: Record<MediaType,string> = {book:'图书',paper:'论文',article:'文章',image:'图片',video:'视频'};
+
+export const projectRelationLabels:Record<Relation['type'],string>={
+  same_source:'同一来源',compare:'比较',supports:'支持',contradicts:'反驳',background:'背景',hypothesis:'待验证联系',summary_source:'汇总来源',
+};
+
+export function resourceMediaLabel(resource:Resource) {
+  const paper=resource.catalogOrigin==='local_catalog'?localPaper(resource.id):undefined;
+  return paper?localPaperTypes[paper.documentType]:mediaLabels[resource.mediaType];
+}
 
 // Navigation needs a clickable label even when the note itself has no heading.
 export function noteLinkLabel(title:string,preview='') {

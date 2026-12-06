@@ -7,7 +7,7 @@ export type ObjectRef = {kind:'resource'|'note'|'idea'; id:ID; revision?:number}
 export interface Provenance { sourceUrl?:string; rightsLabel?:string; kind:'open_collection'|'course_catalog'|'synthetic'|'user_input'; sourceLabel:string; sourcePage?:number; note?:string }
 export interface Resource {
   id:ID; versionId:ID; title:string; mediaType:MediaType;
-  catalogOrigin:'open_collection'|'center_preview'|'synthetic'|'user_upload'; isDemo:boolean;
+  catalogOrigin:'open_collection'|'center_preview'|'synthetic'|'user_upload'|'local_catalog'; isDemo:boolean;
   visibility:'public'|'private'; ownerId:ID|null;
   access:'file_available'|'metadata_only'|'restricted'|'demo_readable';
   authors:string[]|null; sourceDate:string|null; sourceDateType:'publication'|'object'|'recording'|null;

@@ -3,7 +3,7 @@ import {browserHref,currentLocation,clickedRoute} from './routing';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {SourceAnchor, Resource} from '../contracts/domain';
 import {useApp,uid,addMembers,anchorLabel,download} from './store';
-import {Link,nav,useQuery,useLocation,useDraft,Empty,boardReturnPath,Modal,contextUrl,returnTo} from './ui';
+import {returnPath,Link,nav,useQuery,useLocation,useDraft,Empty,boardReturnPath,Modal,contextUrl,returnTo} from './ui';
 import PdfReader from './PdfReader';
 import {PaperViewSwitch} from './PaperView';
 import {paperParagraphs,paperViewFromQuery,type PaperView} from './paper-text';
@@ -25,7 +25,7 @@ import ComparisonPicker from './ComparisonPicker';
 import {resolveTextAnchor} from './text-anchors';
 import {scrollToTextParagraph} from './reader-navigation';
 
-export function returnPath(fallback:string){const q=new URLSearchParams(currentLocation().search);try{const c=JSON.parse(sessionStorage.getItem('literature-center:ctx:'+q.get('ctx'))||'null');if(c?.pathname?.startsWith('/')&&!c.pathname.startsWith('//'))return c.pathname+(c.search||'');}catch{}return fallback;}
+export {returnPath} from './ui';
 
 export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false,textActionLabel='记笔记',mediaSelection,boardReading,initialPage,initialParagraphId,onPageChange,paperView,onPaperViewChange}:{initialParagraphId?:string|null;paperView?:PaperView;onPaperViewChange?:(mode:PaperView)=>void;initialPage?:number;onPageChange?:(page:number,paragraphId?:string)=>void;resourceId:string;anchorId?:string|null;onAnchor?:(a:SourceAnchor)=>void;onAsk?:(a:SourceAnchor)=>void;compact?:boolean;textActionLabel?:string;mediaSelection?:SourceAnchor|null;boardReading?:{readOnly:boolean;noteIds:string[]}}){
  const {data,review}=useApp(); const r=data.resources.find(x=>x.id===resourceId);const c=data.contents.find(x=>x.resourceId===resourceId && x.id===r?.contentId && x.versionId===r?.versionId);
@@ -34,8 +34,9 @@ export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false
  const target=data.anchors.find(x=>x.id===anchorId);
  const pdfTarget=document&&target?.kind==='pdf'&&target.resourceId===resourceId&&target.resourceVersionId===r?.versionId&&Number.isSafeInteger(target.page)&&target.page>=1&&target.page<=document.source.pageCount!&&(!target.selection||isValidPdfSelection(target.selection)) ? target : null;
  const mode=paperView??localPaperView;
- const showPdf=!!document && (r?.mediaType!=='paper'||mode==='pdf');
- const showTranscript=r?.mediaType==='paper'&&!showPdf;
+ const paperTranscript=r?.mediaType==='paper' && c?.kind==='text';
+ const showPdf=!!document && (!paperTranscript||mode==='pdf');
+ const showTranscript=paperTranscript&&!showPdf;
  const recordTarget=target?.kind==='record'&&target.resourceId===r?.id&&target.resourceVersionId===r.versionId&&!review.includes('anchor-invalid')&&!review.includes('source-missing');
  const valid=!!pdfTarget||recordTarget||!!r&&!!c&&target?.kind!=='pdf'&&target?.resourceId===r.id&&target?.resourceVersionId===r.versionId&&!review.includes('anchor-invalid')&&!review.includes('source-missing')&&(target.kind==='text'?c.kind==='text'&&!!resolveTextAnchor(c.paragraphs,target):target.kind==='image'?c.kind==='image'&&target.x>=0&&target.y>=0&&target.width>0&&target.height>0&&target.x+target.width<=1&&target.y+target.height<=1:target.kind==='video'?c.kind==='video_timeline'&&validVideoAnchor(target,c.durationSec):true);
  const imageSource=useImageSource(resourceId);
@@ -52,7 +53,7 @@ export function ResourceViewer({resourceId,anchorId,onAnchor,onAsk,compact=false
  },[resourceId,anchorId,mode,initialParagraphId]);
  useEffect(()=>{if(!valid)setSelection(null);if(valid&&target){if(target.kind==='text')setPos(p=>({...p,paragraphId:target.paragraphId}));if(target.kind==='image')setPos(p=>({...p,x:target.x,y:target.y,width:target.width,height:target.height}));if(target.kind==='video')setPos(p=>({...p,startSec:target.startSec,endSec:target.endSec}));setSelection(target);onAnchor?.(target);}},[anchorId,resourceId]);
  if(!r||r.visibility==='private'&&r.ownerId!==data.session.userId)return <Empty title="资料不存在或无权访问"><Link to="/search">返回公开检索</Link></Empty>;
- const switchView=r.mediaType==='paper'?<PaperViewSwitch view={mode} onChange={view=>{setLocalPaperView(view);onPaperViewChange?.(view);}}/>:null;
+ const switchView=paperTranscript?<PaperViewSwitch view={mode} onChange={view=>{setLocalPaperView(view);onPaperViewChange?.(view);}}/>:null;
  const active=boardReading?mediaSelection:mediaSelection??selection??target;
  const selectedText=mediaSelection?.kind==='text'&&mediaSelection.resourceId===r.id&&mediaSelection.resourceVersionId===r.versionId
    ? mediaSelection : boardReading?null:selection?.kind==='text'?selection:valid&&target?.kind==='text'?target:null;
@@ -139,7 +140,7 @@ function StandardReaderTools({resourceId,projectId,anchor,asked,pdfPage,onMediaS
   onMediaSelect?.(noteSource);
   setTab('note');
  }
- return <div className="reader-tools"><div className="tabs">{[['note','笔记'],['source','来源'],['ai','AI 辅助']].map(([v,l])=><button key={v} aria-pressed={tab===v} className={tab===v?'active':''} onClick={()=>setTab(v)}>{l}</button>)}</div>{tab==='note'?<div className="stack" data-testid="note-editor"><h3>记录研究观察</h3><p className="muted">归属：{(data.projects.find(p=>p.id===projectId)?projectTitle(data.projects.find(p=>p.id===projectId)!):'个人笔记')}</p><div className={'source-block '+(!a&&r?.mediaType!=='article'&&!document?'source-block-empty-media':'')}>{a?<><strong>已选择来源 · {anchorLabel(a)}</strong><p className="selected-source-quote">{a.kind==='text'?a.quote:a.kind==='pdf'?(a.selection?.quote??(a.selection?'原页选段':r?.title)):'区域／时间范围已记录'}</p>{a.kind==='pdf'&&a.selection&&<PdfSourceExcerpt resource={r} anchor={a}/>}<small>{a.resourceId} · {a.resourceVersionId}</small></>:<p>{r?.mediaType==='paper'?'在正文中选中文字，或在 PDF 原页框选段落，再记笔记。':document?'在 PDF 上选中文字或框选一段原页，即可将笔记关联到这一处。':'在正文中选中文字并点击“记笔记”，即可关联原文；也可直接记录独立想法。'}</p>}</div><label>笔记标题（可选）<input aria-label="笔记标题" value={draft.title} onChange={e=>setDraft(d=>({...d,title:e.target.value}))}/></label><label>内容性质<select value={draft.type} onChange={e=>setDraft(d=>({...d,type:e.target.value}))}><option value="excerpt">摘录</option><option value="observation">观察</option><option value="interpretation">解释</option><option value="independent">独立想法</option></select></label><label>我的观察与解释<textarea ref={noteBody} aria-label="我的观察与解释" rows={7} value={draft.body} onChange={e=>setDraft(d=>({...d,body:e.target.value}))}/></label>{draft.body&&!savedHere&&<small>草稿待保存{draft.ai?' · 含已采纳的 AI 回答':''}</small>}{readonly&&<p>项目已归档，不能在此创建笔记。</p>}{error&&<p className="error">{error} · 草稿仍保留</p>}<button className="primary" disabled={readonly||!!savedHere} onClick={save}>{savedHere?'笔记已保存':'保存笔记'}</button>
+ return <div className="reader-tools"><div className="tabs">{[['note','笔记'],['source','来源'],...(r?.catalogOrigin==='local_catalog'?[]:[['ai','AI 辅助']])].map(([v,l])=><button key={v} aria-pressed={tab===v} className={tab===v?'active':''} onClick={()=>setTab(v)}>{l}</button>)}</div>{tab==='note'?<div className="stack" data-testid="note-editor"><h3>记录研究观察</h3><p className="muted">归属：{(data.projects.find(p=>p.id===projectId)?projectTitle(data.projects.find(p=>p.id===projectId)!):'个人笔记')}</p><div className={'source-block '+(!a&&r?.mediaType!=='article'&&!document?'source-block-empty-media':'')}>{a?<><strong>已选择来源 · {anchorLabel(a)}</strong><p className="selected-source-quote">{a.kind==='text'?a.quote:a.kind==='pdf'?(a.selection?.quote??(a.selection?'原页选段':r?.title)):'区域／时间范围已记录'}</p>{a.kind==='pdf'&&a.selection&&<PdfSourceExcerpt resource={r} anchor={a}/>}<small>{a.resourceId} · {a.resourceVersionId}</small></>:<p>{r?.mediaType==='paper'&&r.catalogOrigin!=='local_catalog'?'在正文中选中文字，或在 PDF 原页框选段落，再记笔记。':document?'在 PDF 上选中文字或框选一段原页，即可将笔记关联到这一处。':'在正文中选中文字并点击“记笔记”，即可关联原文；也可直接记录独立想法。'}</p>}</div><label>笔记标题（可选）<input aria-label="笔记标题" value={draft.title} onChange={e=>setDraft(d=>({...d,title:e.target.value}))}/></label><label>内容性质<select value={draft.type} onChange={e=>setDraft(d=>({...d,type:e.target.value}))}><option value="excerpt">摘录</option><option value="observation">观察</option><option value="interpretation">解释</option><option value="independent">独立想法</option></select></label><label>我的观察与解释<textarea ref={noteBody} aria-label="我的观察与解释" rows={7} value={draft.body} onChange={e=>setDraft(d=>({...d,body:e.target.value}))}/></label>{draft.body&&!savedHere&&<small>草稿待保存{draft.ai?' · 含已采纳的 AI 回答':''}</small>}{readonly&&<p>项目已归档，不能在此创建笔记。</p>}{error&&<p className="error">{error} · 草稿仍保留</p>}<button className="primary" disabled={readonly||!!savedHere} onClick={save}>{savedHere?'笔记已保存':'保存笔记'}</button>
  {a&&r&&a.resourceId===r.id&&a.resourceVersionId===r.versionId&&<ReadingCanvasAction resource={r} projectId={projectId} anchor={a} draft={draft} noteId={savedHere||undefined} onPlaced={markSaved}/>}
  <details className="note-more-actions"><summary>更多笔记操作</summary><p className="muted">将当前标题、笔记内容和所选原文下载为 JSON 文件，供临时留存。要收进个人笔记，请点击“保存笔记”。</p><button onClick={()=>download('笔记草稿备份.json',JSON.stringify({...draft,anchor:a},null,2),'application/json;charset=utf-8')}>下载草稿备份（JSON）</button></details>{savedHere&&<div className="notice">已保存。<Link to={'/me/notes/'+savedHere+(projectId?'?projectId='+projectId:'')}>打开笔记与来源 →</Link></div>}</div>:tab==='source'?<div className="stack"><h3>来源与处理</h3><p>{r?.provenance.sourceLabel}</p><p>版本：{r?.versionId}</p><p>{r?.availabilityNote}</p><Link to={detailUrl??('/resources/'+resourceId)} preserveContext={!detailUrl}>查看来源详情</Link></div>:null}
   {r&&(openedChat||tab==='ai')&&<div ref={chatPanel} hidden={tab!=='ai'}><ReaderChat resource={r} anchor={asked??a} page={currentPage} onAccept={readonly?undefined:acceptAnswer}/></div>}
@@ -157,7 +158,7 @@ export default function Reader(){
  const document=coursePdf(r);
  const requested=Number(q.get('page'));
  const noteSource=data.anchors.find(a=>a.id===q.get('anchorId')&&a.resourceId===id&&a.resourceVersionId===r?.versionId);
- const paperView:PaperView=noteSource?.kind==='pdf'?'pdf':noteSource?.kind==='text'?'text':paperViewFromQuery(q);
+ const paperView:PaperView=r?.catalogOrigin==='local_catalog'||noteSource?.kind==='pdf'?'pdf':noteSource?.kind==='text'?'text':paperViewFromQuery(q);
  const mediaCourse=!!r&&!!featuredMaterial(r);
  const sourcePage=noteSource?.kind==='pdf'&&noteSource.page>=1&&noteSource.page<=(document?.source.pageCount??0)?noteSource.page:1;
  const currentPage=document&&Number.isSafeInteger(requested)&&requested>0?Math.min(requested,document.source.pageCount!):sourcePage;
@@ -193,7 +194,7 @@ export default function Reader(){
  if(!r||r.visibility==='private'&&r.ownerId!==data.session.userId)return <Empty title="资料不存在或无权访问"><Link to="/search">返回公开检索</Link></Empty>;
  return <div className="reader-page">
   <div className="reader-heading">
-   <div className="reader-document-heading">{mediaCourse?<div className="pdf-study-return">
+   <div className="reader-document-heading">{mediaCourse||r.catalogOrigin==='local_catalog'?<div className="pdf-study-return">
       {!fromDetail&&<Link to={origin.pathname+origin.search} preserveContext={false} onClick={e=>restoreOrigin(e,origin.pathname+origin.search)}>← 返回来源页面</Link>}
       <Link to={detailUrl} preserveContext={false} onClick={fromDetail?e=>restoreOrigin(e,detailUrl):undefined}>{fromDetail?'← ':''}返回资料详情</Link>
     </div>:<Link to={returnPath(projectId?'/me/projects/'+projectId+'/archive?mode=deep':'/resources/'+id)}>← 返回原位置</Link>}<h1>{resourceTitle(r)}</h1><p className="muted">{r.mediaType==='image'?'图片批注':r.mediaType==='video'?'视频阅读':document?'文献精读':'统一深度阅读器'} · {projectId&&data.projects.find(p=>p.id===projectId)?projectTitle(data.projects.find(p=>p.id===projectId)!):'公开资料阅读'}</p></div>
@@ -201,7 +202,7 @@ export default function Reader(){
   </div>
   <div className="reader-layout">
    <ResourceViewer key={id} paperView={r.mediaType==='paper'?paperView:undefined} onPaperViewChange={rememberPaperView} initialPage={document&&(q.has('page')||noteSource?.kind==='pdf')?currentPage:undefined} initialParagraphId={q.get('paragraphId')} onPageChange={document?rememberPage:undefined} resourceId={id} anchorId={q.get('anchorId')} onAnchor={selectNote} onAsk={mediaCourse&&!review?setAsked:undefined} mediaSelection={asked??anchor}/>
-   <aside data-testid="context-panel" aria-label="阅读笔记与辅助工具"><ReaderTools key={id} detailUrl={mediaCourse?detailUrl:undefined} pdfPage={document?currentPage:undefined} resourceId={id} projectId={projectId} anchor={anchor} asked={asked} onMediaSelect={selectNote}/></aside>
+   <aside data-testid="context-panel" aria-label="阅读笔记与辅助工具"><ReaderTools key={id} detailUrl={mediaCourse||r.catalogOrigin==='local_catalog'?detailUrl:undefined} pdfPage={document?currentPage:undefined} resourceId={id} projectId={projectId} anchor={anchor} asked={asked} onMediaSelect={selectNote}/></aside>
   </div>
  </div>;
 }

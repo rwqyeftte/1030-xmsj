@@ -7,6 +7,8 @@ import React, {createContext, useContext, useEffect, useMemo, useRef, useState} 
 import seed from '../contracts/fixtures.json';
 import {paperParagraphs} from './paper-text';
 import {hasStudySource, withCourseFiles} from './featured';
+import {withLocalPapers} from './local-papers';
+import {withLocalImages} from './local-images';
 import {retireOpenCollection} from './open-collection';
 import cases from '../contracts/review_cases.json';
 import type {AppData, ObjectRef, SourceAnchor} from '../contracts/domain';
@@ -125,8 +127,9 @@ function syncEditedNotes(before:AppData,after:AppData) {
 export function commitData(before:AppData,recipe:(draft:AppData)=>void,persist:(serialized:string)=>void):AppData {
   const draft=structuredClone(before);recipe(draft);syncEditedNotes(before,draft);guardArchived(before,draft);persist(JSON.stringify(draft));return draft;
 }
+type PlacementBoard={projectId:string;boardId:string};
 type CanvasDestination={makeNoteRef:(data:AppData,projectId:string)=>ObjectRef;onPlaced:(projectId:string,ref:ObjectRef)=>void};
-type Ctx={commitBoard:(projectId:string,boardId:string|undefined,recipe:Parameters<BoardCommit>[0],message?:string)=>boolean; boardSteps:(projectId:string,boardId?:string)=>{undo:number;redo:number}; replayBoard:(projectId:string,boardId:string|undefined,redo:boolean)=>boolean; chooseCanvasProject:(destination:CanvasDestination)=>void;data:AppData;commit:(recipe:(draft:AppData)=>void,message?:string)=>boolean;status:string;error:string;notify:(msg:string)=>void;requireLogin:(action:()=>void)=>void;openProjectPicker:(refs:ObjectRef[])=>void;saveResource:(id:string)=>void;openCollectionPicker:(refs:ObjectRef[])=>void;review:string;reviewId:string;reviewState:string;reset:()=>void};
+type Ctx={commitBoard:(projectId:string,boardId:string|undefined,recipe:Parameters<BoardCommit>[0],message?:string)=>boolean; boardSteps:(projectId:string,boardId?:string)=>{undo:number;redo:number}; replayBoard:(projectId:string,boardId:string|undefined,redo:boolean)=>boolean; chooseCanvasProject:(destination:CanvasDestination)=>void;data:AppData;commit:(recipe:(draft:AppData)=>void,message?:string)=>boolean;status:string;error:string;notify:(msg:string)=>void;requireLogin:(action:()=>void)=>void;openProjectPicker:(refs:ObjectRef[],placementBoard?:PlacementBoard)=>void;saveResource:(id:string)=>void;openCollectionPicker:(refs:ObjectRef[])=>void;review:string;reviewId:string;reviewState:string;reset:()=>void};
 function createAppContext() {
   if(!import.meta.env?.DEV)return createContext<Ctx|null>(null);
   // Vite can load the store again under a new URL after the provider mounts.
@@ -143,7 +146,7 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   const [data,setData]=useState<AppData>(()=>load(initialReview));const current=useRef(data);current.current=data;
   const [status,setStatus]=useState('idle');const [error,setError]=useState('');const [notice,setNotice]=useState('');
   const [login,setLogin]=useState(false);const pending=useRef<null|(()=>void)>(null);
-  const [picker,setPicker]=useState<{type:'project'|'collection';refs:ObjectRef[];canvas?:CanvasDestination}|null>(null);
+  const [picker,setPicker]=useState<{type:'project'|'collection';refs:ObjectRef[];canvas?:CanvasDestination;placementBoard?:PlacementBoard}|null>(null);
   const [target,setTarget]=useState('');const [newName,setNewName]=useState('');const [alsoPlace,setAlsoPlace]=useState(false);const [localError,setLocalError]=useState('');
   const serialized=useRef('');
   const boardHistory=useRef(new BoardHistory());
@@ -151,11 +154,11 @@ export function AppProvider({children}:{children:React.ReactNode}) {
     try {const store=id?sessionStorage:localStorage;const raw=store.getItem(id?`${STORAGE_KEY}:review:${id}`:STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed.schemaVersion===1&&Array.isArray(parsed.resources)){
       if(id)return upgradeWhiteboardLayout(parsed);
       const next=upgradeWhiteboardLayout(retireOpenCollection(upgradeDemoReadingExample(upgradeDemoSearchExample(parsed))));
-      if(next!==parsed){try{store.setItem(STORAGE_KEY,JSON.stringify(next));}catch{return next;}}
-      return next;
+      if(next!==parsed){try{store.setItem(STORAGE_KEY,JSON.stringify(next));}catch{/* Keep the readable snapshot in memory. */}}
+      return withLocalImages(withLocalPapers(next));
     }}}
     catch{/* A readable seed remains available when browser storage is disabled. A write reports the error. */}
-    return id?makeReviewData(id):structuredClone(seed) as AppData;
+    return id?makeReviewData(id):withLocalImages(withLocalPapers(structuredClone(seed) as AppData));
   }
   useEffect(()=>{serialized.current=JSON.stringify(data);},[data]);
   useEffect(()=>{const fn=()=>{const id=new URLSearchParams(currentLocation().search).get('review')||'';setReviewId(prev=>{if(prev!==id){const next=load(id);current.current=next;setData(next);setError('');setStatus('idle');setPicker(null);setLogin(false);}return id;});};window.addEventListener('popstate',fn);window.addEventListener('hashchange',fn);return()=>{window.removeEventListener('popstate',fn);window.removeEventListener('hashchange',fn);};},[]);
@@ -193,22 +196,24 @@ export function AppProvider({children}:{children:React.ReactNode}) {
     },message));
   }
   const requireLogin=(action:()=>void)=>{if(current.current.session.userId)action();else{pending.current=action;setLogin(true);}};
-  const openPicker=(type:'project'|'collection',refs:ObjectRef[],canvas?:CanvasDestination)=>requireLogin(()=>{
+  const openPicker=(type:'project'|'collection',refs:ObjectRef[],canvas?:CanvasDestination,placementBoard?:PlacementBoard)=>requireLogin(()=>{
     const d=current.current;
     const qs=new URLSearchParams(currentLocation().search);
-    const requested=canvas?null:qs.get('targetProjectId')||qs.get('projectId');
+    const requested=canvas?null:placementBoard?.projectId||qs.get('targetProjectId')||qs.get('projectId');
     const projects=d.projects.filter(p=>p.ownerId===d.session.userId&&p.status==='active');
     const initialTarget=type==='collection'?d.collections.find(c=>c.ownerId===d.session.userId):
       requested?projects.find(p=>p.id===requested):projects[0];
-    setPicker({type,refs,canvas});
+    setPicker({type,refs,canvas,placementBoard});
     setTarget(initialTarget?.id||'');
     setNewName('');setAlsoPlace(false);setLocalError('');
   });
   const saveResource=(id:string)=>requireLogin(()=>commit(d=>{if(!canRead(d,{kind:'resource',id}))throw new Error('资料不可访问。');if(!d.personalSaves.some(s=>s.userId===d.session.userId&&s.resourceId===id))d.personalSaves.push({userId:d.session.userId!,resourceId:id,savedAt:new Date().toISOString()});},'已保存到我的资料。'));
   const reset=async()=>{
     if(!window.confirm('重置本应用演示资料、笔记、项目和草稿？只清理文献研究中心的存储，不影响其他网站和原始任务文件。'))return;
-    try {await new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase('literature-center-imports-v1');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('本地文件仓库重置失败'));req.onblocked=()=>reject(new Error('本地文件仓库仍被其他标签页使用，请关闭其他标签页后重试。'));});for(const storage of [localStorage,sessionStorage]){Object.keys(storage).filter(k=>k.startsWith('literature-center:')).forEach(k=>storage.removeItem(k));}const next=reviewId?makeReviewData(reviewId):structuredClone(seed) as AppData;boardHistory.current.clear();current.current=next;setData(next);setStatus('idle');setError('');setNotice('已重置本应用演示数据。');}catch(e){setError(String(e));}
+    try {await new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase('literature-center-imports-v1');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('本地文件仓库重置失败'));req.onblocked=()=>reject(new Error('本地文件仓库仍被其他标签页使用，请关闭其他标签页后重试。'));});for(const storage of [localStorage,sessionStorage]){Object.keys(storage).filter(k=>k.startsWith('literature-center:')).forEach(k=>storage.removeItem(k));}const next=load(reviewId);boardHistory.current.clear();current.current=next;setData(next);setStatus('idle');setError('');setNotice('已重置本应用演示数据。');}catch(e){setError(String(e));}
   };
+  const placementBoardId=picker?.placementBoard?.projectId===target?picker?.placementBoard?.boardId:undefined;
+  const placementBoardName=placementBoardId&&data.whiteboards?.find(board=>board.projectId===target&&board.id===placementBoardId)?.title;
   const confirmPicker=()=>{
     if(!picker)return;if(!target&&!newName.trim()){setLocalError('请选择目标或输入新名称。');return;}
     let pid=target;let added=0;let existing=0;
@@ -217,7 +222,7 @@ export function AppProvider({children}:{children:React.ReactNode}) {
     const ok=commit(d=>{
       if(newName.trim()) {pid=uid(picker.type);if(picker.type==='project'){d.projects.push({id:pid,ownerId:d.session.userId!,title:newName.trim(),question:'',status:'active',updatedAt:new Date().toISOString(),isDemo:true});d.boardViews.push({projectId:pid,x:0,y:0,zoom:1,selectedNodeIds:[],mode:'overview',view:'board'});}else d.collections.push({id:pid,ownerId:d.session.userId!,title:newName.trim(),description:'',members:[],revision:1});}
       if(picker.canvas) placement=placeNode(d,pid,picker.canvas.makeNoteRef(d,pid));
-      else if(picker.type==='project') {existing=picker.refs.filter(ref=>d.projectMembers.some(m=>m.projectId===pid&&m.ref.id===ref.id&&m.ref.kind===ref.kind)).length;addMembers(d,pid,picker.refs);if(alsoPlace)picker.refs.forEach(ref=>placeNode(d,pid,ref));}
+      else if(picker.type==='project') {existing=picker.refs.filter(ref=>d.projectMembers.some(m=>m.projectId===pid&&m.ref.id===ref.id&&m.ref.kind===ref.kind)).length;addMembers(d,pid,picker.refs);if(alsoPlace)picker.refs.forEach(ref=>placeNode(d,pid,ref,placementBoardId));}
       else {
         const collection=requireCollection(d,pid);
         for(const ref of picker.refs){
@@ -229,12 +234,12 @@ export function AppProvider({children}:{children:React.ReactNode}) {
       }
       added=picker.refs.length-existing;
     });
-    if(ok && picker.type==='project' && (picker.canvas||alsoPlace))boardHistory.current.record(historyKey(pid),before,current.current);
+    if(ok && picker.type==='project' && (picker.canvas||alsoPlace))boardHistory.current.record(historyKey(pid,placementBoardId),before,current.current);
     if(ok&&picker.canvas&&placement){setNotice('卡片已放到项目画布');picker.canvas.onPlaced(pid,placement.ref);setPicker(null);return;}
     if(ok){setNotice(`${picker.type==='project'?'项目':'收藏夹'}：新增 ${added} 项，已有 ${existing} 项。${picker.type==='project'&&!alsoPlace?'资料已进入项目文件，尚未新增画布摆放。':''}`);setPicker(null);}
   };
   const displayedData=useMemo(()=>reviewId?data:withCourseFiles(data),[data,reviewId]);
-  const value:Ctx={commitBoard,boardSteps,replayBoard,chooseCanvasProject:destination=>openPicker('project',[],destination),data:displayedData,commit,status,error,notify:setNotice,requireLogin,openProjectPicker:refs=>openPicker('project',refs),saveResource,openCollectionPicker:refs=>openPicker('collection',refs),review:reviewId,reviewId,reviewState:review,reset};
+  const value:Ctx={commitBoard,boardSteps,replayBoard,chooseCanvasProject:destination=>openPicker('project',[],destination),data:displayedData,commit,status,error,notify:setNotice,requireLogin,openProjectPicker:(refs,board)=>openPicker('project',refs,undefined,board),saveResource,openCollectionPicker:refs=>openPicker('collection',refs),review:reviewId,reviewId,reviewState:review,reset};
   return <Context.Provider value={value}>{children}
     {reviewId&&!cases.cases.some(c=>c.id===reviewId)&&<div className="notice" role="alert">无法识别评审状态“{reviewId}”。当前使用隔离演示数据，不影响默认保存。<Link to="/__review">返回评审目录选择有效状态</Link></div>}
     {notice&&<div className="app-toast" role="status"><span>{notice}</span><button aria-label="关闭反馈" onClick={()=>setNotice('')}>×</button></div>}
@@ -245,7 +250,7 @@ export function AppProvider({children}:{children:React.ReactNode}) {
         {!picker.canvas&&<p>选中 {picker.refs.length} 项。引用原记录，不复制原件。{picker.type==='project'?'默认仅加入项目文件栏。':''}</p>}
         <label>选择{picker.type==='project'?'项目':'收藏夹'}<select value={target} onChange={e=>{setTarget(e.target.value);setNewName('');}}><option value="">请选择</option>{picker.type==='project'?data.projects.filter(p=>p.ownerId===data.session.userId&&(!picker.canvas||p.status==='active')).map(p=><option key={p.id} value={p.id} disabled={p.status==='archived'}>{projectTitle(p)}{p.status==='archived'?'（归档只读）':''}</option>):data.collections.filter(c=>c.ownerId===data.session.userId).map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
         <label>或新建{picker.type==='project'?'项目':'收藏夹'}<input value={newName} onChange={e=>{setNewName(e.target.value);if(e.target.value)setTarget('');}} placeholder={picker.canvas?'输入新项目名称':'名称（必填）'}/></label>
-        {picker.type==='project'&&!picker.canvas&&<label className="check"><input type="checkbox" checked={alsoPlace} onChange={e=>setAlsoPlace(e.target.checked)}/>同时放到工作版（可选）</label>}
+        {picker.type==='project'&&!picker.canvas&&<label className="check"><input type="checkbox" checked={alsoPlace} onChange={e=>setAlsoPlace(e.target.checked)}/>同时放到{placementBoardName?'「'+placementBoardName+'」':'工作版'}（可选）</label>}
         {!picker.canvas&&<div className="picker-summary">{picker.refs.map(ref=>{const resource=ref.kind==='resource'?displayedData.resources.find(r=>r.id===ref.id):undefined;const r=ref.kind==='resource'?resource:displayedData.notes.find(n=>n.id===ref.id);const exists=picker.type==='project'?data.projectMembers.some(m=>m.projectId===target&&m.ref.id===ref.id&&m.ref.kind===ref.kind):data.collections.find(c=>c.id===target&&c.ownerId===data.session.userId)?.members.some(m=>m.id===ref.id&&m.kind===ref.kind);return <p key={`${ref.kind}:${ref.id}`}>{r?resourceTitle(r):ref.id} <span className="badge">{exists?'已存在，不重复添加':ref.kind==='resource'&&!hasStudySource(displayedData, resource)?'新增目录引用':'新增引用'}</span></p>;})}</div>}
         {localError&&<p role="alert">{localError}</p>}{error&&<p role="alert">{error}</p>}
         <div className="actions"><button onClick={()=>setPicker(null)}>取消</button><button className="primary" onClick={confirmPicker}>{picker.canvas?'放入画布':'确认加入'}</button></div>

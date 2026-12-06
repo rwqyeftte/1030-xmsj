@@ -1,8 +1,9 @@
 import {browserHref} from './routing';
-import React,{lazy,Suspense,useState} from 'react';
+import {legacyProjectNetworkUrl,literatureGraphUrl} from './workbench-navigation';
+import React,{lazy,Suspense,useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AppProvider,useApp} from './store';
-import {Link,useLocation,Empty,Modal} from './ui';
+import {Link,useLocation,Empty,Modal,nav,returnPath} from './ui';
 import Discovery from './Discovery';
 import Personal,{WorkbenchLibrary} from './Personal';
 import Reader,{Compare} from './Reader';
@@ -33,6 +34,12 @@ function App(){
   const loc=useLocation();
   const {data,commit,requireLogin,error,review,reviewState}=useApp();
   const path=loc.pathname;
+  const origin=path===literatureGraphUrl?new URL(returnPath('/'),window.location.origin).pathname:undefined;
+  const boardNetwork=legacyProjectNetworkUrl(path,loc.search,origin);
+  useEffect(()=>{
+    if(boardNetwork)nav(boardNetwork,{replace:true,preserveScroll:true});
+  },[boardNetwork]);
+  if(boardNetwork)return null;
   let pageId='';if(path==='/')pageId='P01';
   else if(path==='/search')pageId='P02';
   else if(path==='/search/results')pageId='P03';
@@ -45,16 +52,17 @@ function App(){
   else if(path==='/me/library')pageId='P10';
   else if(path==='/me/notes')pageId='P11';
   else if(path.startsWith('/me/notes/'))pageId='P12';
+  else if(path===literatureGraphUrl)pageId='literature';
   else if(path==='/me/projects')pageId='P13';
   else if(/^\/me\/projects\/[^/]+\/archive$/.test(path))pageId='P14';
   else if(/^\/me\/projects\/[^/]+\/plan$/.test(path))pageId='P15';
   else if(path.startsWith('/me/workspace/'))pageId='workspace';
   else if(path==='/me/import')pageId='P16';
   const needsLogin=path.startsWith('/me/');
-  const workbenchIndex=pageId==='P13'||pageId==='P10';
+  const workbenchIndex=pageId==='P13'||pageId==='P10'||pageId==='literature';
   const desk=!!data.session.userId&&(workbenchIndex||['P14','P15','workspace'].includes(pageId));
   const showSiteNav=!desk||workbenchIndex;
-  const content=path==='/__review'?<Review/>:needsLogin&&!data.session.userId?<Empty title="进入你的研究空间"><p>此处使用本地演示身份，不需要真实账号或密码。登录后继续打开当前页面。</p><button className="primary" onClick={()=>requireLogin(()=>{})}>本地演示登录并继续</button><Link to="/search">继续公开检索</Link></Empty>:['P01','P02','P03','P04','P05','P06','P07'].includes(pageId)?<Discovery pageId={pageId}/>:pageId==='P08'?<Reader/>:pageId==='P09'?<Compare/>:pageId==='P14'?<Board/>:pageId==='P10'?<WorkbenchLibrary/>:pageId==='workspace'||pageId==='P13'?null:pageId?<Personal pageId={pageId}/>:<Empty title="页面未找到"><Link to="/">返回首页</Link></Empty>;
+  const content=path==='/__review'?<Review/>:needsLogin&&!data.session.userId?<Empty title="进入你的研究空间"><p>此处使用本地演示身份，不需要真实账号或密码。登录后继续打开当前页面。</p><button className="primary" onClick={()=>requireLogin(()=>{})}>本地演示登录并继续</button><Link to="/search">继续公开检索</Link></Empty>:['P01','P02','P03','P04','P05','P06','P07'].includes(pageId)?<Discovery pageId={pageId}/>:pageId==='P08'?<Reader/>:pageId==='P09'?<Compare/>:pageId==='P14'?<Board/>:pageId==='P10'?<WorkbenchLibrary/>:pageId==='workspace'||pageId==='P13'||pageId==='literature'?null:pageId?<Personal pageId={pageId}/>:<Empty title="页面未找到"><Link to="/">返回首页</Link></Empty>;
   const page=<React.Fragment key={pageId+':'+path+':'+review}>{content}</React.Fragment>;
   return <>
     {showSiteNav&&<SiteHeader path={path}/>}
