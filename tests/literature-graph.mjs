@@ -261,8 +261,8 @@ async function projectNetworks(page,base) {
   const canvas = page.getByTestId('board-canvas');
   const selected = page.getByTestId('board-node-node-1');
   const transform = () => canvas.locator('.board-space').evaluate(el=>el.style.transform);
-  const workbench = page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true});
-  await page.getByRole('navigation',{name:'工作台视图'}).getByRole('link',{name:'我的白板'}).click();
+  const workbench = page.getByTestId('global-nav').getByRole('link',{name:'研究空间',exact:true});
+  await page.getByRole('navigation',{name:'研究空间视图'}).getByRole('link',{name:'我的白板'}).click();
   await page.getByRole('link',{name,exact:true}).click();
   await checkBoardView(page,project,name,'board');
   await selected.getByRole('heading').click();
@@ -337,8 +337,8 @@ export async function literatureGraphJourney(browser,base) {
   for (const p of [page,phone]) p.on('pageerror',e => errors.push(e.message));
   try {
     await page.goto(base + '/');
-    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
-    await page.getByRole('navigation',{name:'工作台视图'}).getByRole('link',{name:'主题文献关联图',exact:true}).click();
+    await page.getByTestId('global-nav').getByRole('link',{name:'研究空间',exact:true}).click();
+    await page.getByRole('navigation',{name:'研究空间视图'}).getByRole('link',{name:'主题文献关联图',exact:true}).click();
     await expect(page).toHaveURL(/\/me\/literature/);
     const graph = page.getByTestId('literature-graph');
     await expect(graph.locator('.lit-header p')).toContainText((4 + localPapers.length) + ' 篇文献');
@@ -478,7 +478,7 @@ export async function literatureGraphJourney(browser,base) {
     await clickLine(phone,'object',true);
     await checkEvidence(phone,comparisons[1]);
     await addToProject(phone,['A01','A02']);
-    await phone.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
+    await phone.getByTestId('global-nav').getByRole('link',{name:'研究空间',exact:true}).click();
     await phone.getByRole('link',{name:'对读验收',exact:true}).click();
     const newProjectId=phone.url().split('/projects/')[1].split('/')[0];
     await boardViewLink(phone,'项目关系网').tap();

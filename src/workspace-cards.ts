@@ -54,7 +54,7 @@ export function workspaceCards(data:AppData,scope:'active'|'trash'='active'):Wor
 
 export function newWorkspaceNote(data:AppData,id:string,date:string,title:string,body:string,journalDate?:string):ObjectRef {
   const owner=data.session.userId;
-  if(!owner)throw Error('请先登录工作台');
+  if(!owner)throw Error('请先登录研究空间');
   if(journalDate) {
     const existing=data.notes.find(n=>n.ownerId===owner&&n.journalDate===journalDate);
     if(existing?.trashedAt)throw Error('请先恢复这一天的日记。');

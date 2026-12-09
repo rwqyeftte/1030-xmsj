@@ -7,14 +7,14 @@
   align-items: center;
   gap: 7px;
   white-space: nowrap;
-  color: #292929;
+  color: var(--site-ink);
   background: #fff;
-  border: 1px solid #c9c9c9;
+  border: 1px solid var(--site-line);
 }
 
 .has-paper-outline .paper-outline-toggle[aria-expanded="true"] {
-  background: #eeeeed;
-  border-color: #a4a4a4;
+  background: var(--site-tint);
+  border-color: var(--site-accent);
 }
 
 .has-paper-outline .text-reader {
@@ -46,8 +46,8 @@
   justify-content: space-between;
   padding: 4px 9px 9px;
   margin-bottom: 4px;
-  border-bottom: 1px solid #d6d6d6;
-  color: #666;
+  border-bottom: 1px solid var(--site-line);
+  color: var(--site-muted);
   font-size: 11px;
 }
 
@@ -60,7 +60,7 @@
 .paper-outline ol ol {
   margin: 2px 0 5px 10px;
   padding-left: 6px;
-  border-left: 1px solid #cfcfcf;
+  border-left: 1px solid var(--site-line);
 }
 
 .paper-outline li button {
@@ -73,7 +73,7 @@
   border: 0;
   border-radius: 2px;
   background: transparent;
-  color: #444;
+  color: var(--site-ink);
   font: inherit;
   font-size: 13px;
   line-height: 1.55;
@@ -82,41 +82,41 @@
 }
 
 .paper-outline button small {
-  color: #666;
+  color: var(--site-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
 .paper-outline li button:hover {
-  background: #f0f0f0;
+  background: var(--site-surface);
 }
 
 .paper-outline li button[aria-current="location"] {
-  color: #171717;
+  color: var(--site-ink);
   font-weight: 600;
-  background: #e7e7e7;
-  box-shadow: inset 2px 0 #393939;
+  background: var(--site-tint);
+  box-shadow: inset 2px 0 var(--site-accent);
 }
 
 .paper-outline button:focus-visible,
 .has-paper-outline .paper-outline-toggle:focus-visible {
-  outline: 2px solid #393939;
+  outline: 2px solid var(--site-focus);
   outline-offset: -2px;
 }
 
-.reader-page .has-paper-outline .paper section[data-current-paragraph] {
+:is(.reader-page,.compare-page) .has-paper-outline .paper section[data-current-paragraph] {
   position: relative;
   background: transparent;
   box-shadow: none;
 }
 
-.reader-page .has-paper-outline .paper section[data-current-paragraph]::before {
+:is(.reader-page,.compare-page) .has-paper-outline .paper section[data-current-paragraph]::before {
   position: absolute;
   inset-inline-start: -10px;
   top: .3em;
   width: 2px;
   height: 1.2em;
-  background: #494949;
+  background: var(--site-accent);
   content: "";
 }
 
@@ -147,7 +147,7 @@
     max-height: min(50dvh, 400px);
     padding: 10px;
     background: white;
-    border: 1px solid #bdbdbd;
+    border: 1px solid var(--site-line);
     border-radius: 3px;
     box-shadow: 0 8px 24px #0002;
   }

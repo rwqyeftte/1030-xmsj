@@ -9,7 +9,7 @@ export async function boardNoteFieldsJourney(browser,base,capture) {
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(base+'/');
-    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
+    await page.getByTestId('global-nav').getByRole('link',{name:'研究空间',exact:true}).click();
     await page.getByRole('link',{name:'日用品广告研究',exact:true}).click();
     await expect(page.getByTestId('board-canvas')).toBeVisible();
     const board=page.url().split('?')[0]+'?view=board';

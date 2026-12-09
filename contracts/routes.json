@@ -252,7 +252,7 @@
     },
     {
       "id": "P13",
-      "name": "工作台／项目列表",
+      "name": "研究空间／项目列表",
       "path": "/me/projects",
       "shell": "personal",
       "requiresSession": true,

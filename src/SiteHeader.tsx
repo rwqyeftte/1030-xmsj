@@ -7,10 +7,10 @@ const navigation = [
   ['/search', '全站搜索'],
   ['/recommendations', '资源推荐'],
   ['/topics', '活动专题'],
-  [workbenchUrl, '工作台'],
+  [workbenchUrl, '研究空间'],
 ];
 
-export default function SiteHeader({path}: {path: string}) {
+export default function SiteHeader({path, compact}: {path: string; compact: boolean}) {
   const anchor = useRef<HTMLSpanElement>(null);
   const [pinned, setPinned] = useState(false);
 
@@ -24,9 +24,8 @@ export default function SiteHeader({path}: {path: string}) {
     return () => observer.disconnect();
   }, []);
 
-  return <header className="global-header">
+  return <header className={compact ? 'global-header is-compact' : 'global-header'}>
     <Link className="brand" to="/" aria-label="文献研究中心首页" title="返回首页">
-      <span className="brand-icon" aria-hidden="true">▥</span>
       <span>文献研究中心<small>LITERATURE RESEARCH CENTER</small></span>
     </Link>
     <div className="global-nav-slot">

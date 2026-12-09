@@ -58,8 +58,8 @@ export async function workbenchJourney(browser,base,inspect) {
     await page.getByRole('button',{name:'保存笔记',exact:true}).click();
     await expect.poll(async()=>(await state()).notes.some(note=>note.title===title)).toBe(true);
 
-    await page.getByTestId('global-nav').getByRole('link',{name:'工作台'}).click();
-    await expect(page.getByRole('heading',{name:'工作台',level:1})).toBeVisible();
+    await page.getByTestId('global-nav').getByRole('link',{name:'研究空间'}).click();
+    await expect(page.getByRole('heading',{name:'研究空间',level:1})).toBeVisible();
     await page.getByRole('link',{name:'日用品广告研究',exact:true}).click();
     await expect(canvas).toBeVisible();
     await expect(page).toHaveURL(/project-demo-01\/archive/);
@@ -133,8 +133,8 @@ export async function workbenchJourney(browser,base,inspect) {
     await page.getByRole('button',{name:'缩小画布',exact:true}).click();
     const transform=await getTransform();
     await page.getByTestId('global-nav').getByRole('link',{name:'首页',exact:true}).click();
-    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
-    await expect(page.getByRole('heading',{name:'工作台',level:1})).toBeVisible();
+    await page.getByTestId('global-nav').getByRole('link',{name:'研究空间',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'研究空间',level:1})).toBeVisible();
     await page.getByRole('link',{name:/^继续上次白板/}).click();
     await expect(node(question)).toHaveAttribute('aria-pressed','true');
     await expect.poll(getTransform).toBe(transform);

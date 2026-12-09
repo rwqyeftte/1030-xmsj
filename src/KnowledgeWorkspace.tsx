@@ -102,7 +102,7 @@ export default function KnowledgeWorkspace({children,screen}:{children?:ReactNod
     {!isIndex&&<header className="canvas-topbar">
       <nav className="canvas-home" aria-label="全站导航" data-testid="global-nav">
         <Link to="/" aria-label="首页" title="返回网站首页"><Icon name="home" size={17}/><span>首页</span></Link>
-        <Link className="workbench-crumb" to={listUrl} aria-label="工作台"><Icon name="grid" size={15}/><span>工作台</span></Link>
+        <Link className="workbench-crumb" to={listUrl} aria-label="研究空间"><Icon name="grid" size={15}/><span>研究空间</span></Link>
       </nav>
       {isBoard?<div className="canvas-board-heading">
         {parent&&<Link className="canvas-parent" aria-label={'上一级白板：'+parent.title} title={parent.title} to={canvasUrl(projectId!,parent.id)}><Icon name="left" size={13}/><span>{parent.title}</span></Link>}
@@ -113,13 +113,13 @@ export default function KnowledgeWorkspace({children,screen}:{children?:ReactNod
     </header>}
     <div className="desk-surface">{isIndex?<div className="workbench-content">
       <header className="desk-page-head">
-        <h1>工作台</h1>
+        <h1>研究空间</h1>
         {origin?.pathname==='/search/results'
           ? <Link className="canvas-back" to={origin.pathname+origin.search}><Icon name="left" size={15}/>返回搜索结果</Link>
           : graphBack&&<Link className="canvas-back" to={graphBack}><Icon name="left" size={15}/>返回白板</Link>}
         {isMap&&<button className="desk-primary" onClick={newBoard}><Icon name="plus" size={16}/>新建白板</button>}
       </header>
-      <nav className="workbench-views" aria-label="工作台视图">
+      <nav className="workbench-views" aria-label="研究空间视图">
         <Link to={isMap?loc.pathname+loc.search:listUrl} aria-current={isMap?'page':undefined}><Icon name="board" size={17}/>我的白板</Link>
         <Link to={isLibrary?loc.pathname+loc.search:libraryUrl} aria-current={isLibrary?'page':undefined}><Icon name="folder" size={17}/>我的资料</Link>
         <Link to={isLiterature?loc.pathname+loc.search:literatureGraphUrl} preserveContext={!isLiterature} aria-current={isLiterature?'page':undefined}>

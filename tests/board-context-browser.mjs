@@ -21,7 +21,7 @@ try {
     await route.fulfill({response:original,body:updated});
   });
   await page.goto(base);
-  await page.getByTestId('global-nav').getByRole('link',{name:'工作台'}).click();
+  await page.getByTestId('global-nav').getByRole('link',{name:'研究空间'}).click();
   await page.getByRole('link',{name:'日用品广告研究',exact:true}).click();
   await expect(page.getByTestId('board-canvas').or(page.getByRole('heading',{name:'页面未能加载'}))).toBeVisible();
   assert.ok(rewritten&&aliasRequested,'Expected distinct Vite store module URLs for the provider and lazy board');

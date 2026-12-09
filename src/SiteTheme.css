@@ -1,0 +1,121 @@
+:root {
+  --site-frame: 1648px;
+  --site-gutter: clamp(22px, 5.58vw, 92px);
+  --site-width: calc(min(100%, var(--site-frame)) - 2 * var(--site-gutter));
+  --site-ink: #2f332f;
+  --site-muted: #62695e;
+  --site-line: #d9ddd5;
+  --site-paper: #fff;
+  --site-surface: #f8f8f5;
+  --site-tint: #f4eff6;
+  --site-accent: #b7a6c1;
+  --site-action: #424840;
+  --site-action-hover: #30372e;
+  --site-focus: #776384;
+  --site-control-line: #cfd4cb;
+  --site-radius: 4px;
+  --site-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --ink: var(--site-ink);
+  --muted: var(--site-muted);
+  --line: var(--site-line);
+  --ground: var(--site-surface);
+  --paper: var(--site-paper);
+  --serif: var(--site-serif);
+}
+
+.site-footer {
+  width: var(--site-width);
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 48px auto 0;
+  padding: 18px 0 24px;
+  color: var(--site-muted);
+  background: var(--site-paper);
+  border-color: var(--site-line);
+}
+.site-footer .service-about { color: inherit; }
+.site-footer .service-about:hover { background: transparent; text-decoration: underline; }
+
+.modal-backdrop { background: rgb(38 43 36 / 30%); }
+.modal {
+  background: var(--site-paper);
+  color: var(--site-ink);
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  box-shadow: 0 12px 48px rgb(47 51 47 / 12%);
+}
+.modal .panel-heading { flex-wrap: nowrap; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+.modal .panel-heading h2 { font: 500 clamp(19px, 2vw, 24px)/1.5 var(--sans); overflow-wrap: anywhere; }
+.modal .panel-heading > button[aria-label="关闭对话框"] {
+  flex: none;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--site-muted);
+  background: var(--site-surface);
+  font-size: 20px;
+}
+.modal .panel-heading > button:hover { color: var(--site-ink); background: var(--site-tint); }
+.modal :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-height: 40px;
+  border-color: var(--site-control-line);
+  border-radius: var(--site-radius);
+}
+.modal :where(button, .button) { border-radius: var(--site-radius); }
+.modal :is(form, [data-testid="project-picker"]) > label + label { margin-top: 16px; }
+.modal > :is(.actions, .row):last-child,
+.modal form > :is(.actions, .row):last-child,
+.modal [data-testid="project-picker"] > .actions {
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 22px 0 0;
+}
+.modal [data-testid="project-picker"] > small { display: block; margin-top: 12px; color: var(--site-muted); }
+.modal .picker-summary {
+  max-height: 25dvh; overflow-y: auto;
+  margin: 16px 0; padding: 10px 14px;
+  background: var(--site-surface); border-radius: var(--site-radius);
+}
+.modal .picker-summary p { margin: 0; padding-block: 5px; }
+.modal .picker-summary p + p { border-top: 1px solid var(--site-line); }
+.modal .picker-summary .badge { color: var(--site-muted); }
+.modal button.primary, .empty-state .primary { color: white; background: var(--site-action); border-color: var(--site-action); }
+.modal .primary:hover, .empty-state .primary:hover { background: var(--site-action-hover); }
+.modal p, .modal label { overflow-wrap: anywhere; }
+.app-toast {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px 8px 16px; width: max-content; max-width: min(90vw, 38rem);
+  background: var(--site-action); color: white; border: 0; border-radius: var(--site-radius);
+}
+.app-toast button {
+  flex: none; margin: 0; width: 32px; min-height: 32px;
+  color: inherit; background: transparent; border: 0;
+}
+.app-toast button:hover { color: white; background: rgb(255 255 255 / 14%); }
+.app-toast button:focus-visible { outline-color: white; }
+:focus-visible { outline-color: var(--site-focus); }
+
+.empty-state {
+  min-width: 0;
+  padding: clamp(26px, 4vw, 56px) clamp(16px, 3vw, 38px);
+  border: 1px solid var(--site-line);
+  border-radius: 5px;
+  background: var(--site-surface);
+  color: var(--site-muted);
+}
+.empty-state h2 { color: var(--site-ink); font: 500 20px/1.5 var(--sans); }
+main > .empty-state {
+  width: var(--site-width);
+  margin: clamp(24px, 4vw, 64px) auto;
+}
+.review-page { width: var(--site-width); max-width: none; padding: clamp(32px, 4vw, 60px) 0; }
+.review-page :is(h1,h2) { font-family: var(--sans); font-weight: 500; }
+.review-page .panel { border-radius: 5px; }
+.review-states a { background: var(--site-tint); border: 0; border-radius: 4px; }
+
+@media (max-width: 700px) {
+  .site-footer { margin-top: 30px; }
+}

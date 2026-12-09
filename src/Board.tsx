@@ -85,7 +85,7 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
  const objTitle=(ref:ObjectRef)=>{if(!canRead(data,ref))return;if(ref.kind==='resource'){const r=data.resources.find(r=>r.id===ref.id);return r?boardResourceTitle(r):undefined;}const card=ref.kind==='note'?data.notes.find(n=>n.id===ref.id):data.ideas.find(i=>i.id===ref.id);
    return card?card.title.trim()||'无标题笔记':undefined;};
  function apply(fn:(d:AppData)=>void,msg='工作版已保存在本机',queueRetry=true){
-   if(readonly){notify('归档项目只读，请先在工作台恢复');return false;}
+   if(readonly){notify('归档项目只读，请先在研究空间恢复');return false;}
    const ok=commitBoard(pid,boardId,fn,msg);
    if(ok)setPending(null);
    else if(queueRetry)setPending(()=>fn);

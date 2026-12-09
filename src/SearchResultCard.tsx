@@ -1,5 +1,5 @@
 import {localImageMedia} from './local-images';
-import {localPaper} from './local-papers';
+import {localPaper,localPaperCover} from './local-papers';
 import type {Resource} from '../contracts/domain';
 import {featuredMaterial,hasStudySource} from './featured';
 import {resourceMediaLabel,resourceDateLabel,resourceTitle} from './presentation';
@@ -29,6 +29,7 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
   const item=localImageMedia(resource)||featuredMaterial(resource);
   const paper=localPaper(resource.id);
   const title=resourceTitle(resource);
+  const cover=paper?localPaperCover(paper):item?.image;
   const path='/resources/'+encodeURIComponent(resource.id);
   const readable=hasStudySource(app.data,resource);
   const collected=app.data.collections.some(c=>c.ownerId===app.data.session.userId&&c.members.some(m=>m.kind==='resource'&&m.id===resource.id));
@@ -50,8 +51,8 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
   const ref={kind:'resource' as const,id:resource.id};
 
   return <article className={'search-record '+(grid?'search-record-grid':'search-record-list')} data-selected={selected||undefined} data-testid={'resource-card-'+resource.id} data-resource-id={resource.id}>
-    {item&&<figure className="search-record-cover">
-      <img src={item.image} alt={item.source.imageAlt} loading="lazy" decoding="async"/>
+    {cover&&<figure className="search-record-cover">
+      <img src={cover} alt={item?.source.imageAlt||title+' · 原文第 1 页'} loading="lazy" decoding="async"/>
     </figure>}
     <div className="search-record-content">
       <div className="search-record-register">

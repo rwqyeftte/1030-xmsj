@@ -24,7 +24,7 @@ export const uid = (prefix='id') => `${prefix}-${Date.now().toString(36)}-${Math
 export function assertWritable(d:AppData, id:string) {
   const p=d.projects.find(x=>x.id===id);
   if(!p || p.ownerId!==d.session.userId) throw new Error('目标项目不存在或不可访问。');
-  if(p.status==='archived') throw new Error('项目已归档，只读。请在工作台明确恢复后再修改。');
+  if(p.status==='archived') throw new Error('项目已归档，只读。请在研究空间明确恢复后再修改。');
   return p;
 }
 export function requireCollection(d:AppData,id:string) {
@@ -254,7 +254,7 @@ export function AppProvider({children}:{children:React.ReactNode}) {
         {!picker.canvas&&<div className="picker-summary">{picker.refs.map(ref=>{const resource=ref.kind==='resource'?displayedData.resources.find(r=>r.id===ref.id):undefined;const r=ref.kind==='resource'?resource:displayedData.notes.find(n=>n.id===ref.id);const exists=picker.type==='project'?data.projectMembers.some(m=>m.projectId===target&&m.ref.id===ref.id&&m.ref.kind===ref.kind):data.collections.find(c=>c.id===target&&c.ownerId===data.session.userId)?.members.some(m=>m.id===ref.id&&m.kind===ref.kind);return <p key={`${ref.kind}:${ref.id}`}>{r?resourceTitle(r):ref.id} <span className="badge">{exists?'已存在，不重复添加':ref.kind==='resource'&&!hasStudySource(displayedData, resource)?'新增目录引用':'新增引用'}</span></p>;})}</div>}
         {localError&&<p role="alert">{localError}</p>}{error&&<p role="alert">{error}</p>}
         <div className="actions"><button onClick={()=>setPicker(null)}>取消</button><button className="primary" onClick={confirmPicker}>{picker.canvas?'放入画布':'确认加入'}</button></div>
-        {picker.type==='project'&&!picker.canvas&&<small>归档项目只读。<Link to="/me/projects">前往工作台管理项目</Link></small>}
+        {picker.type==='project'&&!picker.canvas&&<small>归档项目只读。<Link to="/me/projects">前往研究空间管理项目</Link></small>}
       </div></Modal>}
   </Context.Provider>;
 }

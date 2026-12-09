@@ -176,16 +176,16 @@ DEMO-TEXT 扩展为 12 段、2377 字符的原创演示长文，围绕器物观�
 
 所有 planned 状态的专题详情使用 showSymbol={false}，移除标题上方的小方框，保留标题、说明及已开放专题入口。Pages 构建通过，应用内浏览器确认 topic-planned 的 empty-symbol 数量为 0。截图：test-results/topic-refinement/03-planned.png。
 
-## 第二十轮：工作台搜索排布与个人资料显示精简
+## 第二十轮：研究空间搜索排布与个人资料显示精简
 
-1. 工作台把输入框和搜索按钮放入同一组，将“进行中 / 已归档”改为相邻的状态切换组，底部对齐；窄屏时搜索占一行，状态组整组换行。补充输入提示、状态组名称及 aria-pressed。保留原查询和状态筛选逻辑。
+1. 研究空间把输入框和搜索按钮放入同一组，将“进行中 / 已归档”改为相邻的状态切换组，底部对齐；窄屏时搜索占一行，状态组整组换行。补充输入提示、状态组名称及 aria-pressed。保留原查询和状态筛选逻辑。
 2. ResourceCard 增加可选 hideAvailability，仅全部资料及收藏夹内卡片使用：列表、图文均移除可用性尾注，包括用户标出的“仅目录，原件未提供”。类型、编号、个人保存状态和资料操作不变；不影响其他页面的显示设置。
 3. 全部资料无匹配结果与导入队列为空时不显示小方框；文字与入口保留。
 4. 收藏夹按钮和弹窗改名为“将收藏夹资料加入项目”；说明加入的是当时的资料清单，后续收藏夹增删不会自动改变项目资料。同步提示、成功反馈及删除确认中对应措辞一起改为普通语言。内部仍引用同一资料并记录收藏夹版本，未更改加入、手动同步或删除行为。
 
 验证：TypeScript 和 Pages 构建通过，git diff --check 通过。应用内浏览器检查项目关键词搜索（Enter 与搜索按钮）、进行中/已归档切换；390px 窄屏无横向溢出，搜索与状态按预期换行。全部资料列表 7 张卡片均保留元数据行且没有 availability 行；切换图文后同样不显示该说明。个人上传无结果和导入任务为空时 empty-symbol 均为 0。收藏夹弹窗展示新名称、当前数量及说明，打开/取消正常；没有实际导入文件、加入项目或修改用户收藏夹。控制台无运行时错误。本轮为显示调整，未新增单元测试或重跑完整自动浏览器套件。
 
-截图在 test-results/personal-refinement/，01-projects.png 为工作台，02-projects-narrow.png 为窄屏，03-library-list.png / 04-library-grid.png 为资料两种视图，05-upload-empty.png / 06-import-empty.png 为两个空态，07-collection-project.png 为收藏夹加入弹窗。仅修改本地，未提交或发布。
+截图在 test-results/personal-refinement/，01-projects.png 为研究空间，02-projects-narrow.png 为窄屏，03-library-list.png / 04-library-grid.png 为资料两种视图，05-upload-empty.png / 06-import-empty.png 为两个空态，07-collection-project.png 为收藏夹加入弹窗。仅修改本地，未提交或发布。
 
 ## 第 21 轮：研究档案画布
 

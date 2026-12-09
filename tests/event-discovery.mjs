@@ -1,6 +1,6 @@
 import {expect} from '@playwright/test';
 
-const navNames=['首页','全站搜索','资源推荐','活动专题','工作台'];
+const navNames=['首页','全站搜索','资源推荐','活动专题','研究空间'];
 const linksToEvents='a[href*="/topics/"]';
 
 export async function eventDiscoveryJourney(browser,base) {
@@ -34,7 +34,7 @@ export async function eventDiscoveryJourney(browser,base) {
     await checkNavFits();
     await expect(brand).toBeVisible();
     await expect(current).toHaveText(['首页']);
-    for(const [name,pageId] of [['全站搜索','P02'],['资源推荐','P04'],['活动专题','P05'],['工作台','P13']]){
+    for(const [name,pageId] of [['全站搜索','P02'],['资源推荐','P04'],['活动专题','P05'],['研究空间','P13']]){
       const link=nav.getByRole('link',{name,exact:true});
       await link.click();
       await expect(main).toHaveAttribute('data-page-id',pageId);
@@ -55,15 +55,16 @@ export async function eventDiscoveryJourney(browser,base) {
     await expect(eventLink).toHaveAttribute('aria-current','page');
     await expect(main.getByRole('heading',{name:'活动专题',level:1})).toBeVisible();
 
-    // Both filters lead to a real activity; each detail belongs to its chosen format.
+    // Each filter retains the selected format across the activity and return navigation.
     const filters=[
-      {format:'线上',excluded:['sign-walk','package-collage']},
-      {format:'线下',excluded:['everyday-show-and-tell','city-sound-map']},
+      {format:'线上',excluded:['sign-walk']},
+      {format:'线下',excluded:['everyday-show-and-tell']},
     ];
     for(const {format,excluded} of filters){
       await group.getByRole('button',{name:format,exact:true}).click();
       await expect(group.getByRole('button',{name:format,exact:true})).toHaveAttribute('aria-pressed','true');
       for(const id of excluded)await expect(main.locator('a[href*="/topics/'+id+'"]')).toHaveCount(0);
+      for(const tags of await main.locator('.event-entry .event-format').allTextContents())expect(tags).toBe(format);
       const link=sectionWith('活动预告').locator(linksToEvents).first();
       await expect(link).toBeVisible();
       await link.click();
@@ -98,10 +99,28 @@ export async function eventDiscoveryJourney(browser,base) {
       await expect(interest).toHaveCount(0);
     }
     await group.getByRole('button',{name:'全部',exact:true}).click();
-    await sectionWith('往期回顾').locator(linksToEvents).first().click();
-    await expect(main.getByRole('heading',{name:'活动回顾',exact:true})).toBeVisible();
-    await expect(mark).toHaveCount(0);
-    await expect(marked).toHaveCount(0);
+    const pastEntries=sectionWith('往期回顾').getByRole('heading',{level:3}).getByRole('link');
+    const pastCount=await pastEntries.count();
+    expect(pastCount).toBeGreaterThan(0);
+    for(let index=0;index<pastCount;index++){
+      await pastEntries.nth(index).click();
+      await expect(main.getByRole('heading',{name:'活动回顾',exact:true})).toBeVisible();
+      await expect(mark).toHaveCount(0);
+      await expect(marked).toHaveCount(0);
+      const story=main.getByRole('region',{name:'活动回顾',exact:true});
+      if(await story.count()){
+        await expect(story.getByRole('link',{name:'阅读微信原文',exact:true})).toHaveAttribute('href',/^https:\/\//);
+        await expect(story.getByRole('paragraph').first()).toBeVisible();
+        const photos=story.getByRole('img');
+        expect(await photos.count()).toBeGreaterThan(0);
+        for(const photo of await photos.all()){
+          await photo.scrollIntoViewIfNeeded();
+          await expect(photo).toHaveAttribute('alt',/\S/);
+          await expect.poll(()=>photo.evaluate(img=>img.complete && img.naturalWidth>0)).toBe(true);
+        }
+      }
+      await page.getByRole('link',{name:'返回活动专题',exact:true}).click();
+    }
 
     // The former topic links remain valid entry points without reopening the literature chat.
     await page.goto(base+'/topics/topic-demo-01?chat=1');
@@ -116,9 +135,21 @@ export async function eventDiscoveryJourney(browser,base) {
       await eventLink.click();
       await checkNavFits();
       await expect(current).toHaveText(['活动专题']);
-      await expect(main.locator(linksToEvents).first()).toBeVisible();
-      await main.locator(linksToEvents).first().click();
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      for(const id of ['factory-craft-writing-camp','design-history-writing-workshop']){
+        const card=sectionWith('往期回顾').getByRole('article').filter({has:page.locator('a[href*="/topics/'+id+'"]')});
+        await expect(card.getByRole('img')).toBeVisible();
+        await card.getByRole('link').click();
+        const story=main.getByRole('region',{name:'活动回顾',exact:true});
+        await expect(story.getByRole('paragraph').first()).toBeVisible();
+        const image=story.getByRole('img').first();
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(()=>image.evaluate(img=>img.complete && img.naturalWidth>0)).toBe(true);
+        const bounds=await image.boundingBox();
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.x+bounds.width).toBeLessThanOrEqual(width+1);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await page.getByRole('link',{name:'返回活动专题',exact:true}).click();
+      }
       await homeLink.click();
       await expect(main).toHaveAttribute('data-page-id','P01');
       await expect(current).toHaveText(['首页']);

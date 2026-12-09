@@ -22,6 +22,7 @@ import { searchCatalog } from './search';
 import SearchResultCard from './SearchResultCard';
 import LiteratureGraph from './LiteratureGraph';
 import ContextNetwork from './ContextNetwork';
+import WorkspaceIcon from './WorkspaceIcon';
 import {buildSearchNetwork, searchRuleLabel} from './search-network';
 export { publicResults } from './search';
 
@@ -53,7 +54,7 @@ function TargetContext() {
 function StrategyDialog({ q, rules, mode, onClose }: {q:string;rules:Rule[];mode?:string;onClose:()=>void}) {
   const { commit, requireLogin, data } = useApp(); const p = useQuery(); const [name,setName] = useState('');
   const source=data.savedQueries.find(item=>item.id===p.get('queryId') && item.q===q);
-  return <Modal title="保存检索策略"  onClose={onClose}><form onSubmit={e=>{e.preventDefault(); if(!name.trim()) return; requireLogin(()=>{if(commit(d=>d.savedQueries.push({id:uid('query'),ownerId:d.session.userId,scope:'public',q,interpretation:source?.interpretation,mode:(mode||p.get('mode'))==='ai'?'ai':'standard',rules,targetProjectId:p.get('targetProjectId'),name:name.trim()} as NamedQuery),'检索策略已保存在本机')) onClose();});}}><label>策略名称（必填）<input autoFocus value={name} onChange={e=>setName(e.target.value)} required /></label><p>关键词：{q || '全部公开资料'} · {rules.length} 条高级条件</p><p className="muted">保存查询条件，重新运行时使用当前资料目录，不保留历史结果快照。当前已有 {data.savedQueries.length} 条策略。</p><div className="toolbar"><button type="button" onClick={onClose}>取消</button><button className="primary" type="submit">保存策略</button></div></form></Modal>;
+  return <Modal title="保存检索策略" onClose={onClose}><form className="search-strategy-form" onSubmit={e=>{e.preventDefault(); if(!name.trim()) return; requireLogin(()=>{if(commit(d=>d.savedQueries.push({id:uid('query'),ownerId:d.session.userId,scope:'public',q,interpretation:source?.interpretation,mode:(mode||p.get('mode'))==='ai'?'ai':'standard',rules,targetProjectId:p.get('targetProjectId'),name:name.trim()} as NamedQuery),'检索策略已保存在本机')) onClose();});}}><label>策略名称（必填）<input autoFocus value={name} onChange={e=>setName(e.target.value)} required /></label><p>关键词：{q || '全部公开资料'} · {rules.length} 条高级条件</p><p className="muted">保存查询条件，重新运行时使用当前资料目录，不保留历史结果快照。当前已有 {data.savedQueries.length} 条策略。</p><div className="toolbar"><button type="button" onClick={onClose}>取消</button><button className="primary" type="submit">保存策略</button></div></form></Modal>;
 }
 function SearchBox({ advanced=false, homepage=false, inlineAdvanced=false, footer }: {advanced?:boolean;homepage?:boolean;inlineAdvanced?:boolean;footer?:(openSave:()=>void)=>React.ReactNode}) {
   const app = useApp(); const p=useQuery(); const query=app.data.savedQueries.find(x=>x.id===p.get('queryId'));
@@ -93,12 +94,21 @@ function SearchBox({ advanced=false, homepage=false, inlineAdvanced=false, foote
     }else out.delete('queryId');
     nav('/search/results?'+out.toString());
   };
+  const advancedLabel = inlineAdvanced ? (expanded ? '收起高级检索' : '高级检索')
+    : (expanded ? '− 收起高级检索条件' : '＋ 展开高级检索条件');
   return <section className={'search-box '+(homepage?'home-search':'')}>
     <div className="tabs" aria-label="检索模式"><button disabled={asking} aria-pressed={mode==='standard'} onClick={()=>setMode('standard')}>常规检索</button><button disabled={asking} aria-pressed={mode==='ai'} onClick={()=>setMode('ai')}>AI 辅助检索</button></div>
     <form onSubmit={submit}><fieldset className="search-inputs" disabled={asking}>
       <label className="search-label" htmlFor="discovery-query">{mode==='ai'?'描述你要找的资料':'检索关键词'}</label>
-      <div className="discovery-query-row"><input id="discovery-query" data-testid="search-input" value={q} onChange={e=>setQ(e.target.value)} placeholder={mode==='ai'?'可用自然语言描述':'输入题名、主题或公开正文中的词语'} onKeyDown={e=>{if(e.key==='Enter'&&e.nativeEvent.isComposing)e.preventDefault();}} /><button className="primary" type="submit" data-testid="search-submit">{asking?'DeepSeek 正在解析…':'搜索资料 →'}</button>{inlineAdvanced?<button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'收起高级检索':'高级检索'}</button>:!advanced&&<Link className="button" to={patchUrl('/search',p,{q,mode})}>高级检索</Link>}</div>
-      {(advanced||inlineAdvanced)&&<>{!inlineAdvanced&&<button type="button" className="text-button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'− 收起':'＋ 展开'}高级检索条件</button>}{expanded&&<div className="advanced-rules">{rules.map((rule,i)=><div className="rule-row" key={i}><label>逻辑<select aria-label={`条件${i+1}逻辑`} value={rule.operator} onChange={e=>setRules(rules.map((r,n)=>n===i?{...r,operator:e.target.value as Rule['operator']}:r))}>{['AND','OR','NOT'].map(x=><option key={x}>{x}</option>)}</select></label><label>字段<select aria-label={`条件${i+1}字段`} value={rule.field} onChange={e=>setRules(rules.map((r,n)=>n===i?{...r,field:e.target.value}:r))}>{[['title','题名'],['subject','主题'],['source','来源'],['author','作者'],['date','原始日期'],['fulltext','可读全文']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><span>包含</span><label>关键词<input aria-label={`条件${i+1}关键词`} value={rule.value} onChange={e=>setRules(rules.map((r,n)=>n===i?{...r,value:e.target.value}:r))}/></label><button type="button" onClick={()=>setRules(rules.filter((_,n)=>n!==i))}>移除条件 {i+1}</button></div>)}<button type="button" onClick={()=>setRules([...rules,{field:'title',operator:'AND',value:''}])}>＋ 添加条件</button></div>}<div className="toolbar">{inlineAdvanced?expanded&&<><button className="primary" type="submit">应用条件</button><button type="button" onClick={()=>{setRules([]);setError('');}}>清空高级条件</button></>:<><button type="button" onClick={()=>setSaving(true)}>保存检索策略</button><button type="button" onClick={()=>{setQ('');setRules([]);setError('');}}>重置当前条件</button></>}</div></>}
+      <div className="discovery-query-row">
+        <WorkspaceIcon name="search" size={15}/>
+        <input id="discovery-query" data-testid="search-input" value={q} onChange={e=>setQ(e.target.value)} placeholder={mode==='ai'?'可用自然语言描述':'输入题名、主题或公开正文中的词语'} onKeyDown={e=>{if(e.key==='Enter'&&e.nativeEvent.isComposing)e.preventDefault();}} />
+        <button className="primary" type="submit" data-testid="search-submit">{asking?'DeepSeek 正在解析…':'搜索资料 →'}</button>
+        {advanced||inlineAdvanced
+          ? <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{advancedLabel}</button>
+          : <Link className="button" to={patchUrl('/search',p,{q,mode})}>高级检索</Link>}
+      </div>
+      {(advanced||inlineAdvanced)&&<>{expanded&&<div className="advanced-rules">{rules.map((rule,i)=><div className="rule-row" key={i}><label>逻辑<select aria-label={`条件${i+1}逻辑`} value={rule.operator} onChange={e=>setRules(rules.map((r,n)=>n===i?{...r,operator:e.target.value as Rule['operator']}:r))}>{['AND','OR','NOT'].map(x=><option key={x}>{x}</option>)}</select></label><label>字段<select aria-label={`条件${i+1}字段`} value={rule.field} onChange={e=>setRules(rules.map((r,n)=>n===i?{...r,field:e.target.value}:r))}>{[['title','题名'],['subject','主题'],['source','来源'],['author','作者'],['date','原始日期'],['fulltext','可读全文']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><span>包含</span><label>关键词<input aria-label={`条件${i+1}关键词`} value={rule.value} onChange={e=>setRules(rules.map((r,n)=>n===i?{...r,value:e.target.value}:r))}/></label><button type="button" onClick={()=>setRules(rules.filter((_,n)=>n!==i))}>移除条件 {i+1}</button></div>)}<button type="button" onClick={()=>setRules([...rules,{field:'title',operator:'AND',value:''}])}>＋ 添加条件</button></div>}<div className="toolbar">{inlineAdvanced?expanded&&<><button className="primary" type="submit">应用条件</button><button type="button" onClick={()=>{setRules([]);setError('');}}>清空高级条件</button></>:<><button type="button" onClick={()=>setSaving(true)}>保存检索策略</button><button type="button" onClick={()=>{setQ('');setRules([]);setError('');}}>重置当前条件</button></>}</div></>}
       {error&&<p className="notice" role="alert">{error}</p>}
     </fieldset></form>{footer?.(()=>{if(rules.some(r=>!r.value.trim())){setError('请填写高级条件关键词，或移除空条件。');setExpanded(true);return;}setSaving(true);})}{saving&&<StrategyDialog q={q} rules={rules} mode={mode} onClose={()=>setSaving(false)}/>}
   </section>;
@@ -120,7 +130,7 @@ function HomeActivities() {
       return <Link className="home-event" key={event.id} to={'/topics/' + event.id}>
         <div className="home-event-meta"><strong>{statusLabel}</strong><span>{eventDateLabel(event)}</span></div>
         <h3>{event.title}</h3>
-        <div className="home-event-format">{event.format === 'online' ? '线上' : '线下'} · {event.category}{event.isDemo && ' · 示例活动'}</div>
+        <div className="home-event-format">{[event.format && (event.format === 'online' ? '线上' : '线下'), event.category, event.isDemo && '示例活动'].filter(Boolean).join(' · ')}</div>
       </Link>;
     })}</div>
   </section>;
@@ -180,20 +190,40 @@ function Home() {
   const moreUrl=patchUrl('/recommendations',new URLSearchParams(),{tab:tab==='featured'?null:tab,[typeKey]:selectedType??null,loaded:filters.get('loaded'),targetProjectId:filters.get('targetProjectId')});
   const recent=app.review?undefined:lastOpenedCanvas(app.data);
   const resumeUrl=recent&&canvasUrl(recent.project.id,recent.board?.id);
-  return <div className="page discovery-page" data-page-id="P01">
-    <div className="home-intro"><h1>从一份资料，开始研究</h1><p>发现线索，阅读材料，整理研究准备。</p><SearchBox homepage/></div>
-    <section className="continue-card panel">
-      <div>{recent&&<span className="eyebrow">上次打开</span>}<h2>{recent?(recent.board?.title||projectTitle(recent.project)):'我的研究白板'}</h2>
-        {recent&&<p className="muted">{recent.board?projectTitle(recent.project)+' · ':''}最近更新 {new Date(recent.project.updatedAt).toLocaleDateString('zh-CN')}</p>}
+  const userId=app.data.session.userId;
+  const displayedProject=recent?.project??(userId&&!app.review?app.data.projects
+    .filter(project=>project.ownerId===userId&&project.status==='active')
+    .sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0]:undefined);
+  return <div className="page discovery-page home-page" data-page-id="P01">
+    <div className="home-hero">
+      <div className="home-opening">
+        <h1><span>从一份资料，</span><span>开始研究</span></h1>
+        <p>发现线索，阅读材料，整理研究准备。</p>
       </div>
-      {app.data.session.userId?<Link className="button" to={resumeUrl||workbenchUrl}>{recent?'继续研究 →':'进入工作台'}</Link>
-        :<button onClick={()=>app.requireLogin(()=>nav(workbenchUrl))}>本地演示登录后进入工作台</button>}
-    </section>
-    <section><div className="section-heading"><h2>发现资源</h2><Link to={moreUrl}>全部推荐 →</Link></div><div className="tabs">{[['featured','编辑精选'],['new','新入库'],['interest','兴趣推荐']].map(([v,l])=><button key={v} aria-pressed={tab===v} onClick={()=>changeTab(v)}>{l}</button>)}</div>
-    {showCatalogue&&<CatalogTypeFilter label={recommendationFilterNames[tab]} local={catalog.source==='local_catalog'} counts={catalog.source==='local_catalog'?catalog.typeCounts:undefined} value={selectedType??null} onChange={type=>update({[typeKey]:type||null,loaded:null})}/>}
+      <div className="home-research">
+        <SearchBox homepage/>
+        <div className="home-resume">
+          <WorkspaceIcon name={displayedProject?'journal':'board'} size={15}/>
+          <span>{recent?'继续研究':displayedProject?'最近项目':'我的研究白板'}</span>
+          {displayedProject&&<>
+            <Link className="home-resume-title" to={resumeUrl||canvasUrl(displayedProject.id)} title={projectTitle(displayedProject)}>{recent?.board?.title||projectTitle(displayedProject)}</Link>
+            <span className="home-resume-date">最近更新 <time dateTime={displayedProject.updatedAt}>{new Date(displayedProject.updatedAt).toLocaleDateString('zh-CN')}</time></span>
+          </>}
+          {!recent&&(userId?<Link className="home-resume-action" to={workbenchUrl}>进入研究空间</Link>
+            :<button className="home-resume-action" onClick={()=>app.requireLogin(()=>nav(workbenchUrl))}>本地演示登录后进入研究空间</button>)}
+        </div>
+      </div>
+    </div>
+    <section className="home-discovery" aria-labelledby="home-discovery-title">
+      <div className="home-discovery-bar">
+        <h2 id="home-discovery-title">发现资源</h2>
+        <div className="tabs home-pick-tabs" role="group" aria-label="推荐栏目">{Object.entries(recommendationTabs).map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>changeTab(key)}>{label}</button>)}</div>
+        {showCatalogue&&<CatalogTypeFilter label={recommendationFilterNames[tab]} local={catalog.source==='local_catalog'} counts={catalog.source==='local_catalog'?catalog.typeCounts:undefined} value={selectedType??null} onChange={type=>update({[typeKey]:type||null,loaded:null})}/>}
+        <Link className="home-all-picks" to={moreUrl}>全部推荐 →</Link>
+      </div>
     {app.review.endsWith('recommendation-error')&&!retry?<Empty title="推荐暂时无法加载"><p>搜索仍可使用。此故障仅影响当前评审推荐模块。</p><button onClick={()=>setRetry(true)}>重试推荐</button></Empty>:<>
       {!resources.length&&(tab==='interest'&&!catalog.total?<Empty title="当前兴趣范围没有推荐" showSymbol={false}><p>可以设置兴趣，或浏览编辑精选。</p><Link to={moreUrl}>设置兴趣 →</Link><button onClick={()=>changeTab('featured')}>浏览编辑精选</button></Empty>:<Empty title="暂无对应资料" showSymbol={false}><button onClick={()=>update({[typeKey]:null,loaded:null})}>查看全部类型</button></Empty>)}
-      <div className="discovery-card-grid">{resources.slice(0,count).map(r=><ResourceCard key={r.id} resource={r} variant="catalog" showFeaturedCover={showCatalogue} showAccessionDate={tab==='new'&&!app.review}/>)}</div>
+      <div className="discovery-card-grid">{resources.slice(0,count).map(r=><ResourceCard key={r.id} resource={r} variant={app.review?'catalog':'home'} showFeaturedCover={showCatalogue} showAccessionDate={tab==='new'&&!app.review}/>)}</div>
       {count<resources.length&&<button className="load-more" onClick={()=>update({loaded:String(count+4)})}>加载更多资源</button>}</>}</section>
     <HomeActivities/>
   </div>;
@@ -217,8 +247,10 @@ function SearchEditor(){
     }catch(e){if(!controller.signal.aborted)notify(e instanceof Error?e.message:'DeepSeek 检索失败');}
   }
   const collection=data.resources.filter(r=>r.visibility==='public');
-  return <div className="page discovery-page catalog-search-entry" data-page-id="P02"><div className="page-head"><div><h1>全站搜索</h1><p className="muted">按题名、作者、原文或图片内容检索公开资料。</p></div></div><TargetContext/><div className="panel"><SearchBox key={`${p.get('queryId')||'new'}:${loadCount}`} advanced/>
-    {collection.length>0&&<nav className="catalog-entry-links" aria-label="按类型浏览馆藏"><strong>浏览馆藏</strong>{resultTypes.filter(type=>collection.some(r=>r.mediaType===type)).map(type=><Link key={type} to={patchUrl('/search/results',new URLSearchParams(),{types:type,targetProjectId:p.get('targetProjectId')})}>{mediaLabels[type]} <small>{collection.filter(r=>r.mediaType===type).length}</small></Link>)}</nav>}</div>
+  return <div className="page discovery-page catalog-search-entry" data-page-id="P02">
+    <div className="catalog-entry-band"><header className="page-head"><div><h1>全站搜索</h1><p className="muted">按题名、作者、原文或图片内容检索公开资料。</p></div></header>
+    <div className="catalog-query-column"><TargetContext/><SearchBox key={`${p.get('queryId')||'new'}:${loadCount}`} advanced/>
+    {collection.length>0&&<nav className="catalog-entry-links" aria-label="按类型浏览馆藏"><strong>浏览馆藏</strong>{resultTypes.filter(type=>collection.some(r=>r.mediaType===type)).map(type=><Link key={type} to={patchUrl('/search/results',new URLSearchParams(),{types:type,targetProjectId:p.get('targetProjectId')})}>{mediaLabels[type]} <small>{collection.filter(r=>r.mediaType===type).length}</small></Link>)}</nav>}</div></div>
     <section className="panel strategy-list"><h2>近期检索与已保存策略</h2>{data.savedQueries.length?data.savedQueries.slice().reverse().map(query=><div className="strategy-row" key={query.id}><div><strong>{(query as NamedQuery).name||query.q||'全部公开资料'}</strong><p className="muted">{query.mode==='ai'?'AI 辅助检索':'常规检索'} · {query.rules.length} 条条件</p></div><Link className="button" onClick={e=>{if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)setLoadCount(n=>n+1);}} to={patchUrl('/search',p,{q:query.q,queryId:query.id,mode:query.mode,targetProjectId:query.targetProjectId})}>使用条件</Link><Link className="button" onClick={e=>void rerun(e,query)} to={patchUrl('/search/results',newSearchParams(p,!!query.q.trim()||query.rules.length>0),{q:query.q,queryId:query.id,mode:query.mode,targetProjectId:query.targetProjectId})}>重新检索</Link></div>):<p className="muted">还没有保存策略。可先搜索，再保存当前条件。</p>}</section>
   </div>;
 }
@@ -226,6 +258,40 @@ const resultTypes = ['book','paper','image','video','article'] as const;
 const resultViews = [['network','检索关系网'],['list','列表'],['grid','图文'],['grouped','归类'],['relations','主题文献关联图']] as const;
 const clearFacets = {types:null, subjects:null, access:null, source:null, date:null};
 const facetNames = {subjects:'主题',access:'可用范围',source:'资料来源',date:'原始日期'} as const;
+
+function ResultGroups({resources, onType, onSubject}: {
+  resources: Resource[]; onType: (type:string)=>void; onSubject: (subject:string)=>void;
+}) {
+  const typeCounts = new Map<string, number>();
+  const subjectCounts = new Map<string, number>();
+  for (const resource of resources) {
+    typeCounts.set(resource.mediaType, (typeCounts.get(resource.mediaType) ?? 0) + 1);
+    for (const subject of new Set(resource.subjects)) {
+      subjectCounts.set(subject, (subjectCounts.get(subject) ?? 0) + 1);
+    }
+  }
+  const ranked = [...subjectCounts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+  const subjectButton = ([name,count]: [string,number]) =>
+    <button key={name} onClick={() => onSubject(name)}>{name} <span>{count}</span></button>;
+  return <div className="catalog-groups">
+    <section><h3>按资料类型分布</h3>
+      <div className="catalog-group-bars">{resultTypes.map(type => {
+        const count = typeCounts.get(type);
+        if (!count) return null;
+        return <button key={type} onClick={() => onType(type)}><span>{mediaLabels[type]}</span>
+          <span className="bar-track"><span style={{width: 100 * count / resources.length + '%'}}/></span>
+          <strong>{count}</strong></button>;
+      })}</div>
+    </section>
+    <section><h3>结果中的主题</h3>
+      <div className="catalog-subjects">{ranked.slice(0,10).map(subjectButton)}</div>
+      {ranked.length > 10 && <details className="catalog-more-subjects">
+        <summary>其余 {ranked.length - 10} 个主题</summary>
+        <div className="catalog-subjects">{ranked.slice(10).map(subjectButton)}</div>
+      </details>}
+    </section>
+  </div>;
+}
 
 function Results(){
   const app=useApp(), p=useQuery();
@@ -322,9 +388,9 @@ function Results(){
         <div className="catalog-view-tools"><div className="tabs" role="group" aria-label="结果视图">{resultViews.filter(([key])=>key!=='relations'||graphView||p.get('types')==='paper').map(([key,label])=><button key={key} aria-pressed={view===key} onClick={()=>update({view:key})}>{label}</button>)}</div>
           {!graphView&&displayed.length>0&&<label className="select-all"><input type="checkbox" checked={displayed.every(r=>chosen.includes(r.id))} onChange={e=>setSelected(e.target.checked?[...new Set([...chosen,...displayed.map(r=>r.id)])]:chosen.filter(id=>!displayed.some(r=>r.id===id)))}/>选择当前 {displayed.length} 份</label>}
         </div>
-        <div className="catalog-selection" hidden={!chosen.length}><strong>已选 {chosen.length} 份</strong>
+        <div className="catalog-selection" role="group" aria-label="批量操作" hidden={!chosen.length}><strong>已选 {chosen.length} 份</strong>
           {!graphView&&hiddenCount>0&&<span>含当前未显示的 {hiddenCount} 份</span>}<button onClick={()=>setSelectionOpen(true)}>查看选择</button><button disabled={!chosen.length} onClick={()=>setSelected([])}>清空选择</button>
-          <button onClick={()=>app.requireLogin(()=>app.commit(d=>{chosen.forEach(id=>{if(!d.personalSaves.some(s=>s.userId===d.session.userId&&s.resourceId===id))d.personalSaves.push({userId:d.session.userId!,resourceId:id,savedAt:new Date().toISOString()});});},'已保存到我的资料'))}>保存到我的资料</button>
+          <button className="primary" onClick={()=>app.requireLogin(()=>app.commit(d=>{chosen.forEach(id=>{if(!d.personalSaves.some(s=>s.userId===d.session.userId&&s.resourceId===id))d.personalSaves.push({userId:d.session.userId!,resourceId:id,savedAt:new Date().toISOString()});});},'已保存到我的资料'))}>保存到我的资料</button>
           <button onClick={()=>app.openProjectPicker(refs(chosen))}>加入项目</button><button disabled={!comparable} onClick={()=>nav(contextUrl('/compare?left='+chosen[0]+'&right='+chosen[1]))}>对照阅读</button><button onClick={exportCSV}>导出目录 CSV</button>
           {chosen.length>0&&!comparable&&<small>对照阅读需选择两份有可读内容的资料。</small>}
         </div>
@@ -342,9 +408,7 @@ function Results(){
               <button onClick={()=>update({loaded:String(result.length)})}>显示全部 {result.length} 份</button>
             </div>}
           </ContextNetwork>}
-          {view==='grouped'&&<div className="catalog-groups"><h3>按资料类型分布</h3><div className="catalog-group-bars">{resultTypes.map(type=>{const n=result.filter(r=>r.mediaType===type).length;return n>0&&<button key={type} onClick={()=>update({types:type},true)}><span>{mediaLabels[type]}</span><span className="bar-track"><span style={{width:100*n/result.length+'%'}}/></span><strong>{n}</strong></button>;})}</div>
-            <h3>结果中的主题</h3><div className="catalog-subjects">{subjects.filter(s=>result.some(r=>r.subjects.includes(s))).map(s=><button key={s} onClick={()=>update({subjects:s},true)}>{s} <span>{result.filter(r=>r.subjects.includes(s)).length}</span></button>)}</div>
-          </div>}
+          {view==='grouped'&&<ResultGroups resources={result} onType={type=>update({types:type},true)} onSubject={subject=>update({subjects:subject},true)}/>}
           {cards}
           {loaded<result.length?<button className="load-more" onClick={()=>update({loaded:String(loaded+12)})}>加载更多（已显示 {displayed.length} / {result.length}）</button>:<p className="end-marker">已显示全部 {result.length} 份结果</p>}
         </>}
@@ -415,8 +479,11 @@ function Recommendations(){
     }
   }
   return <div className="page discovery-page recommendation-workspace" data-page-id="P04">
-    <header className="recommendation-heading"><h1>资源推荐</h1><Link to={searchUrl}>检索全部馆藏 <span aria-hidden="true">→</span></Link></header>
-    <div className="tabs recommendation-tabs" role="group" aria-label="推荐栏目">{Object.entries(recommendationTabs).map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>chooseTab(key)}>{label}</button>)}</div>
+    <header className="recommendation-heading">
+      <h1>资源推荐</h1>
+      <div className="tabs recommendation-tabs" role="group" aria-label="推荐栏目">{Object.entries(recommendationTabs).map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>chooseTab(key)}>{label}</button>)}</div>
+      <Link to={searchUrl}>检索全部馆藏 <span aria-hidden="true">→</span></Link>
+    </header>
     {interest&&hasInterests&&<div className="recommendation-interests">
       <div>{!!prefs.subjects.length&&<p>研究兴趣 <strong>{prefs.subjects.join('、')}</strong></p>}{project&&<p>参考项目 <strong>{projectTitle(project)}</strong></p>}</div>
       <button onClick={openSettings}>调整兴趣</button>
@@ -430,12 +497,12 @@ function Recommendations(){
     </div>}
     {app.review.endsWith('stale-resource')&&<article className="panel stale-resource"><h2>金龙牌热水瓶广告</h2><p>原件暂时无法获取，仍可查看目录。</p><Link className="button" to="/resources/I05?review=P07__source-missing">查看失效来源说明</Link><button onClick={()=>setStaleInfo(true)}>查看原推荐依据</button></article>}
     {staleInfo&&<Modal title="原推荐依据" onClose={()=>setStaleInfo(false)}><p>《金龙牌热水瓶广告》原按公开目录中的广告主题收录，当前原件已失效。</p><button onClick={()=>setStaleInfo(false)}>知道了</button></Modal>}
-    {results.length>0?<><div className="recommendation-grid">{results.slice(0,loaded).map(r=><ResourceCard key={r.id} resource={r} variant={app.review?'catalog':'recommendation'} showFeaturedCover={!app.review} showAccessionDate={!app.review&&tab==='new'} hideMetadataFooter/>)}</div>
+    {results.length>0?<><div className="recommendation-grid discovery-card-grid">{results.slice(0,loaded).map(r=><ResourceCard key={r.id} resource={r} variant={app.review?'catalog':'home'} showFeaturedCover={!app.review} showAccessionDate={!app.review&&tab==='new'} hideMetadataFooter/>)}</div>
       {loaded<results.length?<button className="load-more" onClick={()=>updateList({loaded:String(loaded+8)})}>加载更多（{loaded} / {results.length}）</button>:<p className="end-marker">已显示全部 {results.length} 份资料</p>}</>
     :interest&&!hasInterests?<Empty showSymbol={false} title="尚未设置研究兴趣"><p>选择关心的主题，或根据一个研究项目的题名和问题查找资料。</p><button onClick={openSettings}>调整兴趣</button></Empty>
     :<Empty showSymbol={false} title={selectedType?'这一类型暂无资料':interest?'此兴趣范围暂无匹配资料':'当前范围暂无资料'}>{selectedType?<button onClick={()=>chooseType('')}>查看全部类型</button>:interest?<button onClick={()=>chooseTab('featured')}>浏览编辑精选</button>:<Link to={searchUrl}>前往馆藏检索</Link>}</Empty>}
     {settings&&<Modal title="研究兴趣设置" onClose={()=>setSettings(false)}>
-      <fieldset><legend>主题／研究对象</legend>
+      <fieldset className="interest-field"><legend>主题／研究对象</legend>
         {filterSubjects&&<input type="search" aria-label="查找兴趣主题" placeholder="查找主题，如月份牌" value={subjectFilter} onChange={e=>setSubjectFilter(e.target.value)}/>}
         <div className={'interest-options'+(filterSubjects?' local-subjects':'')}>{visibleSubjects.map(s=><label key={s}><input type="checkbox" checked={draft.subjects.includes(s)} onChange={e=>setDraft({...draft,subjects:e.target.checked?[...draft.subjects,s]:draft.subjects.filter(x=>x!==s)})}/>{s}</label>)}</div>
         {!visibleSubjects.length&&<p>没有匹配的主题</p>}
@@ -482,15 +549,16 @@ function ResourceDetail(){
   const related=app.data.resources.filter(x=>x.id!==r.id&&x.visibility==='public'&&x.subjects.some(s=>r.subjects.includes(s))).slice(0,3);
   const readUrl=patchUrl('/resources/'+encodeURIComponent(r.id)+'/read',p,{page:pdf?String(page):null,view:r.mediaType==='paper'?paperView:null,projectId:p.get('projectId')||p.get('targetProjectId'),ctx:null,anchorId:null});
   return <div className="page discovery-page resource-detail" data-page-id="P07" data-resource-id={r.id}><div className="detail-breadcrumb"><button className="text-button" onClick={()=>returnTo('/search/results')}>← 返回来源页面</button></div><div className="page-head"><div><div className="toolbar"><span className="tag">{resourceMediaLabel(r)}</span>{r.isDemo&&<span className="tag">合成演示 · 非史料</span>}{r.visibility==='private'&&<span className="tag">仅本地个人可见</span>}<span className="muted">记录编号 {r.id}</span></div><h1>{resourceTitle(r)}</h1></div>
-    </div>
-    <div className="detail-actions toolbar"><div className="toolbar"><button title="保存到全部资料，暂不分类" data-testid={'save-resource-'+r.id} onClick={()=>app.saveResource(r.id)}>{saved?'已保存到我的资料':'保存到我的资料'}</button><button title="选择收藏夹分类整理，资料也会出现在全部资料中" onClick={()=>app.openCollectionPicker(refs([r.id]))}>加入收藏夹</button><button data-testid={'add-to-project-'+r.id} onClick={()=>app.openProjectPicker(refs([r.id]))}>加入项目</button></div><div className="toolbar detail-secondary-actions"><button onClick={()=>setFeedback(true)}>反馈资料问题</button></div></div>
-    <div className="resource-detail-grid"><section className="panel detail-media">{missing?<Empty title="来源暂时失效"><p>当前无法定位可读内容。记录级信息保留；未显示替代原文。</p></Empty>:local&&pdf?<PdfReader file={pdf.file} title={r.title} initialPage={page} onPageChange={showPage}/>:item?<FeaturedMedia item={item} initialPage={page} onPageChange={showPage} paperView={paperView} onPaperViewChange={showPaperView}/>:<ResourcePreview resource={r}/>}</section><section className="panel detail-metadata"><span className="eyebrow">判断资料的身份与可用范围</span><h2>编目说明</h2>{r.description&&<p>{r.description}</p>}<dl><dt>记录版本</dt><dd>{r.versionId}</dd><dt>作者／机构</dt><dd>{r.authors?.join('、')||'未详，待核实'}</dd><dt>原始日期</dt><dd>{r.sourceDate||'未详'}<small>{r.dateNote}</small></dd><dt>来源</dt><dd>{item && !pdf?<a href={item.file} target="_blank" rel="noreferrer">{r.provenance.sourceLabel} ↗</a>:r.provenance.sourceLabel}{r.provenance.sourcePage?`，第 ${r.provenance.sourcePage} 页`:''}</dd><dt>主题标签</dt><dd>{r.subjects.length?r.subjects.map(s=><span key={s} className="tag">{s}</span>):'未标注'}</dd><dt>获取范围</dt><dd>{r.availabilityNote}</dd><dt>授权情况</dt><dd>{local?'未核实':item?item.source.license:r.rightsStatus==='synthetic_demo'?'仅为合成演示，不代表真实原件授权':'未核实；本原型不提供原件下载'}</dd><dt>识别／转写</dt><dd>{local?'按原文件分页显示':r.mediaType==='paper'?'按原页整理的文字节选，可与 PDF 原页对照':item?'原始资料预览':r.isDemo?'任务包合成内容，非 OCR 识别结果':'未读取原件，无 OCR 或全文转写'}</dd></dl><div className="toolbar detail-access-actions">
+    <div className="toolbar detail-access-actions">
       {readable&&<Link className="button primary detail-reader-entry" to={readUrl}>进入精读</Link>}
       {local&&pdf&&<a className="button" href={pdf.file+'#page='+page} target="_blank" rel="noreferrer">{local.pdfCache?'打开阅读版 PDF':'打开原始 PDF'} ↗</a>}
       {caj&&<a className="button" href={caj} download={local?.filename.split('/').pop()}>下载 CAJ 原件</a>}
       {item&&<FeaturedLinks item={item}/>}
-    </div></section></div>
-    <section className="panel detail-sections"><div className="tabs">{[['range','目录与可读范围'],['related','相关资料'],['source','来源与处理说明']].map(([v,l])=><button key={v} aria-pressed={tab===v} onClick={()=>setTab(v)}>{l}</button>)}</div>{tab==='range'?<><h2>当前可以查看什么</h2>{(item||local)?<p>{r.availabilityNote}</p>:content&&readable?<p>{content.kind==='text'?`${content.paragraphs.length} 个合成段落，可逐段定位和创建笔记。`:content.kind==='image'?`合成画面 ${content.width} × ${content.height}，可保存归一化选区。`:`${content.durationSec} 秒模拟时间轴，可选择起止时间。没有真实视频文件。`}</p>:<p>本任务包仅附目录记录；原目录、页序、正文和实际尺寸未提供。不依据题名生成全文、摘要或历史引文。</p>}</>:tab==='source'?<><h2>来源追溯</h2><p>{r.provenance.note||r.provenance.sourceLabel}</p><p>来源类型：{image?'图片文件夹':local?'论文文件夹':item?'文献研究中心课程资料包':r.provenance.kind==='synthetic'?'任务包合成':r.provenance.kind==='user_input'?'用户本地输入':'课程资料目录摘录'}；原记录不可在本界面改写。研究者的判断应保存为独立笔记。</p></>:<><h2>相同主题标签的资料</h2><p className="muted">仅以元数据标签匹配，不表示已证实的历史联系。</p><div className="discovery-card-grid">{related.map(x=><ResourceCard key={x.id} resource={x}/>)}</div></>}</section>
+    </div>
+    </div>
+    <div className="detail-actions toolbar"><div className="toolbar"><button title="保存到全部资料，暂不分类" data-testid={'save-resource-'+r.id} onClick={()=>app.saveResource(r.id)}>{saved?'已保存到我的资料':'保存到我的资料'}</button><button title="选择收藏夹分类整理，资料也会出现在全部资料中" onClick={()=>app.openCollectionPicker(refs([r.id]))}>加入收藏夹</button><button data-testid={'add-to-project-'+r.id} onClick={()=>app.openProjectPicker(refs([r.id]))}>加入项目</button></div><div className="toolbar detail-secondary-actions"><button onClick={()=>setFeedback(true)}>反馈资料问题</button></div></div>
+    <div className="resource-detail-grid"><section className="panel detail-media">{missing?<Empty title="来源暂时失效"><p>当前无法定位可读内容。记录级信息保留；未显示替代原文。</p></Empty>:local&&pdf?<PdfReader file={pdf.file} title={r.title} initialPage={page} onPageChange={showPage}/>:item?<FeaturedMedia item={item} initialPage={page} onPageChange={showPage} paperView={paperView} onPaperViewChange={showPaperView}/>:<ResourcePreview resource={r}/>}</section><section className="panel detail-metadata"><h2>编目说明</h2>{r.description&&<p>{r.description}</p>}<dl><dt>记录版本</dt><dd>{r.versionId}</dd><dt>作者／机构</dt><dd>{r.authors?.join('、')||'未详，待核实'}</dd><dt>原始日期</dt><dd>{r.sourceDate||'未详'}<small>{r.dateNote}</small></dd><dt>来源</dt><dd>{item && !pdf?<a href={item.file} target="_blank" rel="noreferrer">{r.provenance.sourceLabel} ↗</a>:r.provenance.sourceLabel}{r.provenance.sourcePage?`，第 ${r.provenance.sourcePage} 页`:''}</dd><dt>主题标签</dt><dd>{r.subjects.length?r.subjects.map(s=><span key={s} className="tag">{s}</span>):'未标注'}</dd><dt>获取范围</dt><dd>{r.availabilityNote}</dd><dt>授权情况</dt><dd>{local?'未核实':item?item.source.license:r.rightsStatus==='synthetic_demo'?'仅为合成演示，不代表真实原件授权':'未核实；本原型不提供原件下载'}</dd><dt>识别／转写</dt><dd>{local?'按原文件分页显示':r.mediaType==='paper'?'按原页整理的文字节选，可与 PDF 原页对照':item?'原始资料预览':r.isDemo?'任务包合成内容，非 OCR 识别结果':'未读取原件，无 OCR 或全文转写'}</dd></dl></section></div>
+    <section className="panel detail-sections"><div className="tabs">{[['range','目录与可读范围'],['related','相关资料'],['source','来源与处理说明']].map(([v,l])=><button key={v} aria-pressed={tab===v} onClick={()=>setTab(v)}>{l}</button>)}</div>{tab==='range'?<><h2>当前可以查看什么</h2>{(item||local)?<p>{r.availabilityNote}</p>:content&&readable?<p>{content.kind==='text'?`${content.paragraphs.length} 个合成段落，可逐段定位和创建笔记。`:content.kind==='image'?`合成画面 ${content.width} × ${content.height}，可保存归一化选区。`:`${content.durationSec} 秒模拟时间轴，可选择起止时间。没有真实视频文件。`}</p>:<p>本任务包仅附目录记录；原目录、页序、正文和实际尺寸未提供。不依据题名生成全文、摘要或历史引文。</p>}</>:tab==='source'?<><h2>来源追溯</h2><p>{r.provenance.note||r.provenance.sourceLabel}</p><p>来源类型：{image?'图片文件夹':local?'论文文件夹':item?'文献研究中心课程资料包':r.provenance.kind==='synthetic'?'任务包合成':r.provenance.kind==='user_input'?'用户本地输入':'课程资料目录摘录'}；原记录不可在本界面改写。研究者的判断应保存为独立笔记。</p></>:<><h2>相同主题标签的资料</h2><p className="muted">仅以元数据标签匹配，不表示已证实的历史联系。</p><div className="discovery-card-grid detail-related-grid">{related.map(x=><ResourceCard key={x.id} resource={x} variant="home" showFeaturedCover/>)}</div></>}</section>
     {feedback&&<Modal title="资料问题反馈草稿" onClose={()=>setFeedback(false)}><p>无后台反馈接口。下方仅保存为你下载的草稿，不会对外提交。</p><label>问题说明<textarea value={body} onChange={e=>setBody(e.target.value)} rows={6}/></label><div className="toolbar"><button onClick={()=>setFeedback(false)}>取消并保留草稿</button><button disabled={!body.trim()} onClick={()=>download(r.id+'-反馈草稿.md',`# 资料反馈草稿（未提交）\n\n记录：${r.id}\n题名：${resourceTitle(r)}\n来源：${r.provenance.sourceLabel}\n\n${body}`,'text/markdown;charset=utf-8')}>下载反馈草稿</button></div></Modal>}
   </div>;
 }

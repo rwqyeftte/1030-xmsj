@@ -1,9 +1,3 @@
-.recommendation-workspace {
-  --line: #d8d8d8;
-  --ink: #242424;
-  --muted: #626262;
-  color: var(--ink);
-}
 .recommendation-heading,
 .recommendation-filters,
 .recommendation-interests {
@@ -13,17 +7,48 @@
   flex-wrap: wrap;
   gap: 12px 24px;
 }
-.recommendation-heading { margin: 4px 0 28px; }
-.recommendation-heading h1 { font-size: clamp(29px, 3vw, 42px); margin: 0; }
-.recommendation-heading a,
-.recommendation-read { text-decoration: underline; text-underline-offset: 4px; }
-.recommendation-heading a { font-size: 14px; }
-.recommendation-workspace .recommendation-tabs { margin-bottom: 0; gap: clamp(20px, 3vw, 42px); }
-.recommendation-workspace .recommendation-tabs button { font-size: 15px; padding: 10px 0; }
-.recommendation-filters { padding: 18px 0 22px; gap: 10px 18px; }
-.recommendation-filters .featured-type-filter { margin: 0; }
-.recommendation-filters button { color: var(--ink); background: white; border-color: var(--line); }
-.recommendation-filters button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: white; }
+.recommendation-heading { justify-content: flex-start; margin: 0 0 18px; }
+.recommendation-workspace .recommendation-heading h1 {
+  margin: 0;
+  font: 400 clamp(27px, 2.25vw, 36px)/1.48 var(--sans);
+  letter-spacing: .045em;
+}
+.recommendation-heading > a {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.recommendation-heading > a:hover { text-decoration: underline; }
+.recommendation-workspace .recommendation-tabs { margin: 0; gap: 8px; border: 0; }
+.recommendation-workspace .recommendation-tabs button {
+  min-height: 34px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--ink);
+  font: 400 14px/1.55 var(--sans);
+}
+.recommendation-workspace .recommendation-tabs button[aria-pressed=true] {
+  background: var(--site-tint);
+  font-weight: 550;
+}
+.recommendation-filters { padding: 4px 0 24px; gap: 10px 18px; }
+.recommendation-filters .featured-type-filter { gap: 4px; margin: 0; }
+.recommendation-filters .featured-type-filter button {
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  background: transparent;
+}
+.recommendation-filters .featured-type-filter button[aria-pressed=true] {
+  background: var(--site-surface);
+  color: var(--site-action);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--site-accent);
+}
 .recommendation-filters button small { margin-inline-start: 5px; color: inherit; font-variant-numeric: tabular-nums; }
 .recommendation-filters p { margin: 0; font-size: 13px; color: var(--muted); }
 .recommendation-filters p span { margin-right: 12px; }
@@ -31,8 +56,8 @@
 .recommendation-interests p,.recommendation-preference-note { color: var(--muted); font-size: 14px; margin: 4px 0; }
 .recommendation-interests strong { color: var(--ink); font-weight: 500; margin-left: 8px; }
 .recommendation-workspace .preference-undo { margin: 10px 0; }
-.recommendation-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(14px,1.6vw,24px); }
-.recommendation-grid .resource-card {
+.recommendation-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 46px clamp(16px,1.8vw,30px); }
+.recommendation-grid .resource-card-catalog {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -50,15 +75,41 @@
 .recommendation-grid .resource-info .actions { align-items: center; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 15px; }
 .recommendation-grid .actions .recommendation-read { font-size: 13px; padding: 5px 0; margin-right: auto; }
 .recommendation-grid .actions button:hover { background: #eee; }
-.recommendation-workspace .interest-options input { accent-color: var(--ink); }
+.recommendation-workspace .interest-field {
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+.interest-field legend { margin-bottom: 8px; padding: 0; color: var(--site-ink); font: 500 15px/1.55 var(--sans); }
+.interest-field > input[type="search"] { width: 100%; }
+.recommendation-workspace .interest-options {
+  display: grid;
+  gap: 4px 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
 .recommendation-workspace .interest-options.local-subjects {
   max-height: min(38dvh, 300px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  margin-top: 8px;
-  padding: 8px 4px;
+  margin-top: 10px;
+  padding: 4px;
 }
-.recommendation-workspace :focus-visible { outline: 2px solid #404040; outline-offset: 2px; }
+.recommendation-workspace .interest-options label {
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: var(--site-radius, 4px);
+  background: var(--site-surface);
+  cursor: pointer;
+  font: 400 14px/1.55 var(--sans);
+  overflow-wrap: anywhere;
+}
+.recommendation-workspace .interest-options label:has(input:checked) { background: var(--site-tint); }
+.recommendation-workspace .interest-options label:hover { box-shadow: inset 0 0 0 1px var(--site-line); }
+.recommendation-workspace .interest-options input { flex: none; margin: 0; accent-color: var(--site-action); }
+.recommendation-workspace .modal:has(.interest-field) .toolbar { justify-content: flex-end; gap: 8px; padding-top: 8px; }
+.recommendation-workspace .modal:has(.interest-field) .toolbar > :first-child { margin-inline-end: auto; padding-inline: 0; background: transparent; border-color: transparent; color: var(--site-muted); }
+.recommendation-workspace :focus-visible { outline-color: var(--site-focus, #786382); }
 .local-resource-cover {
   display: flex;
   justify-content: center;
@@ -84,6 +135,8 @@
 }
 @media (max-width: 540px) {
   .recommendation-grid { grid-template-columns: minmax(0,1fr); }
-  .recommendation-heading { margin-bottom: 18px; }
+  .recommendation-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+  .recommendation-heading > a { grid-area: 1 / 2; }
+  .recommendation-heading .recommendation-tabs { grid-column: 1 / -1; }
   .recommendation-filters { align-items: flex-start; flex-direction: column; }
 }

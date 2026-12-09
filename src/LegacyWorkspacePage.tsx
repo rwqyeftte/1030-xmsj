@@ -37,5 +37,5 @@ export default function LegacyWorkspacePage({projectId,boardId}:{projectId?:stri
   const saved=savedApps.find(item=>item===app);
   if(saved)return <CardWorkspace key={saved+':'+(params.get('tagId')||'')} app={saved} initialTag={params.get('tagId')||undefined}
     projectId={projectId} boardId={boardId} onOpenCard={openCard}/>;
-  return <section className="desk-empty"><h1>页面未找到</h1><Link to={workbenchUrl}>返回工作台</Link></section>;
+  return <section className="desk-empty"><h1>页面未找到</h1><Link to={workbenchUrl}>返回研究空间</Link></section>;
 }

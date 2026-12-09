@@ -4,11 +4,11 @@ export async function savedMaterialsJourney(browser,base) {
   const context=await browser.newContext({viewport:{width:1280,height:860}});
   const page=await context.newPage();
   const globalNav=page.getByTestId('global-nav');
-  const views=page.getByRole('navigation',{name:'工作台视图',exact:true});
+  const views=page.getByRole('navigation',{name:'研究空间视图',exact:true});
   const libraryLink=views.getByRole('link',{name:'我的资料',exact:true});
   const boardsLink=views.getByRole('link',{name:'我的白板',exact:true});
-  const heading=page.getByRole('heading',{name:'工作台',level:1});
-  const workbench=globalNav.getByRole('link',{name:'工作台',exact:true});
+  const heading=page.getByRole('heading',{name:'研究空间',level:1});
+  const workbench=globalNav.getByRole('link',{name:'研究空间',exact:true});
   const folderName='广告图像与日用器物';
   const card=id=>page.getByTestId('resource-card-'+id);
   const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('literature-center:v1:data')));
@@ -95,6 +95,25 @@ export async function savedMaterialsJourney(browser,base) {
     await expect(libraryLink).toHaveAttribute('aria-current','page');
     await expect(page.getByRole('heading',{name:'全部资料',level:2})).toBeVisible();
     await folderLink.click();
+    await page.getByRole('button',{name:'切换图文'}).click();
+    const cover=card(paper).locator('.local-resource-cover img');
+    await cover.scrollIntoViewIfNeeded();
+    await expect(cover).toBeVisible();
+    await expect.poll(()=>cover.evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
+    await card(paper).getByRole('checkbox').check();
+    await expect(page.getByText('已选 1 项',{exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'取消选择'}).click();
+    await expect(card(paper).getByRole('checkbox')).not.toBeChecked();
+
+    await page.setViewportSize({width:390,height:844});
+    const filters=page.getByRole('button',{name:/来源与收藏夹/});
+    await expect(filters).toHaveAttribute('aria-expanded','false');
+    await expect(folderLink).toBeHidden();
+    await filters.click();
+    await expect(folderLink).toBeVisible();
+    await page.getByRole('button',{name:'中心资料',exact:true}).click();
+    await expect(filters).toHaveAttribute('aria-expanded','false');
+    await expect(card(paper)).toBeVisible();
     const after=await state();
     for(const id of [paper,second]) {
       expect(currentFolder(after).members.filter(m=>m.kind==='resource'&&m.id===id)).toHaveLength(1);

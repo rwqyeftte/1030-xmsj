@@ -1,4 +1,5 @@
 import {localImageMedia} from './local-images';
+import {useImageSource} from './image-source';
 import {currentLocation,browserHref} from './routing';
 import {allProjectsUrl,boardProjectId,canvasUrl,literatureGraphUrl,workbenchUrl} from './workbench-navigation';
 import React,{useEffect,useRef,useState} from 'react';
@@ -12,6 +13,7 @@ import PdfReader from './PdfReader';
 import {localPaper,localPaperCover,localPaperFor} from './local-papers';
 import {FeaturedMedia,FeaturedLinks} from './FeaturedMedia';
 import CatalogVisual from './CatalogVisual';
+import WorkspaceIcon from './WorkspaceIcon';
 import type {Project,Resource,SourceAnchor} from '../contracts/domain';
 import {useApp,uid,anchorLabel} from './store';
 import {readLocalBlob} from './imports';
@@ -74,7 +76,7 @@ export function PersonalShell({children}:{children:React.ReactNode}){
   const {pathname}=useLocation();
   return <div className="personal-shell">
     <aside className="personal-nav">
-      <h2>工作台</h2>
+      <h2>研究空间</h2>
       <nav aria-label="个人区域">
         <Link to="/me/library">返回我的资料</Link>
         {[['/me/notes','个人笔记'],['/me/import','导入资料']].map(([path,label])=>{
@@ -87,7 +89,7 @@ export function PersonalShell({children}:{children:React.ReactNode}){
   </div>;
 }
 export function ProjectHeader({project,active,showNavigation=true}:{project:Project;active:'archive'|'plan';showNavigation?:boolean}){const {status}=useApp();return <><header className="project-header"><div><Link to={allProjectsUrl}>← 全部项目</Link><h1>{projectTitle(project)}</h1><p className="muted">{project.question||'研究问题待整理'} {project.status==='archived'&&<span className="badge">归档 · 只读</span>}</p></div><span data-testid="save-status">{status==='saved'?'已保存在本机':status==='error'?'有内容未保存':'本地演示'}</span></header>{showNavigation&&<nav className="tabs" aria-label="项目导航"><Link className={active==='archive'?'active':''} to={`/me/projects/${project.id}/archive`}>研究档案</Link><Link className={active==='plan'?'active':''} to={`/me/projects/${project.id}/plan`}>研究计划</Link></nav>}</>;}
-export function ResourcePreview({resource:r}:{resource:Resource}) {
+export function ResourcePreview({resource:r,children='预览'}:{resource:Resource;children?:React.ReactNode}) {
   const {data}=useApp();const [open,setOpen]=useState(false);
   const [page,setPage]=useState(1);
   const [paperView,setPaperView]=useState<PaperView>('text');
@@ -117,7 +119,7 @@ export function ResourcePreview({resource:r}:{resource:Resource}) {
     }).catch(()=>{if(live)setImageError('本地图片读取失败，请关闭预览后重试。');});
     return()=>{live=false;if(url)URL.revokeObjectURL(url);};
   },[open,allowed,content?.id,r.isDemo,blobKey]);
-  return <><button data-testid={'preview-resource-'+r.id} disabled={!allowed} onClick={()=>{setPage(1);setPaperView('text');setOpen(true);}}>预览</button>{open&&allowed&&createPortal(
+  return <><button data-testid={'preview-resource-'+r.id} disabled={!allowed} onClick={()=>{setPage(1);setPaperView('text');setOpen(true);}}>{children}</button>{open&&allowed&&createPortal(
     <Modal title={'资料预览 · '+title} onClose={()=>setOpen(false)}>
       <div className="resource-preview" data-testid="resource-preview">
         <div className="preview-entry-row">
@@ -140,11 +142,11 @@ export function ResourcePreview({resource:r}:{resource:Resource}) {
       </div>
     </Modal>,document.body)}</>;
 }
-export function ResourceShare({resource:r}:{resource:Resource}) {
+export function ResourceShare({resource:r,children='分享'}:{resource:Resource;children?:React.ReactNode}) {
   const [open,setOpen]=useState(false),[copied,setCopied]=useState(false),[error,setError]=useState('');
   const url=location.origin+browserHref('/resources/'+encodeURIComponent(r.id));
   const copy=async()=>{try{await navigator.clipboard.writeText(url);setCopied(true);setError('');}catch{setError('浏览器未允许复制，请选中下方地址手动复制。');}};
-  return <><button disabled={r.visibility==='private'} title={r.visibility==='private'?'私人资料仅在本机可见，不生成公开分享':''} onClick={()=>{setOpen(true);setCopied(false);setError('');}}>分享</button>{open&&<Modal title="分享资料链接" onClose={()=>setOpen(false)}><h3>{resourceTitle(r)}</h3><p>{['localhost','127.0.0.1','[::1]'].includes(location.hostname)?'这是本地原型的资料地址，仅在运行此网页的电脑上可用，不会上传资料或发送给他人。':'链接指向网站公开目录，不包含你的本机笔记、项目或上传文件。'}</p><label>资料地址<input readOnly value={url} onFocus={e=>e.currentTarget.select()}/></label>{error&&<p role="alert">{error}</p>}<div className="actions"><button onClick={()=>setOpen(false)}>关闭</button><button onClick={()=>void copy()}>{copied?'已复制链接':'复制资料链接'}</button></div></Modal>}</>;
+  return <><button disabled={r.visibility==='private'} title={r.visibility==='private'?'私人资料仅在本机可见，不生成公开分享':''} onClick={()=>{setOpen(true);setCopied(false);setError('');}}>{children}</button>{open&&<Modal title="分享资料链接" onClose={()=>setOpen(false)}><h3>{resourceTitle(r)}</h3><p>{['localhost','127.0.0.1','[::1]'].includes(location.hostname)?'这是本地原型的资料地址，仅在运行此网页的电脑上可用，不会上传资料或发送给他人。':'链接指向网站公开目录，不包含你的本机笔记、项目或上传文件。'}</p><label>资料地址<input readOnly value={url} onFocus={e=>e.currentTarget.select()}/></label>{error&&<p role="alert">{error}</p>}<div className="actions"><button onClick={()=>setOpen(false)}>关闭</button><button onClick={()=>void copy()}>{copied?'已复制链接':'复制资料链接'}</button></div></Modal>}</>;
 }
 function LocalCatalogCover({src,alt,detailUrl}:{src?:string;alt:string;detailUrl:string}) {
   const [failed,setFailed]=useState<string>();
@@ -154,24 +156,76 @@ function LocalCatalogCover({src,alt,detailUrl}:{src?:string;alt:string;detailUrl
   </Link>;
 }
 
-export function ResourceCard({resource:r,compact=false,selectable=false,selected=false,onSelect,hideMetadataFooter=false,hideAvailability=false,showFeaturedCover=false,showAccessionDate=false,variant=compact?'result':'catalog'}:{resource:Resource;hideMetadataFooter?:boolean;hideAvailability?:boolean;showFeaturedCover?:boolean;showAccessionDate?:boolean;compact?:boolean;selectable?:boolean;selected?:boolean;onSelect?:()=>void;variant?:'catalog'|'result'|'recommendation'}) {
+function LibraryImageCover({resource}: {resource: Resource}) {
+  const image = useImageSource(resource.id);
+  return <LocalCatalogCover src={image.url} alt={resourceTitle(resource)} detailUrl={'/resources/'+resource.id}/>;
+}
+
+function HomeResourceCard({resource:r,showFeaturedCover,showAccessionDate,collected,onCollect}:{
+  resource:Resource;
+  showFeaturedCover:boolean;
+  showAccessionDate:boolean;
+  collected:boolean;
+  onCollect:()=>void;
+}) {
+  const title=resourceTitle(r);
+  const paper=localPaperFor(r);
+  const image=localImageMedia(r);
+  const course=showFeaturedCover?featuredMaterial(r):undefined;
+  const preview=image??course;
+  const sourceDate=accessionDate(r);
+  const format=paper?'PDF · '+paper.pageCount+' 页':image?[r.sourceDate,image.source.width+' × '+image.source.height].filter(Boolean).join(' · '):r.id;
+  const description=r.description||[r.authors?.join('、'),r.sourceDate].filter(Boolean).join(' · ');
+  const subject=r.subjects[0];
+  const detailUrl='/resources/'+encodeURIComponent(r.id);
+  const cover=paper?localPaperCover(paper):preview?.image;
+  const source=paper?'文献馆藏':image?'图像馆藏':r.isDemo?'合成演示材料':r.provenance.sourceLabel;
+  return <article className="resource-card resource-card-home" data-testid={'resource-card-'+r.id} data-resource-id={r.id}>
+    {cover?<LocalCatalogCover src={cover} alt={preview?.source.imageAlt||title+' · 原文第 1 页'} detailUrl={detailUrl}/>
+      :<CatalogVisual resource={r} showFeaturedCover={showFeaturedCover}/>}
+    <div className="home-card-body">
+      <div className="home-card-meta"><span>{resourceMediaLabel(r)}资料</span><span>{format}</span></div>
+      <h3><Link to={detailUrl}>{title}</Link></h3>
+      {subject&&<span className="home-card-subject">{subject}</span>}
+      {description&&<p className="home-card-description">{description}</p>}
+      <div className="home-card-source">
+        <span>{source}</span>
+        {(paper||preview)&&<Link className="home-card-read" to={detailUrl+'/read'}>进入精读</Link>}
+      </div>
+      {showAccessionDate&&<p className="home-card-date">入库日期 <time dateTime={sourceDate}>{sourceDate.slice(0,10)}</time></p>}
+      <div className="home-card-actions">
+        <ResourcePreview resource={r}>预览 <WorkspaceIcon name="expand" size={12}/></ResourcePreview>
+        <button type="button" aria-label={'将 '+title+' 加入收藏夹'} onClick={onCollect}>
+          <WorkspaceIcon name={collected?'check':'folder'} size={14}/>{collected?'已收藏':'收藏'}
+        </button>
+        <ResourceShare resource={r}><WorkspaceIcon name="link" size={14}/>分享</ResourceShare>
+      </div>
+    </div>
+  </article>;
+}
+
+export function ResourceCard({resource:r,compact=false,selectable=false,selected=false,onSelect,hideMetadataFooter=false,hideAvailability=false,showFeaturedCover=false,showAccessionDate=false,variant=compact?'result':'catalog'}:{resource:Resource;hideMetadataFooter?:boolean;hideAvailability?:boolean;showFeaturedCover?:boolean;showAccessionDate?:boolean;compact?:boolean;selectable?:boolean;selected?:boolean;onSelect?:()=>void;variant?:'catalog'|'result'|'recommendation'|'home'}) {
   const app=useApp();const [unsaving,setUnsaving]=useState(false);
   const saved=app.data.personalSaves.some(s=>s.resourceId===r.id&&s.userId===app.data.session.userId);
   const collected=app.data.collections.some(c=>c.ownerId===app.data.session.userId&&c.members.some(m=>m.kind==='resource'&&m.id===r.id));
+  if(variant==='home')return <HomeResourceCard resource={r} showFeaturedCover={showFeaturedCover} showAccessionDate={showAccessionDate}
+    collected={collected} onCollect={()=>app.openCollectionPicker([{kind:'resource',id:r.id}])}/>;
   const title=resourceTitle(r);
   const recommended=variant==='recommendation';
-  const discoveryCover=showFeaturedCover&&!compact&&variant!=='result';
+  const discoveryCover=showFeaturedCover&&!compact;
   const paper=discoveryCover?localPaperFor(r):undefined;
   const image=discoveryCover?localImageMedia(r):undefined;
   const local=!!(paper||image);
+  const libraryCover=discoveryCover && variant==='result';
+  const coverItem=image || (libraryCover ? featuredMaterial(r) : undefined);
+  const coverSrc=paper ? localPaperCover(paper) : coverItem?.image;
   const edition=recommended?featuredMaterial(r)?.source:undefined;
   const extent=edition?.pageCount?edition.pageCount+' 页节选':edition?.durationSec?edition.durationSec+' 秒视频节选':undefined;
   return <article className={`resource-card resource-card-${recommended?'catalog recommendation-resource':variant} ${compact?'compact':''}`} data-testid={`resource-card-${r.id}`} data-resource-id={r.id}>
     {selectable&&<label className="card-select"><input type="checkbox" checked={selected} onChange={()=>onSelect?.()} aria-label={`选择 ${title}`}/></label>}
-    {local
-      ?<LocalCatalogCover src={paper?localPaperCover(paper):image?.image}
-        alt={image?.source.imageAlt||title+' · 原文第 1 页'} detailUrl={'/resources/'+r.id}/>
-      :!compact&&<CatalogVisual resource={r} showFeaturedCover={showFeaturedCover}/>}
+    {coverSrc && <LocalCatalogCover src={coverSrc} alt={coverItem?.source.imageAlt||title+' · 原文第 1 页'} detailUrl={'/resources/'+r.id}/>}
+    {!coverSrc && libraryCover && r.mediaType==='image' && <LibraryImageCover resource={r}/>}
+    {!local && !libraryCover && !compact && <CatalogVisual resource={r} showFeaturedCover={showFeaturedCover}/>}
     <div className="resource-info">
       <h3><Link to={`/resources/${r.id}`}>{title}</Link>{hideMetadataFooter&&r.isDemo&&<> <span className="badge">合成演示</span></>}</h3>
       {local?<>

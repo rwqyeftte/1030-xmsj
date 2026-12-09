@@ -5,9 +5,9 @@ export async function workbenchEntryJourney(browser,base) {
   const context=await browser.newContext({viewport:{width:1280,height:860}});
   const page=await context.newPage();
   const globalNav=page.getByTestId('global-nav');
-  const workbench=globalNav.getByRole('link',{name:'工作台',exact:true});
-  const directory=page.getByRole('heading',{name:'工作台',level:1});
-  const views=page.getByRole('navigation',{name:'工作台视图'});
+  const workbench=globalNav.getByRole('link',{name:'研究空间',exact:true});
+  const directory=page.getByRole('heading',{name:'研究空间',level:1});
+  const views=page.getByRole('navigation',{name:'研究空间视图'});
   const canvas=page.getByTestId('board-canvas');
   const continueBoard=page.getByRole('link',{name:/^继续上次白板/});
   const search=page.getByRole('searchbox',{name:'搜索白板'});
@@ -31,7 +31,7 @@ export async function workbenchEntryJourney(browser,base) {
     },seed);
     await page.goto(base+'/');
     await expect(page.getByRole('link',{name:/^继续研究/})).toHaveCount(0);
-    await page.getByRole('link',{name:'进入工作台',exact:true}).click();
+    await page.getByRole('link',{name:'进入研究空间',exact:true}).click();
     await expect(directory).toBeVisible();
     await page.goBack();
     await workbench.click();
@@ -86,7 +86,9 @@ export async function workbenchEntryJourney(browser,base) {
     await page.getByRole('link',{name:'进入子白板 '+childName,exact:true}).click();
     await expect(childNode).toHaveAttribute('aria-pressed','true');
     await globalNav.getByRole('link',{name:'首页',exact:true}).click();
-    await page.getByRole('link',{name:/^继续研究/}).click();
+    const resumeRow=page.locator('.home-resume');
+    await expect(resumeRow.getByRole('link')).toHaveCount(1);
+    await resumeRow.getByRole('link',{name:childName,exact:true}).click();
     await expect(page.getByRole('heading',{name:childName,level:1})).toBeVisible();
     await page.getByTestId('global-nav').getByRole('link',{name:'首页',exact:true}).click();
     await workbench.click();

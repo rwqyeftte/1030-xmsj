@@ -2,23 +2,34 @@ import catalog from '../contracts/events.json';
 
 export type EventFormat='online'|'offline';
 export type EventStatus='upcoming'|'ongoing'|'ended';
+export type EventArticleBlock =
+  | {type:'heading'|'paragraph';text:string}
+  | {type:'image';file:string;alt:string;caption?:string};
+
 export interface CenterEvent {
   id:string;
   title:string;
-  format:EventFormat;
+  format?:EventFormat;
   category:string;
-  startAt:string;
-  endAt:string;
-  location:string;
+  startAt?:string;
+  endAt?:string;
+  location?:string;
   summary:string;
-  audience:string;
-  preparation:string;
-  agenda:{time:string;activity:string}[];
-  participation:string;
+  audience?:string;
+  preparation?:string;
+  agenda?:{time:string;activity:string}[];
+  participation?:string;
   isDemo:boolean;
   registrationUrl?:string;
   registrationClosesAt?:string;
-  recap?:{summary:string;highlights:string[];url?:string};
+  recap?:{
+    summary?:string;
+    highlights?:string[];
+    url?:string;
+    publisher?:string;
+    publishedAt?:string;
+    blocks?:EventArticleBlock[];
+  };
 }
 
 export const events:CenterEvent[]=catalog as CenterEvent[];
@@ -30,8 +41,9 @@ export function getEvent(id:string) {
 }
 
 export function eventStatus(event:CenterEvent,now=new Date()):EventStatus {
+  if(event.recap?.blocks || !event.startAt)return 'ended';
   if(now.getTime()<Date.parse(event.startAt))return 'upcoming';
-  return now.getTime()<Date.parse(event.endAt)?'ongoing':'ended';
+  return event.endAt && now.getTime()<Date.parse(event.endAt)?'ongoing':'ended';
 }
 
 export function sortEvents(items:readonly CenterEvent[],now=new Date()) {
@@ -40,8 +52,11 @@ export function sortEvents(items:readonly CenterEvent[],now=new Date()) {
     const status=eventStatus(a,now);
     const difference=order[status]-order[eventStatus(b,now)];
     if(difference)return difference;
-    if(status==='ended')return Date.parse(b.endAt)-Date.parse(a.endAt);
-    return Date.parse(a.startAt)-Date.parse(b.startAt);
+    if(status==='ended'){
+      const recorded=(event:CenterEvent)=>event.endAt||event.startAt||event.recap?.publishedAt;
+      return (Date.parse(recorded(b)||'')||0)-(Date.parse(recorded(a)||'')||0);
+    }
+    return Date.parse(a.startAt!) - Date.parse(b.startAt!);
   });
 }
 
@@ -51,13 +66,25 @@ const dateLabel=new Intl.DateTimeFormat('zh-CN',{timeZone:timezone,month:'long',
 const weekday=new Intl.DateTimeFormat('zh-CN',{timeZone:timezone,weekday:'short'});
 const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 
-export function eventDateLabel(event:CenterEvent) {
-  const start=new Date(event.startAt);
-  return dateLabel.format(start)+' '+weekday.format(start);
+// Reports may give calendar dates without documenting any start or end time.
+export function eventDateLabel(event:CenterEvent,includeYear=false) {
+  const value=event.startAt || event.recap?.publishedAt;
+  if(!value)return '';
+  const start=new Date(value);
+  const startLabel=(includeYear?yearLabel.format(start):'')+dateLabel.format(start);
+  if(event.startAt && event.endAt && !event.startAt.includes('T') && !event.endAt.includes('T') && event.startAt!==event.endAt) {
+    const end=new Date(event.endAt);
+    const endYear=yearLabel.format(end);
+    return startLabel+'至'+(endYear===yearLabel.format(start)?'':endYear)+dateLabel.format(end);
+  }
+  return (event.startAt?'':'发布于')+startLabel+(includeYear?'':' '+weekday.format(start));
 }
 
 export function eventTimeLabel(event:CenterEvent) {
-  const start=new Date(event.startAt),end=new Date(event.endAt);
+  if(!event.startAt || !event.startAt.includes('T'))return '';
+  const start=new Date(event.startAt);
+  if(!event.endAt)return clock.format(start);
+  const end=new Date(event.endAt);
   const endYear=yearLabel.format(end);
   let endDate='';
   if(yearLabel.format(start)!==endYear)endDate=endYear+dateLabel.format(end)+' ';
@@ -66,7 +93,7 @@ export function eventTimeLabel(event:CenterEvent) {
 }
 
 export function eventRegistrationUrl(event:CenterEvent,now=new Date()) {
-  const deadline=Date.parse(event.registrationClosesAt??event.startAt);
+  const deadline=Date.parse(event.registrationClosesAt??event.startAt??'');
   if(event.isDemo||!event.registrationUrl||!Number.isFinite(deadline)||now.getTime()>=deadline||eventStatus(event,now)==='ended')return;
   try {
     const url=new URL(event.registrationUrl);

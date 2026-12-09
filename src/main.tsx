@@ -23,6 +23,10 @@ import './SearchWorkspace.css';
 import './Recommendations.css';
 import './ResearchChat.css';
 import './KnowledgeWorkspace.css';
+import './HomeLayout.css';
+import './HomeResourceCard.css';
+import './SiteTheme.css';
+import './SiteHeader.css';
 
 const Board=lazy(()=>import('./Board'));
 const KnowledgeWorkspace=lazy(()=>import('./KnowledgeWorkspace'));
@@ -65,7 +69,7 @@ function App(){
   const content=path==='/__review'?<Review/>:needsLogin&&!data.session.userId?<Empty title="进入你的研究空间"><p>此处使用本地演示身份，不需要真实账号或密码。登录后继续打开当前页面。</p><button className="primary" onClick={()=>requireLogin(()=>{})}>本地演示登录并继续</button><Link to="/search">继续公开检索</Link></Empty>:['P01','P02','P03','P04','P05','P06','P07'].includes(pageId)?<Discovery pageId={pageId}/>:pageId==='P08'?<Reader/>:pageId==='P09'?<Compare/>:pageId==='P14'?<Board/>:pageId==='P10'?<WorkbenchLibrary/>:pageId==='workspace'||pageId==='P13'||pageId==='literature'?null:pageId?<Personal pageId={pageId}/>:<Empty title="页面未找到"><Link to="/">返回首页</Link></Empty>;
   const page=<React.Fragment key={pageId+':'+path+':'+review}>{content}</React.Fragment>;
   return <>
-    {showSiteNav&&<SiteHeader path={path}/>}
+    {showSiteNav&&<SiteHeader path={path} compact={['P08','P09','P12'].includes(pageId)}/>}
     {review&&<div className="review-banner">隔离评审：{review} · {reviewState==='save-error'?'可尝试写入验证失败保留草稿':'不影响默认保存数据'}<a href={browserHref('/__review')}>评审目录</a><a href={browserHref(path)}>退出此场景</a></div>}{error&&<div className="global-error" role="status">{error}</div>}
     <main data-page-id={pageId||'review'} className={desk?'desk-host':undefined}>
       {desk?<Suspense fallback={<p className="desk-loading" role="status">正在打开工作区…</p>}><KnowledgeWorkspace key={data.session.userId+':'+review} screen={pageId}>{page}</KnowledgeWorkspace></Suspense>:page}

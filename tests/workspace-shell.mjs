@@ -18,15 +18,15 @@ export async function workspaceShellJourney(browser,base,inspect) {
   const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('literature-center:v1:data')));
   try {
     await page.goto(base+'/');
-    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
-    await expect(page.getByRole('heading',{name:'工作台',level:1})).toBeVisible();
+    await page.getByTestId('global-nav').getByRole('link',{name:'研究空间',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'研究空间',level:1})).toBeVisible();
     await expect(page.getByRole('link',{name:/^继续上次白板/})).toHaveCount(0);
     await expect(canvas).toHaveCount(0);
     await page.getByRole('link',{name:'日用品广告研究',exact:true}).click();
     await expect(canvas).toBeVisible();
     await expect(page).toHaveURL(/project-demo-01\/archive/);
     await expect(page.getByRole('navigation',{name:'工作区应用'})).toHaveCount(0);
-    await expect(page.getByRole('navigation',{name:'工作台视图'})).toHaveCount(0);
+    await expect(page.getByRole('navigation',{name:'研究空间视图'})).toHaveCount(0);
     for(const label of ['收件箱','日记','卡片库','标签','阅读问答','研究计划']){
       await expect(page.getByRole('link',{name:label,exact:true})).toHaveCount(0);
     }
@@ -74,8 +74,8 @@ export async function workspaceShellJourney(browser,base,inspect) {
     await switcher.click();
     await page.getByRole('link',{name:boardName,exact:true}).click();
     await expect(node).toContainText('勾对瓶身标志');
-    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
-    await expect(page.getByRole('heading',{name:'工作台',level:1})).toBeVisible();
+    await page.getByTestId('global-nav').getByRole('link',{name:'研究空间',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'研究空间',level:1})).toBeVisible();
     const resume=page.getByRole('link',{name:/^继续上次白板/});
     await expect(resume).toHaveAccessibleName(new RegExp(boardName));
     await resume.click();
@@ -95,8 +95,8 @@ export async function workspaceShellJourney(browser,base,inspect) {
     await expect(page.getByRole('button',{name:'选择节点 金龙牌热水瓶广告',exact:true})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     if(inspect)await inspect(page,'08-mobile');
-    await page.getByTestId('global-nav').getByRole('link',{name:'工作台',exact:true}).click();
-    const views=page.getByRole('navigation',{name:'工作台视图'});
+    await page.getByTestId('global-nav').getByRole('link',{name:'研究空间',exact:true}).click();
+    const views=page.getByRole('navigation',{name:'研究空间视图'});
     await views.getByRole('link',{name:'我的资料',exact:true}).click();
     await expect(page.getByRole('heading',{name:'全部资料',level:2})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

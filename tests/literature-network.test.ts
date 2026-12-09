@@ -31,7 +31,7 @@ test('目录可按作者、题名及连线主题查找，搜主题不会带入�
   assert.deepEqual(matchingPapers(graph.nodes,'不相符的词',members),[]);
 });
 
-test('工作台从主题总览进入整图，搜索保留结果范围，旧选线链接仍能定位', () => {
+test('研究空间从主题总览进入整图，搜索保留结果范围，旧选线链接仍能定位', () => {
   const {members} = indexNetwork(graph);
   function view(query:string, source:'workbench'|'search' = 'workbench') {
     return resolveLiteratureView(graph, members, new URLSearchParams(query), source);

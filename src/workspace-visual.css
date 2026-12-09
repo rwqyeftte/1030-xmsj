@@ -129,10 +129,10 @@
 }
 
 .file-item strong {
-  font-family: var(--serif, SimSun, serif);
-  font-size: 14px;
+  font-family: var(--site-serif);
+  font-size: 15px;
   line-height: 1.65;
-  font-weight: 600;
+  font-weight: 550;
 }
 
 .file-item button {
@@ -312,34 +312,40 @@
 
 .file-table,
 .analysis-view {
-  padding: 26px 28px;
+  padding: clamp(24px, 3vw, 44px);
 }
 
 .file-table h2,
-.analysis-view h2,
+.analysis-view h2 {
+  margin: 0 0 18px;
+  color: var(--site-ink);
+  font: 400 clamp(24px, 2.25vw, 34px)/1.45 var(--sans);
+  letter-spacing: .045em;
+}
+
 .analysis-view h3 {
-  font-family: var(--serif, SimSun, serif);
-  font-weight: 600;
+  margin-block: 26px 10px;
+  font: 500 19px/1.5 var(--sans);
 }
 
 .project-file-row {
-  border-bottom-color: #e0e0dc;
+  border-bottom-color: var(--site-line);
   padding: 22px 0;
 }
 
 .project-file-row > div > strong {
   font-family: var(--serif, SimSun, serif);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 550;
 }
 
 .project-file-row label {
-  color: #737373;
+  color: var(--site-muted);
   gap: 4px;
 }
 
 .analysis-view > p {
-  color: #737373;
+  color: var(--site-muted);
   font-size: 13px;
 }
 
@@ -349,7 +355,7 @@
 
 .analysis-bars button {
   border: 0;
-  border-bottom: 1px solid #e5e5e0;
+  border-bottom: 1px solid var(--site-line);
   border-radius: 0;
   margin-bottom: 0;
   padding: 15px 0;
@@ -357,12 +363,13 @@
 }
 
 .analysis-bars button:hover {
-  background: #f8f8f6;
+  background: var(--site-surface);
 }
 
 .analysis-bars .bar {
-  height: 13px;
-  background: #777770;
+  height: 10px;
+  border-radius: var(--site-radius);
+  background: var(--site-accent);
 }
 
 .relation-row {
@@ -781,7 +788,7 @@
   .workspace-caption { gap: 7px; padding: 9px 12px; }
   .workspace-caption .muted { margin-left: 0; }
   .board-context, .board-context.deep { padding: 18px; border-top-color: var(--line, #d8d8d5); }
-  .file-table, .analysis-view { padding: 20px 16px; }
+  .file-table, .analysis-view { padding: 24px var(--site-gutter); }
   .reader-page { padding: 22px 14px 28px; }
   .reader-heading { margin-bottom: 20px; }
   .reader-heading h1 { font-size: 23px; }
