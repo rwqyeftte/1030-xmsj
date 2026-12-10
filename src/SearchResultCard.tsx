@@ -47,7 +47,7 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
     !journal&&resource.sourceDate?resourceDateLabel(resource):null].filter((v):v is string=>!!v);
   const visibleFields=[title,typeLabel,resource.id,...metadata].map(value=>value.toLowerCase());
   const needsExcerpt=hasLocation||terms.some(term=>!visibleFields.some(value=>value.includes(term.toLowerCase())));
-  const summary=needsExcerpt?evidence?.text:item?.source.description;
+  const summary=needsExcerpt?evidence?.text:(paper?.materialNote||item?.source.description);
   const ref={kind:'resource' as const,id:resource.id};
 
   return <article className={'search-record '+(grid?'search-record-grid':'search-record-list')} data-selected={selected||undefined} data-testid={'resource-card-'+resource.id} data-resource-id={resource.id}>

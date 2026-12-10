@@ -68,7 +68,7 @@ export default function KnowledgeWorkspace({children,screen}:{children?:ReactNod
   const origin=(isLiterature||isBoard)?new URL(returnPath('/'),window.location.origin):undefined;
   const isIndex=isMap||isLibrary||isLiterature;
   const literatureResources=useMemo(()=>isLiterature
-    ? data.resources.filter(r=>r.visibility==='public'&&(r.mediaType==='paper'||r.catalogOrigin==='local_catalog'))
+    ? data.resources.filter(r=>r.visibility==='public')
     : [],[isLiterature,data.resources]);
   const graphProjectId=isLiterature?params.get('projectId'):null;
   const graphProject=graphProjectId&&data.session.userId?data.projects.find(p=>p.id===graphProjectId&&p.ownerId===data.session.userId):undefined;

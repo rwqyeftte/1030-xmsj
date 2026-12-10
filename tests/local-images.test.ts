@@ -7,7 +7,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import type {AppData} from '../contracts/domain';
 import fixtures from '../contracts/fixtures.json';
-import records from '../contracts/local-image-catalog.json';
+import legacyImages from '../contracts/local-image-catalog.json';
+import albumImages from '../contracts/craft-image-catalog.json';
+const records=[...legacyImages,...albumImages];
 import {localImage,localImageMedia,localImagePath,withLocalImages} from '../src/local-images';
 import {localImageHandler} from '../scripts/local-image-files.mjs';
 

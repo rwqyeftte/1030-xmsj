@@ -1,3 +1,4 @@
+import {craftItem,craftCollectionUrl} from './catalog-sources';
 import ReadingCanvasAction from './ReadingCanvasAction';
 import {browserHref,currentLocation,clickedRoute} from './routing';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -147,6 +148,29 @@ function StandardReaderTools({resourceId,projectId,anchor,asked,pdfPage,onMediaS
  </div>;
 }
 
+function AlbumNavigation({resource}:{resource:Resource}) {
+  const {data}=useApp();
+  const query=useQuery();
+  const items=data.resources.flatMap(row=>{
+    const item=craftItem(row);
+    return row.visibility==='public' && item ? [{resource:row,order:item.order??0}] : [];
+  }).sort((a,b)=>a.order-b.order);
+  const at=items.findIndex(item=>item.resource.id===resource.id);
+  if(at<0)return null;
+  const context=new URLSearchParams();
+  for(const key of ['projectId','ctx','boardId','focusNodeId']){
+    const value=query.get(key);
+    if(value)context.set(key,value);
+  }
+  const address=(id:string)=>'/resources/'+encodeURIComponent(id)+'/read'+(context.size?'?'+context:'');
+  return <nav className="album-reading-nav" aria-label="画集阅读顺序">
+    <Link to={craftCollectionUrl}>画集目录</Link>
+    <span>{at+1} / {items.length}</span>
+    {at>0&&<Link preserveContext={false} to={address(items[at-1].resource.id)} title={items[at-1].resource.title}>← 上一份</Link>}
+    {at+1<items.length&&<Link preserveContext={false} to={address(items[at+1].resource.id)} title={items[at+1].resource.title}>下一份 →</Link>}
+  </nav>;
+}
+
 export default function Reader(){
  const {pathname}=useLocation();const q=useQuery();const {data,review,saveResource}=useApp();
  let id=decodeURIComponent(pathname.split('/')[2]||'');
@@ -200,6 +224,7 @@ export default function Reader(){
     </div>:<Link to={returnPath(projectId?'/me/projects/'+projectId+'/archive?mode=deep':'/resources/'+id)}>← 返回原位置</Link>}<h1>{resourceTitle(r)}</h1><p className="muted">{r.mediaType==='image'?'图片批注':r.mediaType==='video'?'视频阅读':document?'文献精读':'统一深度阅读器'} · {projectId&&data.projects.find(p=>p.id===projectId)?projectTitle(data.projects.find(p=>p.id===projectId)!):'公开资料阅读'}</p></div>
    <div className="row reader-heading-actions">{boardReturnPath(projectId||undefined)&&<Link className="button" to={boardReturnPath(projectId||undefined)!}>返回原工作版位置</Link>}<button onClick={()=>saveResource(id)}>保存资料</button><ComparisonPicker resource={r} projectId={projectId} paperView={r.mediaType==='paper'?paperView:undefined} pdfPage={document?currentPage:undefined}/></div>
   </div>
+  {craftItem(r)&&<AlbumNavigation resource={r}/>}
   <div className="reader-layout">
    <ResourceViewer key={id} paperView={r.mediaType==='paper'?paperView:undefined} onPaperViewChange={rememberPaperView} initialPage={document&&(q.has('page')||noteSource?.kind==='pdf')?currentPage:undefined} initialParagraphId={q.get('paragraphId')} onPageChange={document?rememberPage:undefined} resourceId={id} anchorId={q.get('anchorId')} onAnchor={selectNote} onAsk={mediaCourse&&!review?setAsked:undefined} mediaSelection={asked??anchor}/>
    <aside data-testid="context-panel" aria-label="阅读笔记与辅助工具"><ReaderTools key={id} detailUrl={mediaCourse||r.catalogOrigin==='local_catalog'?detailUrl:undefined} pdfPage={document?currentPage:undefined} resourceId={id} projectId={projectId} anchor={anchor} asked={asked} onMediaSelect={selectNote}/></aside>

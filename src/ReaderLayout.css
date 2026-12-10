@@ -326,3 +326,16 @@
 @media (max-width: 520px) {
   .resource-detail .detail-related-grid { grid-template-columns: minmax(0,1fr); }
 }
+
+.album-reading-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--site-line);
+  padding-bottom: 8px;
+  font-size: 14px;
+}
+.album-reading-nav a { color: var(--site-action); padding-block: 7px; }
+.album-reading-nav span { color: var(--site-muted); margin-right: auto; }

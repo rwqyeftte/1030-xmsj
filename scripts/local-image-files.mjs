@@ -1,3 +1,4 @@
+import {craftRoot,craftCovers,craftReadings} from './craft-collection.mjs';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -6,15 +7,15 @@ import {createSourceVerifier,isLocal} from './local-source-files.mjs';
 
 const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
 
-export function localImageHandler({imageRoot,catalogFile,thumbRoot,publishedRoot}) {
+export function localImageHandler({imageRoot,catalogFile,thumbRoot,publishedRoot,prefix='/api/local-images/'}) {
   const matchingFile=createSourceVerifier();
   return async (req,res,next)=>{
     const path=(req.url||'').split('?')[0];
-    if(!path.startsWith('/api/local-images/'))return next();
+    if(!path.startsWith(prefix))return next();
     const stop=status=>{res.statusCode=status;res.setHeader('Cache-Control','no-store');res.end();};
     if(!isLocal(req))return stop(403);
     if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');return stop(405);}
-    const match=/^\/api\/local-images\/(LI-[a-f0-9]{12})(-thumb)?\.(jpg|png|webp)$/.exec(path);
+    const match=/^(LI-[a-f0-9]{12})(-thumb)?\.(jpg|png|webp)$/.exec(path.slice(prefix.length));
     if(!match)return stop(404);
     const [,id,thumbnail,ext]=match;
     let source;
@@ -59,7 +60,13 @@ export function localImageFilesPlugin() {
     catalogFile:resolve(root,'contracts/local-image-catalog.json'),
     imageRoot:resolve(root,'../图片'),thumbRoot:resolve(root,'.local-image-cache'),publishedRoot:resolve(root,'catalog-assets/images'),
   });
-  const register=server=>{server.middlewares.use(handler);};
+  const register=server=>{
+    server.middlewares.use(handler);
+    server.middlewares.use(localImageHandler({
+      prefix:'/api/craft-images/',catalogFile:resolve(root,'contracts/craft-image-catalog.json'),
+      imageRoot:craftRoot,thumbRoot:craftCovers,publishedRoot:craftReadings,
+    }));
+  };
   return {
     name:'local-image-files',
     configResolved(config){config.server.fs.deny.push('**/图片/**','**/.local-image-cache/**','**/catalog-assets/images/**');},

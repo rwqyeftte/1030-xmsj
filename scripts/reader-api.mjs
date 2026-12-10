@@ -54,11 +54,16 @@ const photoCatalog={...readContract('featured-images'),...readContract('new-arri
 const videoCatalog={...readContract('featured-videos'),...readContract('new-arrivals-videos')};
 const paperTexts=readContract('paper-texts');
 const publishedTopics=readContract('topics').filter(topic=>topic.status==='published');
-// Only the published course files and their catalogue metadata are sent with a search request.
+// Course records can be used as context directly. Local records contribute only terms already in the question.
 const publicCatalog=[
   ['book',pdfBooks], ['paper',pdfArticles],
   ['image',photoCatalog], ['video',videoCatalog],
 ].flatMap(([type,records])=>Object.entries(records).map(([id,{title,subjects}])=>({id,type,title,subjects})));
+const localSearchTerms=new Set([
+  ...readContract('local-paper-catalog'),...readContract('local-image-catalog'),
+  ...readContract('craft-paper-catalog'),...readContract('craft-image-catalog'),
+].flatMap(record=>[record.title,record.collection,record.editionTitle,record.filename,record.id,
+  ...(record.subjects||[]),...(record.authors||[]),...(record.designers||[])]).filter(term=>term?.length>1));
 const searchFormat={
   type:'json_schema',name:'catalog_query',strict:true,
   schema:{type:'object',additionalProperties:false,required:['keywords','types'],properties:{
@@ -71,8 +76,8 @@ async function interpretSearch(question){
   if(typeof question!=='string'||!question.trim()||question.length>1000)throw new ApiError(400,'搜索描述应为 1 至 1000 字。');
   const {result,model}=await structuredAnswer({
     format:searchFormat,
-    instructions:'将用户检索意图翻译为馆藏目录可匹配的简短关键词。keywords 提供同一主题的至多 5 个替代词（任一命中即可），优先用给定主题词，保留用户指定题名、人名或编号。不把“材料”“资料”等泛词作为主题。如果用户只指定类型，keywords 留空。types 仅填写用户明确要求的类型，否则留空。学术论文对应 paper，普通文章对应 article。没有贴合的主题词时保留用户原关键词，不扩大范围。',
-    input:{question,publicCatalog}
+    instructions:'将用户检索意图翻译为馆藏目录可匹配的简短关键词。keywords 提供同一主题的至多 5 个替代词（任一命中即可），matchedTerms 是提问中出现的馆藏词。优先保留用户指定的设计者、篇名、书名、原文件名或编号。不把“材料”“资料”等泛词作为主题。如果用户只指定类型，keywords 留空。types 仅填写用户明确要求的类型，否则留空。学术论文对应 paper，普通文章对应 article。没有贴合的主题词时保留用户原关键词，不扩大范围。',
+    input:{question,publicCatalog,matchedTerms:[...localSearchTerms].filter(term=>question.includes(term)).sort((a,b)=>b.length-a.length).slice(0,20)}
   });
   if(!Array.isArray(result?.keywords)||!Array.isArray(result.types)||!result.keywords.every(x=>typeof x==='string')||!result.types.every(x=>mediaTypes.includes(x)))throw new ApiError(502,'无法解析检索条件，请重试。');
   const keywords=[...new Set(result.keywords.map(k=>k.trim()).filter(Boolean))].slice(0,5);

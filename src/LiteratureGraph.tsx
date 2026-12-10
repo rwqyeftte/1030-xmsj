@@ -1,13 +1,14 @@
-import {useId, useMemo, useRef, useState} from 'react';
+import {useEffect, useId, useMemo, useRef, useState} from 'react';
 import type {ObjectRef, Resource} from '../contracts/domain';
 import {buildLiteratureGraph, type LiteratureEdge} from './literature-relations';
 import {
-  graphScope, groupOf, indexNetwork, literatureReadUrl, matchingPapers, paperGroupFor, resolveLiteratureView, unlinkedGroup,
+  graphScope, groupOf, indexNetwork, literatureCount, literatureReadUrl, matchingPapers, paperGroupFor, resolveLiteratureView, unlinkedGroup,
   type LiteratureSource
 } from './literature-network';
 import LiteratureGroups from './LiteratureGroups';
 import LiteratureTopicMap from './LiteratureTopicMap';
 import NetworkEvidencePanel from './NetworkEvidencePanel';
+import NetworkRelationPicker from './NetworkRelationPicker';
 import {useApp} from './store';
 import {Link, nav, useLocation} from './ui';
 import {literatureGraphUrl} from './workbench-navigation';
@@ -37,16 +38,26 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
   const shown = overview ? graph : scope;
   const focusId = query.get('paperFocus') || '';
   const highlightPaperId = !selection && scope.nodes.some(p => p.id === focusId) ? focusId : undefined;
+  const hasImages = shown.nodes.some(resource=>resource.mediaType==='image');
   const topicGroups = Array.from(members.keys()).filter(key => key !== unlinkedGroup);
   const fullTopic = group || (selection && groupOf(selection)) || (topicGroups.length === 1 ? topicGroups[0] : '');
   const showFullTopic = source === 'search' && !overview && fullTopic && fullTopic !== unlinkedGroup;
-  const title = overview ? '按主题浏览文献' : group ? nameGroup(group) : '搜索结果关联图';
+  const title = overview ? (hasImages?'按主题浏览馆藏':'按主题浏览文献') : group ? nameGroup(group) : '搜索结果关联图';
   const [find, setFind] = useState('');
   const directory = useRef<HTMLDetailsElement>(null);
   const details = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const section = useRef<HTMLElement>(null);
   const id = useId();
+
+  useEffect(()=>{
+    if (!selection) return;
+    const frame = requestAnimationFrame(()=>{
+      details.current?.focus({preventScroll:true});
+      details.current?.scrollIntoView({block:'nearest'});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[selection?.id]);
 
   function update(changes: Record<string,string | null>, replace = true) {
     const next = new URLSearchParams(search);
@@ -77,10 +88,6 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
 
   function select(edge: LiteratureEdge) {
     update({paperGroup:group, paperRelation:edge.id, paperFocus:null, paperView:null});
-    requestAnimationFrame(() => {
-      details.current?.focus({preventScroll:true});
-      details.current?.scrollIntoView({block:'nearest'});
-    });
   }
 
   function closeEvidence() {
@@ -95,7 +102,7 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
   return <section ref={section} className="lit-graph" aria-labelledby={id + '-title'} data-testid="literature-graph">
     <header className="lit-header">
       <h2 ref={heading} tabIndex={-1} id={id + '-title'}>{title}</h2>
-      <p>{shown.nodes.length} 篇文献<span aria-hidden="true"> / </span>{shown.edges.length} 条内容关联</p>
+      <p>{literatureCount(shown.nodes)}<span aria-hidden="true"> / </span>{shown.edges.length} 条内容关联</p>
     </header>
     {shown.nodes.length > 0 && <div className="lit-controls">
       {!overview && source === 'workbench' &&
@@ -111,13 +118,15 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
         查看完整主题<span aria-hidden="true"> ↗</span>
       </Link>}
       <details ref={directory} className="lit-directory">
-        <summary>查找文献</summary>
+        <summary>{hasImages?'查找资料':'查找文献'}</summary>
         <div className="lit-directory-body">
           <label>题名、作者或主题<input type="search" value={find} onChange={e => setFind(e.target.value)} placeholder="在当前范围查找"/></label>
           <PaperMatches papers={shown.nodes} find={find} members={members} locate={locatePaper}/>
         </div>
       </details>
     </div>}
+    {!overview && <NetworkRelationPicker edges={scope.edges} selectedId={selection?.id}
+      titleOf={id=>papers.get(id)?.title || ''} onSelect={edge=>edge ? select(edge) : closeEvidence()}/>}
     {overview ? <LiteratureGroups graph={graph} members={members} choose={chooseGroup}/> :
       scope.edges.length > 0 ? <LiteratureTopicMap key={group || 'results'} graph={scope}
         selectedId={selection?.id} highlightPaperId={highlightPaperId} onSelect={select}/> :
@@ -128,7 +137,7 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
         </li>)}</ul>
       </section> : <p className="lit-empty">当前范围没有关联图收录的文献。</p>}
     {selection && <NetworkEvidencePanel literature edge={selection} panelRef={details} onClose={closeEvidence}
-      titleOf={paperId=>papers.get(paperId)?.title || ''} addLabel="将这两篇加入项目"
+      titleOf={paperId=>papers.get(paperId)?.title || ''} addLabel={selection.evidence.some(e=>papers.get(e.paperId)?.mediaType==='image')?'将这两项加入项目':'将这两篇加入项目'}
       onAdd={onAddToProject && (()=>onAddToProject(selection.evidence.map(e=>({kind:'resource',id:e.paperId}))))}/>}
   </section>;
 }

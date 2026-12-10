@@ -1,3 +1,4 @@
+import {craftRoot,craftCovers,craftReadings,hasCraftOriginals} from './craft-collection.mjs';
 import {createSourceVerifier,isLocal} from './local-source-files.mjs';
 import {pdfPartNames,readMultipartPdf} from './catalog-parts.mjs';
 import {randomUUID} from 'node:crypto';
@@ -15,7 +16,7 @@ function validRange(header,size) {
   if (Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>=0&&from<=to) return {from,to};
 }
 
-export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFile,publishedRoot}) {
+export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFile,publishedRoot,readingFiles,prefix='/api/local-papers/'}) {
   const matchingFile=createSourceVerifier();
   const restoring=new Map();
   async function restoreParts(filename,version) {
@@ -41,14 +42,14 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
   }
   return async (req,res,next)=>{
     const path=(req.url||'').split('?')[0];
-    if(!path.startsWith('/api/local-papers/')) return next();
+    if(!path.startsWith(prefix)) return next();
     const stop=(status)=>{
       res.statusCode=status;
       res.setHeader('Cache-Control','no-store');
       res.end();
     };
     if(!isLocal(req)) return stop(403);
-    if(path==='/api/local-papers/search-index' && searchIndexFile) {
+    if(path===prefix+'search-index' && searchIndexFile) {
       if(req.method!=='GET'&&req.method!=='HEAD') {
         res.setHeader('Allow','GET, HEAD');
         return stop(405);
@@ -75,7 +76,7 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
       }
       return;
     }
-    const match=/^\/api\/local-papers\/(LP-[0-9a-f]{12})(\.pdf|\.caj|-cover\.jpg)$/.exec(path);
+    const match=/^(LP-[0-9a-f]{12})(\.pdf|\.caj|-cover\.jpg)$/.exec(path.slice(prefix.length));
     if(!match) return stop(404);
     const [,id,extension]=match;
     const cover=extension==='-cover.jpg';
@@ -90,10 +91,12 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
       if(!paper) return stop(404);
       if(extension==='.caj'&&!paper.filename.toLowerCase().endsWith('.caj'))return stop(404);
       const converted=extension==='.pdf'&&paper.pdfCache===id+'.pdf'&&paper.pdfVersion;
-      const version=cover?paper.coverVersion:converted||paper.version;
+      const reading=extension==='.pdf' && readingFiles?.[id];
+      if(reading && reading.original!==paper.version) return stop(404);
+      const version=cover?paper.coverVersion:reading?.reading||converted||paper.version;
       if(cover||converted) {
         source=await matchingFile(cacheRoot,id+extension,version);
-      } else {
+      } else if(!reading) {
         for(const name of [paper.filename,...paper.aliases]) {
           if(!name.toLowerCase().endsWith(extension)) continue;
           source=await matchingFile(paperRoot,name,version);
@@ -137,8 +140,14 @@ export function localPaperFilesPlugin() {
     cacheRoot:resolve(root,'.local-paper-cache'),
     publishedRoot:resolve(root,'catalog-assets/papers'),
   });
-  const register=server=>{
+  const register=async server=>{
     server.middlewares.use(middleware);
+    server.middlewares.use(localPaperHandler({
+      prefix:'/api/craft-papers/',catalogFile:resolve(root,'contracts/craft-paper-catalog.json'),
+      searchIndexFile:resolve(root,'contracts/craft-paper-pages.json'),paperRoot:craftRoot,cacheRoot:craftCovers,
+      publishedRoot:craftReadings,
+      readingFiles:hasCraftOriginals?undefined:JSON.parse(await readFile(join(craftReadings,'manifest.json'),'utf8')),
+    }));
     // Scans may use JBIG2/JPEG2000 and CJK fonts may require external CMaps.
     server.middlewares.use('/api/local-pdf-engine',async(req,res)=>{
       const path=(req.url||'').split('?')[0];
@@ -162,7 +171,7 @@ export function localPaperFilesPlugin() {
   return {
     name:'local-paper-files',
     configResolved(config){
-      config.server.fs.deny.push('**/.local-paper-cache/**','**/论文/**','**/local-paper-pages.json','**/catalog-assets/papers/**');
+      config.server.fs.deny.push('**/.local-paper-cache/**','**/论文/**','**/匠韵炫彩/**','**/craft-paper-pages.json','**/catalog-assets/craft-covers/**','**/catalog-assets/craft-reading/**','**/local-paper-pages.json','**/catalog-assets/papers/**');
     },
     configureServer:register,
     configurePreviewServer:register,

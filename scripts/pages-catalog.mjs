@@ -1,3 +1,5 @@
+import {constants,createReadStream} from 'node:fs';
+import {craftCovers,craftReadings} from './craft-collection.mjs';
 import {createHash} from 'node:crypto';
 import {copyFile, cp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {basename, dirname, join, resolve} from 'node:path';
@@ -70,8 +72,43 @@ async function copyCatalog(destination, importing) {
   return papers;
 }
 
+// Pages uses compact PDFs with the same page geometry and selectable text as the originals.
+async function copyCraftCatalog(destination) {
+  const papers=await readJson('craft-paper-catalog.json');
+  const images=await readJson('craft-image-catalog.json');
+  const index=await readJson('craft-paper-pages.json');
+  const readings=JSON.parse(await readFile(join(craftReadings,'manifest.json'),'utf8'));
+  const pdfDir=join(destination,'craft','papers');
+  const imageDir=join(destination,'craft','images');
+  await mkdir(pdfDir,{recursive:true});
+  await mkdir(imageDir,{recursive:true});
+  async function copyVerified(input,output,version) {
+    await copyFile(input,output,constants.COPYFILE_FICLONE);
+    const hash=createHash('sha256');
+    for await(const chunk of createReadStream(output)) hash.update(chunk);
+    if(hash.digest('hex')!==version) throw Error('Catalog file changed: '+input);
+  }
+  for(const paper of papers) {
+    if(index[paper.id]?.version!==paper.version || index[paper.id].pages.length!==paper.pageCount)
+      throw Error('Full-text index differs from album page: '+paper.filename);
+    const reading=readings[paper.id];
+    if(reading?.original!==paper.version) throw Error('Reading edition differs from original: '+paper.filename);
+    const filename=paper.id+'.pdf';
+    await copyVerified(join(craftReadings,filename),join(pdfDir,filename),reading.reading);
+    await copyVerified(join(craftCovers,paper.id+'-cover.jpg'),join(pdfDir,paper.id+'-cover.jpg'),paper.coverVersion);
+  }
+  for(const image of images) {
+    const filename=image.id+'.'+imageExtensions[image.mime];
+    await copyVerified(join(craftReadings,filename),join(imageDir,filename),image.version);
+    await copyVerified(join(craftCovers,image.id+'.jpg'),join(imageDir,image.id+'-thumb.jpg'),image.thumbVersion);
+  }
+  await copyFile(join(contracts,'craft-paper-pages.json'),join(pdfDir,'search-index.json'));
+  console.log(`Verified album reading files: ${papers.length} PDFs and ${images.length} images.`);
+}
+
 async function writePagesCatalog(destination) {
   const papers = await copyCatalog(destination, false);
+  await copyCraftCatalog(destination);
   const searchFile = join(contracts, 'local-paper-pages.json');
   const index = JSON.parse(await readFile(searchFile, 'utf8'));
   if (Object.keys(index).length !== papers.length || papers.some(paper =>

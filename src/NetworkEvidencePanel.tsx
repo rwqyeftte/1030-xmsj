@@ -47,8 +47,10 @@ export default function NetworkEvidencePanel({edge,titleOf,panelRef,onClose,onAd
       return <article key={e.paperId+'-'+i}>
         <h4>{title}</h4>
         {edge.direction==='cites' && <small>{e.paperId===edge.from?'引用方':'被引文献'}</small>}
-        {!literature && e.linkLabel && e.heading!==title && <small>{e.heading}</small>}
-        {e.quote && <blockquote>{markedQuote(e,edge.id==='method')}</blockquote>}
+        {e.linkLabel && e.heading!==title && <small>{e.heading}</small>}
+        {e.image && <img className="lit-evidence-image" src={e.image.src} alt={e.image.alt} loading="lazy"/>}
+        {e.quote && (e.catalogNote ? <p className="lit-catalog-note">{markedQuote(e,false)}</p> :
+          <blockquote>{markedQuote(e,edge.id==='method')}</blockquote>)}
         {e.href && <Link to={e.href} aria-label={(e.linkLabel||'阅读原文')+'：'+title}>
           <span>{e.linkLabel || location || '查看资料'}</span>{page && e.linkLabel && <span> · {page}</span>}<span aria-hidden="true">↗</span>
         </Link>}

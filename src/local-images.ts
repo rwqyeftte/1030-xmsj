@@ -1,29 +1,31 @@
+import craftRecords from '../contracts/craft-image-catalog.json';
 import records from '../contracts/local-image-catalog.json';
 import type {AppData,DemoContent,Resource} from '../contracts/domain';
 import type {FeaturedItem} from './featured';
-import {catalogAvailable,imageFiles} from './catalog-hosting';
+import {catalogAvailable,imageFiles,craftImageFiles} from './catalog-hosting';
 
-type LocalImage = typeof records[number];
-const catalog=new Map(records.map(image=>[image.id,image]));
+type LocalImage = typeof records[number] & {collection?:string; order?:number};
+const images:LocalImage[]=[...records,...craftRecords];
+const catalog=new Map(images.map(image=>[image.id,image]));
 const extensions:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
 
 export function localImage(id:string){return catalog.get(id);}
 export function localImagePath(image:LocalImage,thumbnail=false){
-  return imageFiles+image.id+(thumbnail?'-thumb.jpg':'.'+extensions[image.mime]);
+  return (image.collection?craftImageFiles:imageFiles)+image.id+(thumbnail?'-thumb.jpg':'.'+extensions[image.mime]);
 }
 
 function resourceFor(image:LocalImage):Resource {
   const names=[image.filename,...image.aliases].join('、');
-  const label='图片文件夹 / '+names;
+  const label=(image.collection||'图片文件夹')+' / '+names;
   return {
     id:image.id,versionId:image.version,title:image.title,mediaType:'image',catalogOrigin:'local_catalog',
     visibility:'public',ownerId:null,isDemo:false,access:'file_available',
-    authors:image.authors.length?image.authors:null,sourceDate:image.date,sourceDateType:image.date?'object':null,
-    dateNote:image.date?'按原图下方题注著录。':'',description:image.description,subjects:image.subjects,
+    authors:image.authors.length?image.authors:null,sourceDate:image.date,sourceDateType:image.date?(image.collection?'publication':'object'):null,
+    dateNote:image.collection?'封底署记的画集编制年。':image.date?'按原图下方题注著录。':'',description:image.description,subjects:image.subjects,
     provenance:{kind:'user_input',sourceLabel:label,sourceUrl:localImagePath(image),
       note:image.caption?'原图印刷题注「'+image.caption+'」。':'按原始图片画面编目。'},
     availabilityNote:'可查看 '+image.width+' × '+image.height+' 像素原图，框选局部并记录观察。',
-    rightsStatus:'unverified',contentId:'local-image-'+image.id,createdAt:'2026-12-06T00:00:00.000Z',
+    rightsStatus:'unverified',contentId:'local-image-'+image.id,createdAt:image.collection?'2026-12-10T00:00:00.000Z':'2026-12-06T00:00:00.000Z',
   };
 }
 
@@ -47,7 +49,7 @@ export function withLocalImages(data:AppData):AppData {
   const reserved=new Set(resources.map(r=>r.id));
   const contents=data.contents.filter(c=>reserved.has(c.resourceId)||!managedId.test(c.resourceId)||c.id!=='local-image-'+c.resourceId);
   if(!catalogAvailable())return resources.length===data.resources.length&&contents.length===data.contents.length?data:{...data,resources,contents};
-  for(const image of records) {
+  for(const image of images) {
     if(reserved.has(image.id))continue;
     const resource=resourceFor(image);
     resources.push(resource);

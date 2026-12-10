@@ -22,9 +22,12 @@ export interface ContextEvidence {
   page?: number;
   highlights?: string[];
   linkLabel?: string;
+  image?: {src: string; alt: string};
+  catalogNote?: boolean;
 }
 
 export interface ContextEdge {
+  group?: string;
   id: string;
   from: string;
   to: string;
@@ -50,7 +53,7 @@ const metadataLabels = {
 
 function catalogEvidence(resource: Resource, field: Field, values: string[]): ContextEvidence {
   return {
-    paperId:resource.id, heading:metadataLabels[field].heading, quote:(resource[field] || []).join('、'),
+    paperId:resource.id, catalogNote:true, heading:metadataLabels[field].heading, quote:(resource[field] || []).join('、'),
     highlights:values, href:'/resources/' + encodeURIComponent(resource.id), linkLabel:'查看资料条目'
   };
 }

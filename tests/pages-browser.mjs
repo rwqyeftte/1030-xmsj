@@ -24,10 +24,14 @@ const mimeTypes={
   '.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
   '.json':'application/json','.pdf':'application/pdf','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm'
 };
-const picks=JSON.parse(await fs.readFile('contracts/local-editor-picks.json','utf8'));
+const editorPicks=JSON.parse(await fs.readFile('contracts/local-editor-picks.json','utf8'));
 const localPapers=JSON.parse(await fs.readFile('contracts/local-paper-catalog.json','utf8'));
 const localImages=JSON.parse(await fs.readFile('contracts/local-image-catalog.json','utf8'));
-const arrivalIds=[...localPapers,...localImages].map(r=>r.id);
+const craftPapers=JSON.parse(await fs.readFile('contracts/craft-paper-catalog.json','utf8'));
+const craftImages=JSON.parse(await fs.readFile('contracts/craft-image-catalog.json','utf8'));
+const craftInCatalog=[...craftPapers,...craftImages];
+const arrivalIds=[...localPapers,...localImages,...craftInCatalog].map(r=>r.id);
+const picks=editorPicks.filter(id=>arrivalIds.includes(id));
 const courseBooksAndImages=['B01','B02','B03','B04','I01','I02','I03','I04'];
 const paperIds=['A01','A02','A03','A04'];
 const featuredVideoIds=['V01','V03'];
@@ -317,9 +321,16 @@ try{
     while(await more.count())await more.click();
     assert.deepEqual(await catalogIds(page.locator('.search-record')),expected);
   });
+  await check('画集阅读版和印刷原件链接各自对应同一图版',async()=>{
+    const paper=craftPapers[0];
+    await go('/resources/'+paper.id);
+    await expect(page.getByRole('link',{name:'打开阅读版 PDF'})).toHaveAttribute('href',prefix+'catalog/craft/papers/'+paper.id+'.pdf#page=1');
+    await expect(page.getByRole('link',{name:'下载原始 PDF'})).toHaveAttribute('href',
+      'https://github.com/rwqyeftte/1030-xmsj/releases/download/craft-originals-2026-12/'+paper.id+'.pdf');
+  });
   await check('published editor picks, interest filters, full text, relation evidence, image and PDF readers',async()=>{
     const code=await new Promise((resolve,reject)=>{
-      const child=spawn(process.execPath,['tests/local-home-discovery.mjs'],{stdio:'inherit',env:{...process.env,APP_BASE_URL:base+'#'}});
+      const child=spawn(process.execPath,['tests/local-home-discovery.mjs'],{stdio:'inherit',env:{...process.env,APP_BASE_URL:base+'#',CRAFT_IN_BUILD:'1'}});
       child.on('error',reject);
       child.on('exit',resolve);
     });

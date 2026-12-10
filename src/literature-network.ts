@@ -1,3 +1,4 @@
+import {localPaper} from './local-papers';
 import type {Resource} from '../contracts/domain';
 import type {LiteratureEdge, LiteratureGraph} from './literature-relations';
 
@@ -5,7 +6,15 @@ export const unlinkedGroup = '__unlinked';
 export const groupOf = (edge: LiteratureEdge) => edge.group || '课程论文';
 
 export function literatureReadUrl(id: string) {
-  return '/resources/' + encodeURIComponent(id) + '/read?view=' + (id.startsWith('LP-') ? 'pdf' : 'text');
+  const read = '/resources/' + encodeURIComponent(id) + '/read';
+  if (localPaper(id)) return read + '?view=pdf';
+  return /^A0[1-4]$/.test(id) ? read + '?view=text' : read;
+}
+
+export function literatureCount(nodes: readonly Resource[]) {
+  const images = nodes.filter(r => r.mediaType === 'image').length;
+  const texts = nodes.length - images;
+  return [texts || !images ? texts+' 篇文献' : '', images ? images+' 张图片' : ''].filter(Boolean).join('、');
 }
 
 export function indexNetwork(graph: LiteratureGraph) {

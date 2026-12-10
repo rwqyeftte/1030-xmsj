@@ -5,8 +5,9 @@ import {chromium,expect} from '@playwright/test';
 
 const base=process.env.APP_BASE_URL||'http://127.0.0.1:5191';
 const catalog=async filename=>JSON.parse(await readFile(new URL('../contracts/'+filename,import.meta.url),'utf8'));
-const documents=await catalog('local-paper-catalog.json');
-const images=await catalog('local-image-catalog.json');
+const includeCraft=process.env.CRAFT_IN_BUILD!=='0';
+const documents=[...await catalog('local-paper-catalog.json'),...(includeCraft?await catalog('craft-paper-catalog.json'):[])];
+const images=[...await catalog('local-image-catalog.json'),...(includeCraft?await catalog('craft-image-catalog.json'):[])];
 const relations=await catalog('local-paper-relations.json');
 const records=new Map([...documents,...images].map(item=>[item.id,item]));
 const cards=page=>page.locator('.resource-card[data-resource-id]');

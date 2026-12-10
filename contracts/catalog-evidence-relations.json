@@ -1,0 +1,3882 @@
+[
+  {
+    "id": "collection-jacket-contents",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "封面与分篇目录",
+    "summary": "封面标出上海地毯研究所藏，扉页列出史料、考察、设计作品和重聚四篇。",
+    "explanation": "封面给出画集副题，扉页可核对收录内容和编排顺序。",
+    "evidence": [
+      {
+        "paperId": "LI-1e631a7c441a",
+        "version": "1e631a7c441a0a9e81fffabb1809bd2ca13bfffeb99614ae7d265c0844d59835",
+        "kind": "image",
+        "heading": "封面题字",
+        "quote": "上海地毯研究所珍藏画集",
+        "highlights": [
+          "上海地毯研究所"
+        ]
+      },
+      {
+        "paperId": "LP-2db9c60afd35",
+        "version": "2db9c60afd359463531cb5e29beb54d8f0b4d5cb77fb24faa1686f2d7f33b270",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-jacket-1",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "画集封二",
+    "summary": "这张封二随《匠韵渲彩》封面一同保存。",
+    "explanation": "可对照封面的圆形纹饰与内封的版面；无字内封按原文件名定位。",
+    "evidence": [
+      {
+        "paperId": "LI-1e631a7c441a",
+        "version": "1e631a7c441a0a9e81fffabb1809bd2ca13bfffeb99614ae7d265c0844d59835",
+        "kind": "image",
+        "heading": "封面题字",
+        "quote": "上海地毯研究所珍藏画集",
+        "highlights": [
+          "上海地毯研究所"
+        ]
+      },
+      {
+        "paperId": "LP-7e42c2e18cd2",
+        "version": "7e42c2e18cd2d15e78d9694135a7c505886ad3692797741dde9d7e947ee27135",
+        "kind": "record",
+        "heading": "同册编目 · 源文件名",
+        "quote": "1封二.pdf",
+        "highlights": [
+          "1封二.pdf"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-jacket-51",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "画集封三",
+    "summary": "这张封三随《匠韵渲彩》封面一同保存。",
+    "explanation": "可对照封面的圆形纹饰与内封的版面；无字内封按原文件名定位。",
+    "evidence": [
+      {
+        "paperId": "LI-1e631a7c441a",
+        "version": "1e631a7c441a0a9e81fffabb1809bd2ca13bfffeb99614ae7d265c0844d59835",
+        "kind": "image",
+        "heading": "封面题字",
+        "quote": "上海地毯研究所珍藏画集",
+        "highlights": [
+          "上海地毯研究所"
+        ]
+      },
+      {
+        "paperId": "LP-25be2532f696",
+        "version": "25be2532f6963e94288a1e02100970f9fa9e108778004fbb4baed5c8b8785f80",
+        "kind": "record",
+        "heading": "同册编目 · 源文件名",
+        "quote": "51封三.pdf",
+        "highlights": [
+          "51封三.pdf"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-jacket-credits",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "封面与编制署名",
+    "summary": "封面与尾页都署有上海地毯研究所，尾页另列顾问、策划、征集与设计分工。",
+    "explanation": "对照画集副题与尾页署名，可以核对这套资料的机构来源。",
+    "evidence": [
+      {
+        "paperId": "LI-1e631a7c441a",
+        "version": "1e631a7c441a0a9e81fffabb1809bd2ca13bfffeb99614ae7d265c0844d59835",
+        "kind": "image",
+        "heading": "封面题字",
+        "quote": "上海地毯研究所珍藏画集",
+        "highlights": [
+          "上海地毯研究所"
+        ]
+      },
+      {
+        "paperId": "LP-098e550b0647",
+        "version": "098e550b064792fd08506306e15b8c39191857a1959f6bc83e8b1d3e1b1b6f61",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所",
+        "highlights": [
+          "上海地毯研究所"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-contents-3",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "研究所史料简介及所获荣誉",
+    "summary": "扉页列出的“研究所史料简介及所获荣誉”在这一篇的分隔页上再次出现。",
+    "explanation": "扉页为全册目录，分隔页标明这一篇的内容范围。",
+    "evidence": [
+      {
+        "paperId": "LP-2db9c60afd35",
+        "version": "2db9c60afd359463531cb5e29beb54d8f0b4d5cb77fb24faa1686f2d7f33b270",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所史料简介及所获荣誉",
+        "highlights": [
+          "研究所史料简介及所获荣誉"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-dde90a2abaaf",
+        "version": "dde90a2abaaff7656771e50b026078a2dd5ba0ba736d1f77f36a92bd784748d4",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所史料简介及所获荣誉",
+        "highlights": [
+          "研究所史料简介及所获荣誉"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-contents-9",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "设计师出国考察及采风写生",
+    "summary": "扉页列出的“设计师出国考察及采风写生”在这一篇的分隔页上再次出现。",
+    "explanation": "扉页为全册目录，分隔页标明这一篇的内容范围。",
+    "evidence": [
+      {
+        "paperId": "LP-2db9c60afd35",
+        "version": "2db9c60afd359463531cb5e29beb54d8f0b4d5cb77fb24faa1686f2d7f33b270",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "设计师出国考察及采风写生",
+        "highlights": [
+          "设计师出国考察及采风写生"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-719cbf371f27",
+        "version": "719cbf371f2709c41ee8bcebe656f32380b80ebd6707a4d87f6977cb946360ae",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "设计师出国考察及采风写生",
+        "highlights": [
+          "设计师出国考察及采风写生"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-contents-14",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "地毯图案设计作品集萃展示",
+    "summary": "扉页列出的“地毯图案设计作品集萃展示”在这一篇的分隔页上再次出现。",
+    "explanation": "扉页为全册目录，分隔页标明这一篇的内容范围。",
+    "evidence": [
+      {
+        "paperId": "LP-2db9c60afd35",
+        "version": "2db9c60afd359463531cb5e29beb54d8f0b4d5cb77fb24faa1686f2d7f33b270",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-b2378339b876",
+        "version": "b2378339b8769cba548bedc38bc917c987faad070f77886aec7efa6e14970028",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-contents-43",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "研究所图案设计师相会重聚",
+    "summary": "扉页列出的“研究所图案设计师相会重聚”在这一篇的分隔页上再次出现。",
+    "explanation": "扉页为全册目录，分隔页标明这一篇的内容范围。",
+    "evidence": [
+      {
+        "paperId": "LP-2db9c60afd35",
+        "version": "2db9c60afd359463531cb5e29beb54d8f0b4d5cb77fb24faa1686f2d7f33b270",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所图案设计师相会重聚",
+        "highlights": [
+          "研究所图案设计师相会重聚"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-bae82eaf1b91",
+        "version": "bae82eaf1b91775732d76da553ea9333f6c9d03e3ea1627146eb98629fd383ca",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所图案设计师相会重聚",
+        "highlights": [
+          "研究所图案设计师相会重聚"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-4",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "研究所发展概述",
+    "summary": "“研究所史料简介及所获荣誉”篇收录了研究所发展概述的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-dde90a2abaaf",
+        "version": "dde90a2abaaff7656771e50b026078a2dd5ba0ba736d1f77f36a92bd784748d4",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所史料简介及所获荣誉",
+        "highlights": [
+          "研究所史料简介及所获荣誉"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所发展概述",
+        "highlights": [
+          "研究所发展概述"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-5",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "张竹萍",
+    "summary": "“研究所史料简介及所获荣誉”篇收录了张竹萍的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-dde90a2abaaf",
+        "version": "dde90a2abaaff7656771e50b026078a2dd5ba0ba736d1f77f36a92bd784748d4",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所史料简介及所获荣誉",
+        "highlights": [
+          "研究所史料简介及所获荣誉"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9bfe0f138a50",
+        "version": "9bfe0f138a500b7ec4f296bf13eaa71aa6ecc20d9884df4466dad5e68e393ee8",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张竹萍",
+        "highlights": [
+          "张竹萍"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-6",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "地毯图案设计人员集体照",
+    "summary": "“研究所史料简介及所获荣誉”篇收录了地毯图案设计人员集体照的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-dde90a2abaaf",
+        "version": "dde90a2abaaff7656771e50b026078a2dd5ba0ba736d1f77f36a92bd784748d4",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所史料简介及所获荣誉",
+        "highlights": [
+          "研究所史料简介及所获荣誉"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9b62df5e6079",
+        "version": "9b62df5e607905aa91a6c04ed9c25e69f91aa29c5973fdbe75ea69cf0f7a6d6f",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计人员集体照",
+        "highlights": [
+          "地毯图案设计人员集体照"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-7",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "大事记",
+    "summary": "“研究所史料简介及所获荣誉”篇收录了大事记的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-dde90a2abaaf",
+        "version": "dde90a2abaaff7656771e50b026078a2dd5ba0ba736d1f77f36a92bd784748d4",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所史料简介及所获荣誉",
+        "highlights": [
+          "研究所史料简介及所获荣誉"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "大事记",
+        "highlights": [
+          "大事记"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-8",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "荣誉榜",
+    "summary": "“研究所史料简介及所获荣誉”篇收录了荣誉榜的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-dde90a2abaaf",
+        "version": "dde90a2abaaff7656771e50b026078a2dd5ba0ba736d1f77f36a92bd784748d4",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所史料简介及所获荣誉",
+        "highlights": [
+          "研究所史料简介及所获荣誉"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-cbb6ad2543ef",
+        "version": "cbb6ad2543efa091dbeaf88fc8b553c6927906e17f66082365dc2c2c71201b81",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "荣誉榜",
+        "highlights": [
+          "荣誉榜"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-10",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "日本市场考察",
+    "summary": "“设计师出国考察及采风写生”篇收录了日本市场考察的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-719cbf371f27",
+        "version": "719cbf371f2709c41ee8bcebe656f32380b80ebd6707a4d87f6977cb946360ae",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "设计师出国考察及采风写生",
+        "highlights": [
+          "设计师出国考察及采风写生"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-422d078cd813",
+        "version": "422d078cd81322864fdf21caf68c7f2c72f22c80e88de8fab6410b9d441d7eb9",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "考察地毯市场",
+        "highlights": [
+          "考察地毯市场"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-11",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "欧洲市场考察",
+    "summary": "“设计师出国考察及采风写生”篇收录了欧洲市场考察的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-719cbf371f27",
+        "version": "719cbf371f2709c41ee8bcebe656f32380b80ebd6707a4d87f6977cb946360ae",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "设计师出国考察及采风写生",
+        "highlights": [
+          "设计师出国考察及采风写生"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-f28e58e1c4f9",
+        "version": "f28e58e1c4f90a5e5f33db59ae3493ad510901d019f380ae3bce2245d810f5e6",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "考察地毯市场",
+        "highlights": [
+          "考察地毯市场"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-12",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "西北之行",
+    "summary": "“设计师出国考察及采风写生”篇收录了西北之行的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-719cbf371f27",
+        "version": "719cbf371f2709c41ee8bcebe656f32380b80ebd6707a4d87f6977cb946360ae",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "设计师出国考察及采风写生",
+        "highlights": [
+          "设计师出国考察及采风写生"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-786ff1bf79a5",
+        "version": "786ff1bf79a57a7bde37064f8fcabee64a47bbeefb6ac20a9ab757d771842c40",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "西北之行",
+        "highlights": [
+          "西北之行"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-13",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "西南之行",
+    "summary": "“设计师出国考察及采风写生”篇收录了西南之行的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-719cbf371f27",
+        "version": "719cbf371f2709c41ee8bcebe656f32380b80ebd6707a4d87f6977cb946360ae",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "设计师出国考察及采风写生",
+        "highlights": [
+          "设计师出国考察及采风写生"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-42a1ac609fe6",
+        "version": "42a1ac609fe655590a666ce23ecd74d501f616843acb0c8eab937f6aff3e3ca0",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "西南之行",
+        "highlights": [
+          "西南之行"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-15",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "工人大学学员作品",
+    "summary": "“地毯图案设计作品集萃展示”篇收录了工人大学学员的作品图版。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-b2378339b876",
+        "version": "b2378339b8769cba548bedc38bc917c987faad070f77886aec7efa6e14970028",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-551bc41cde04",
+        "version": "551bc41cde04ea8d50ecc45dfe462576f012cacd537fdb6d824f4b065f3f1081",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "工人大学学员作品",
+        "highlights": [
+          "工人大学学员作品"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-16",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "周蕴华 · 编辑顾问",
+    "summary": "作品页上署名的周蕴华，也出现在另一页的编辑顾问记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-2820145c7336",
+        "version": "2820145c7336a5fb40c39e1fef36c5ac53467ee8d81cdcfe00d56559d2a2a57c",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "周蕴华\n在职时间1978年—1994年",
+        "highlights": [
+          "周蕴华"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-098e550b0647",
+        "version": "098e550b064792fd08506306e15b8c39191857a1959f6bc83e8b1d3e1b1b6f61",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "编辑顾问周蕴华张金宝",
+        "highlights": [
+          "周蕴华"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-17",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "张金宝 · 欧洲市场考察",
+    "summary": "作品页上署名的张金宝，也出现在另一页的欧洲市场考察记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-962a1bf89ca3",
+        "version": "962a1bf89ca3318b83c16985903fe6a84567525abf7b71b0534dcdf4a94a519c",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张金宝\n在职时间1976年—1990年",
+        "highlights": [
+          "张金宝"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-f28e58e1c4f9",
+        "version": "f28e58e1c4f90a5e5f33db59ae3493ad510901d019f380ae3bce2245d810f5e6",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张金宝赴欧洲三国",
+        "highlights": [
+          "张金宝"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-18",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "朱云龙 · 日本市场考察",
+    "summary": "作品页上署名的朱云龙，也出现在另一页的日本市场考察记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-657203c3ec69",
+        "version": "657203c3ec6927895a26cb6362bf4f3af09f6a4f6eba9d0f722b737273aaedc2",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "朱云龙\n在职时间1976年—1991年",
+        "highlights": [
+          "朱云龙"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-422d078cd813",
+        "version": "422d078cd81322864fdf21caf68c7f2c72f22c80e88de8fab6410b9d441d7eb9",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "朱云龙赴日本",
+        "highlights": [
+          "朱云龙"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-19",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "薛秋华 · 西南写生",
+    "summary": "作品页上署名的薛秋华，也出现在另一页的西南写生记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-eff8cdef9662",
+        "version": "eff8cdef966222c1a708b1eb1c012bb336bb407de6c6fa3164ceac44659dca5b",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "薛秋华\n在职时间1980年—1991年",
+        "highlights": [
+          "薛秋华"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-42a1ac609fe6",
+        "version": "42a1ac609fe655590a666ce23ecd74d501f616843acb0c8eab937f6aff3e3ca0",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "由薛秋华带队",
+        "highlights": [
+          "薛秋华"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-20",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "邹人钢 · 人员合影",
+    "summary": "作品页上署名的邹人钢，也出现在另一页的人员合影记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-7e1850744547",
+        "version": "7e185074454729c84f850f69f7568f9df1fd13b8beae8a016299241f4fd4446b",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "邹人钢\n在职时间1980年—1988年",
+        "highlights": [
+          "邹人钢"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9b62df5e6079",
+        "version": "9b62df5e607905aa91a6c04ed9c25e69f91aa29c5973fdbe75ea69cf0f7a6d6f",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "贺勋毅、邹人钢、薛秋华",
+        "highlights": [
+          "邹人钢"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-21",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "苏家雯 · 写生学习",
+    "summary": "作品页上署名的苏家雯，也出现在另一页的写生学习记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-bad2e0698c63",
+        "version": "bad2e0698c6378ba3c095ed0327ad99831d092f5180f9a33afc9b5c6c9baac7a",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "苏家雯\n在职时间1980年—1988年",
+        "highlights": [
+          "苏家雯"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "薛秋华、邹人钢、苏家雯、贺勋毅",
+        "highlights": [
+          "苏家雯"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-22",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "计军龙 · 人员合影",
+    "summary": "作品页上署名的计军龙，也出现在另一页的人员合影记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-e0266e2733c3",
+        "version": "e0266e2733c3873c309629b1a5b71987058eb009d0f24399a22e880f892e422a",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "计军龙\n在职时间1979年—1995年",
+        "highlights": [
+          "计军龙"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9b62df5e6079",
+        "version": "9b62df5e607905aa91a6c04ed9c25e69f91aa29c5973fdbe75ea69cf0f7a6d6f",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张金宝、计军龙",
+        "highlights": [
+          "计军龙"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-23",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "贺勋毅 · 设计工作照",
+    "summary": "作品页上署名的贺勋毅，也出现在另一页的设计工作照记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-08aedbcd2dd9",
+        "version": "08aedbcd2dd96d36e5fb806b9fa45b69ca5b257fda931f055db651df0a823036",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "贺勋毅\n在职时间1980年—1991年",
+        "highlights": [
+          "贺勋毅"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9b62df5e6079",
+        "version": "9b62df5e607905aa91a6c04ed9c25e69f91aa29c5973fdbe75ea69cf0f7a6d6f",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "贺勋毅在设计图案",
+        "highlights": [
+          "贺勋毅"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-24",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "梁旭 · 进修经历",
+    "summary": "作品页上署名的梁旭，也出现在另一页的进修经历记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-25c67275fd2a",
+        "version": "25c67275fd2a575a8d330a0bb738b772ef1dd1a19d0f05f8092756dff9d8efa0",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "梁旭\n在职时间1981年—1991年",
+        "highlights": [
+          "梁旭"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "朱云龙、梁旭考入中央工艺美术学院学习",
+        "highlights": [
+          "梁旭"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-25",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "宁磊 · 杭州观展",
+    "summary": "作品页上署名的宁磊，也出现在另一页的杭州观展记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-c84939f5c140",
+        "version": "c84939f5c140ddbd81cb46d2755ef093bf67834e2274f54ddbb18faa0fbfa3e9",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "宁磊\n在职时间1981年—1989年",
+        "highlights": [
+          "宁磊"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "苏家雯、宁磊、柳芳、朱勇",
+        "highlights": [
+          "宁磊"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-26",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "张爱娣 · 西北采风",
+    "summary": "作品页上署名的张爱娣，也出现在另一页的西北采风记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-7f985c3a567d",
+        "version": "7f985c3a567da151859da141a1c9b047bffea82e9aef309c59b4d5bc5e7f8c1f",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张爱娣\n在职时间1981年—1989年",
+        "highlights": [
+          "张爱娣"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-786ff1bf79a5",
+        "version": "786ff1bf79a57a7bde37064f8fcabee64a47bbeefb6ac20a9ab757d771842c40",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张爱娣、王健勇",
+        "highlights": [
+          "张爱娣"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-27",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "王健勇 · 西北采风",
+    "summary": "作品页上署名的王健勇，也出现在另一页的西北采风记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-c9e824bd9e2b",
+        "version": "c9e824bd9e2b10411912e4b1322cc076ff0436696f6f57a04cb30687359bfddb",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "王健勇\n在职时间1982年—1989年",
+        "highlights": [
+          "王健勇"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-786ff1bf79a5",
+        "version": "786ff1bf79a57a7bde37064f8fcabee64a47bbeefb6ac20a9ab757d771842c40",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "王健勇、范圣芳、赵震、唐晓",
+        "highlights": [
+          "王健勇"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-28",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "柳芳 · 设计获奖",
+    "summary": "作品页上署名的柳芳，也出现在另一页的设计获奖记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-ae2b89ef796b",
+        "version": "ae2b89ef796b0279f3cf193298c6c27a78d8e672974fe840b92f636b22e128df",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "柳芳\n在职时间1982年—1989年",
+        "highlights": [
+          "柳芳"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-cbb6ad2543ef",
+        "version": "cbb6ad2543efa091dbeaf88fc8b553c6927906e17f66082365dc2c2c71201b81",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "柳芳荣获全国口岸地毯图案现场设计比赛二等奖",
+        "highlights": [
+          "柳芳"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-29",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "李齐民 · 西南采风",
+    "summary": "作品页上署名的李齐民，也出现在另一页的西南采风记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-3cb568071b93",
+        "version": "3cb568071b93fb36cea0bcadf493375787e737d10c21ad025e35f48b8c9b1bc3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "李齐民\n在职时间1982年—1995年",
+        "highlights": [
+          "李齐民"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-42a1ac609fe6",
+        "version": "42a1ac609fe655590a666ce23ecd74d501f616843acb0c8eab937f6aff3e3ca0",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "李齐民、刘尧",
+        "highlights": [
+          "李齐民"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-30",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "周国樑 · 设计工作照",
+    "summary": "作品页上署名的周国樑，也出现在另一页的设计工作照记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-b8a5a9ca4969",
+        "version": "b8a5a9ca49693af00b1bc4133eecdb1ba5d3c8da8aa86d246cd6a0f94f05d89e",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "周国樑\n在职时间1982年—1995年",
+        "highlights": [
+          "周国樑"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9b62df5e6079",
+        "version": "9b62df5e607905aa91a6c04ed9c25e69f91aa29c5973fdbe75ea69cf0f7a6d6f",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "周国樑在设计图案",
+        "highlights": [
+          "周国樑"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-31",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "唐晓 · 西北采风",
+    "summary": "作品页上署名的唐晓，也出现在另一页的西北采风记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-1391208b1545",
+        "version": "1391208b15451a825ffe730f725230f4787eedb335b45af2dc40736f6589b811",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "唐晓\n在职时间1982年—1990年",
+        "highlights": [
+          "唐晓"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-786ff1bf79a5",
+        "version": "786ff1bf79a57a7bde37064f8fcabee64a47bbeefb6ac20a9ab757d771842c40",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "赵震、唐晓",
+        "highlights": [
+          "唐晓"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-32",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "赵震 · 西北采风",
+    "summary": "作品页上署名的赵震，也出现在另一页的西北采风记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-066ab1207c0a",
+        "version": "066ab1207c0a34ca68639b0e74db7c992782096f2017e0971296c54fed0ce406",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "赵震\n在职时间1982年—1993年",
+        "highlights": [
+          "赵震"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-786ff1bf79a5",
+        "version": "786ff1bf79a57a7bde37064f8fcabee64a47bbeefb6ac20a9ab757d771842c40",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "赵震、唐晓",
+        "highlights": [
+          "赵震"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-33",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "范圣芳 · 设计获奖",
+    "summary": "作品页上署名的范圣芳，也出现在另一页的设计获奖记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-19e44684918f",
+        "version": "19e44684918f0f497aeccae8f8c131aaa4d423eb6a52b102b3b4e6e3dd79ab85",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "范圣芳\n在职时间1982年—1992年",
+        "highlights": [
+          "范圣芳"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-cbb6ad2543ef",
+        "version": "cbb6ad2543efa091dbeaf88fc8b553c6927906e17f66082365dc2c2c71201b81",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "范圣芳荣获中国工艺美术百花奖优秀创作设计三等奖",
+        "highlights": [
+          "范圣芳"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-34",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "虞志平 · 进修经历",
+    "summary": "作品页上署名的虞志平，也出现在另一页的进修经历记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-1e14344b1455",
+        "version": "1e14344b1455f5465c9764e7877ec2feb3bfe020797b47da5f248329980af5ff",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "虞志平\n在职时间1982年—1986年",
+        "highlights": [
+          "虞志平"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "虞志平考入上海大学美术学院",
+        "highlights": [
+          "虞志平"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-35",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "曹培敏 · 进修经历",
+    "summary": "作品页上署名的曹培敏，也出现在另一页的进修经历记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-04d5547c01cd",
+        "version": "04d5547c01cd76e9b60c0e1ac8d4453f940640950e42fb46c481207c187b39ea",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "曹培敏\n在职时间1982年—1986年",
+        "highlights": [
+          "曹培敏"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "曹培敏考入上海纺织专科学校",
+        "highlights": [
+          "曹培敏"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-36",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "刘尧 · 西南采风",
+    "summary": "作品页上署名的刘尧，也出现在另一页的西南采风记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-db2214350eff",
+        "version": "db2214350eff3db12fc00a98c0c90bea9bf455b70112979959e6a03cbcec4559",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "刘尧\n在职时间1985年—1993年",
+        "highlights": [
+          "刘尧"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-42a1ac609fe6",
+        "version": "42a1ac609fe655590a666ce23ecd74d501f616843acb0c8eab937f6aff3e3ca0",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "李齐民、刘尧",
+        "highlights": [
+          "刘尧"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-37",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "钱骏",
+    "summary": "“地毯图案设计作品集萃展示”篇收录了钱骏的作品图版。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-b2378339b876",
+        "version": "b2378339b8769cba548bedc38bc917c987faad070f77886aec7efa6e14970028",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-0959d976b04f",
+        "version": "0959d976b04fa9a82eb35543d0b3e40075984b4649619e7bfc79845d04db3751",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "钱骏",
+        "highlights": [
+          "钱骏"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-38",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "张玫玲",
+    "summary": "“地毯图案设计作品集萃展示”篇收录了张玫玲的作品图版。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-b2378339b876",
+        "version": "b2378339b8769cba548bedc38bc917c987faad070f77886aec7efa6e14970028",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-e078d6b22509",
+        "version": "e078d6b225096319369acc1dd0dd0e2c839c83a55f14c9d80f4071e2ba670726",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张玫玲",
+        "highlights": [
+          "张玫玲"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-39",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "冯霞芳",
+    "summary": "“地毯图案设计作品集萃展示”篇收录了冯霞芳的作品图版。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-b2378339b876",
+        "version": "b2378339b8769cba548bedc38bc917c987faad070f77886aec7efa6e14970028",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-f1461dccc589",
+        "version": "f1461dccc589b627172ebe2d31e1934cb31a3daf08203ddf2d88d23b68529928",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "冯霞芳",
+        "highlights": [
+          "冯霞芳"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-designer-40",
+    "group": "匠韵渲彩",
+    "category": "共同人物",
+    "label": "徐荣德 · 设计获奖",
+    "summary": "作品页上署名的徐荣德，也出现在另一页的设计获奖记录中。",
+    "explanation": "两处原页分别保存作品图版和姓名所对应的具体记录。",
+    "evidence": [
+      {
+        "paperId": "LP-4bcaf550a014",
+        "version": "4bcaf550a0146ae43912c0a8c2d5f601e9acdafb885b089e439c90c26ad66152",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "徐荣德\n在职时间1985年—1988年",
+        "highlights": [
+          "徐荣德"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-cbb6ad2543ef",
+        "version": "cbb6ad2543efa091dbeaf88fc8b553c6927906e17f66082365dc2c2c71201b81",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "徐荣德荣获全国地毯图案年度评选会（日本普丽伟尔赞助）入选奖",
+        "highlights": [
+          "徐荣德"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-41",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "范卫杰",
+    "summary": "“地毯图案设计作品集萃展示”篇收录了范卫杰的作品图版。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-b2378339b876",
+        "version": "b2378339b8769cba548bedc38bc917c987faad070f77886aec7efa6e14970028",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-2562dec657bd",
+        "version": "2562dec657bdbe0562a2e93c2024e6d1c18dea835f41aa8065b6b7be39926708",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "范卫杰",
+        "highlights": [
+          "范卫杰"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-42",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "王利刚",
+    "summary": "“地毯图案设计作品集萃展示”篇收录了王利刚的作品图版。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-b2378339b876",
+        "version": "b2378339b8769cba548bedc38bc917c987faad070f77886aec7efa6e14970028",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "地毯图案设计作品集萃展示",
+        "highlights": [
+          "地毯图案设计作品集萃展示"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-da56ecd1009f",
+        "version": "da56ecd1009fddf4fa913e3752c63f9a4dca18dbdc1c908dbdb89f363d8fe2a3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "王利刚",
+        "highlights": [
+          "王利刚"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-44",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "上海地毯研究所图案设计室成立三十周年欢庆聚会",
+    "summary": "“研究所图案设计师相会重聚”篇收录了上海地毯研究所图案设计室成立三十周年欢庆聚会的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-bae82eaf1b91",
+        "version": "bae82eaf1b91775732d76da553ea9333f6c9d03e3ea1627146eb98629fd383ca",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所图案设计师相会重聚",
+        "highlights": [
+          "研究所图案设计师相会重聚"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-5afd74926826",
+        "version": "5afd74926826d3dff5d4ada09ac0cc41b461c392f80c2cff3d3a0112bf463727",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所图案设计室成立三十周年欢庆聚会",
+        "highlights": [
+          "上海地毯研究所图案设计室成立三十周年欢庆聚会"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-reunion-45",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "重聚篇相邻照片",
+    "summary": "按原文件顺序，这一页接在有聚会题记的照片页之后。",
+    "explanation": "同属玄武篇的照片可按顺序对读。未单独署日期的照片按其源文件名编目。",
+    "evidence": [
+      {
+        "paperId": "LP-5afd74926826",
+        "version": "5afd74926826d3dff5d4ada09ac0cc41b461c392f80c2cff3d3a0112bf463727",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所图案设计室成立三十周年欢庆聚会",
+        "highlights": [
+          "上海地毯研究所图案设计室成立三十周年欢庆聚会"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-e10ba74474ec",
+        "version": "e10ba74474ec531ee6c34faf5e2af708d27cb756c676744bf0d874e0c9c90d16",
+        "kind": "record",
+        "heading": "同册编目 · 源文件名",
+        "quote": "45玄武2.pdf",
+        "highlights": [
+          "45玄武2.pdf"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-reunion-46",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "重聚篇相邻照片",
+    "summary": "按原文件顺序，这一页接在有聚会题记的照片页之后。",
+    "explanation": "同属玄武篇的照片可按顺序对读。未单独署日期的照片按其源文件名编目。",
+    "evidence": [
+      {
+        "paperId": "LP-5afd74926826",
+        "version": "5afd74926826d3dff5d4ada09ac0cc41b461c392f80c2cff3d3a0112bf463727",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所图案设计室成立三十周年欢庆聚会",
+        "highlights": [
+          "上海地毯研究所图案设计室成立三十周年欢庆聚会"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-cb59c9500458",
+        "version": "cb59c9500458968ebdd1e8a45384d061a5f618f3633a1ec88cf209b841292183",
+        "kind": "record",
+        "heading": "同册编目 · 源文件名",
+        "quote": "46玄武3.pdf",
+        "highlights": [
+          "46玄武3.pdf"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-section-47",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "上海地毯研究所图案设计室成立四十周年欢庆聚会",
+    "summary": "“研究所图案设计师相会重聚”篇收录了上海地毯研究所图案设计室成立四十周年欢庆聚会的图文页。",
+    "explanation": "分隔页标出篇目，另一页保留本篇具体图文。",
+    "evidence": [
+      {
+        "paperId": "LP-bae82eaf1b91",
+        "version": "bae82eaf1b91775732d76da553ea9333f6c9d03e3ea1627146eb98629fd383ca",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "研究所图案设计师相会重聚",
+        "highlights": [
+          "研究所图案设计师相会重聚"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-bdf248e4fe8e",
+        "version": "bdf248e4fe8eed95abee0cf17b0a8e81f82a5572ff7f1a6cf8396e1ca0a52a55",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所图案设计室成立四十周年欢庆聚会",
+        "highlights": [
+          "上海地毯研究所图案设计室成立四十周年欢庆聚会"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-reunion-48",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "重聚篇相邻照片",
+    "summary": "按原文件顺序，这一页接在有聚会题记的照片页之后。",
+    "explanation": "同属玄武篇的照片可按顺序对读。未单独署日期的照片按其源文件名编目。",
+    "evidence": [
+      {
+        "paperId": "LP-bdf248e4fe8e",
+        "version": "bdf248e4fe8eed95abee0cf17b0a8e81f82a5572ff7f1a6cf8396e1ca0a52a55",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所图案设计室成立四十周年欢庆聚会",
+        "highlights": [
+          "上海地毯研究所图案设计室成立四十周年欢庆聚会"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-31d6b8e3f1b4",
+        "version": "31d6b8e3f1b4dbbb7b16b98a1d3a0c2aeb8f6edf29b31ff14bb2fc6356dbe0f9",
+        "kind": "record",
+        "heading": "同册编目 · 源文件名",
+        "quote": "48玄武5.pdf",
+        "highlights": [
+          "48玄武5.pdf"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-reunion-49",
+    "group": "匠韵渲彩",
+    "category": "同册编目",
+    "label": "重聚篇相邻照片",
+    "summary": "按原文件顺序，这一页接在有聚会题记的照片页之后。",
+    "explanation": "同属玄武篇的照片可按顺序对读。未单独署日期的照片按其源文件名编目。",
+    "evidence": [
+      {
+        "paperId": "LP-bdf248e4fe8e",
+        "version": "bdf248e4fe8eed95abee0cf17b0a8e81f82a5572ff7f1a6cf8396e1ca0a52a55",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所图案设计室成立四十周年欢庆聚会",
+        "highlights": [
+          "上海地毯研究所图案设计室成立四十周年欢庆聚会"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-8c7eba7b9b52",
+        "version": "8c7eba7b9b5264ede9bc54e203d9bd210a8650d507d92d3abc824e348f93f5cc",
+        "kind": "record",
+        "heading": "同册编目 · 源文件名",
+        "quote": "49玄武6.pdf",
+        "highlights": [
+          "49玄武6.pdf"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-institution-10",
+    "group": "匠韵渲彩",
+    "category": "共同对象",
+    "label": "朱云龙赴日考察",
+    "summary": "一页留下史料记述，另一页展示与“朱云龙赴日考察”有关的图版。",
+    "explanation": "可沿两处题记分别查看厂史记录和图像资料。",
+    "evidence": [
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "朱云龙随上海土畜产进出口公司赴日本考察",
+        "highlights": [
+          "朱云龙随上海土畜产进出口公司赴日本考察"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-422d078cd813",
+        "version": "422d078cd81322864fdf21caf68c7f2c72f22c80e88de8fab6410b9d441d7eb9",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "朱云龙赴日本（东京、大阪等地）考察地毯市场",
+        "highlights": [
+          "朱云龙赴日本（东京、大阪等地）考察地毯市场"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-institution-11",
+    "group": "匠韵渲彩",
+    "category": "共同对象",
+    "label": "张金宝考察欧洲地毯市场",
+    "summary": "一页留下史料记述，另一页展示与“张金宝考察欧洲地毯市场”有关的图版。",
+    "explanation": "可沿两处题记分别查看厂史记录和图像资料。",
+    "evidence": [
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张金宝随上海土畜产进出口公司赴瑞士、瑞典、西德",
+        "highlights": [
+          "张金宝随上海土畜产进出口公司赴瑞士、瑞典、西德"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-f28e58e1c4f9",
+        "version": "f28e58e1c4f90a5e5f33db59ae3493ad510901d019f380ae3bce2245d810f5e6",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "张金宝赴欧洲三国（瑞士、瑞典、西德）考察地毯市场",
+        "highlights": [
+          "张金宝赴欧洲三国（瑞士、瑞典、西德）考察地毯市场"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-institution-15",
+    "group": "匠韵渲彩",
+    "category": "共同对象",
+    "label": "“七二一”工人大学",
+    "summary": "一页留下史料记述，另一页展示与““七二一”工人大学”有关的图版。",
+    "explanation": "可沿两处题记分别查看厂史记录和图像资料。",
+    "evidence": [
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "开办了\"七二一\"工人大学",
+        "highlights": [
+          "开办了\"七二一\"工人大学"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-551bc41cde04",
+        "version": "551bc41cde04ea8d50ecc45dfe462576f012cacd537fdb6d824f4b065f3f1081",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "工人大学学员作品",
+        "highlights": [
+          "工人大学学员作品"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-institution-44",
+    "group": "匠韵渲彩",
+    "category": "共同对象",
+    "label": "上海地毯研究所及其设计室",
+    "summary": "一页留下史料记述，另一页展示与“上海地毯研究所及其设计室”有关的图版。",
+    "explanation": "可沿两处题记分别查看厂史记录和图像资料。",
+    "evidence": [
+      {
+        "paperId": "LP-659a51b29a32",
+        "version": "659a51b29a323498818859f3b0a7fa20e74cbbf714e45000eb65466c9346e0e3",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所成立",
+        "highlights": [
+          "上海地毯研究所成立"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-5afd74926826",
+        "version": "5afd74926826d3dff5d4ada09ac0cc41b461c392f80c2cff3d3a0112bf463727",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯研究所图案设计室成立三十周年欢庆聚会",
+        "highlights": [
+          "上海地毯研究所图案设计室成立三十周年欢庆聚会"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-shanghai-factory-sales",
+    "group": "地毯与纹样",
+    "category": "共同机构",
+    "label": "上海地毯总厂",
+    "summary": "图册概述总厂的品种，《上海地毯》介绍它在国内设立的专业销售公司。",
+    "explanation": "从图册中的生产与产品记录，可以追到文章中陈述的零售机构。",
+    "evidence": [
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "上海地毯总厂主要经营品种有高级手工羊毛地毯",
+        "highlights": [
+          "上海地毯总厂"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-1bf5e6c52d63",
+        "version": "1bf5e6c52d63ae705f18d0084c5e2d20e38f88f9d96f5ac6a39d12381a2570ab",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "上海地毯总\n厂于去年成立了其专业销售公司上海爱府实业发展有限公司",
+        "highlights": [
+          "上海地毯总\n厂"
+        ],
+        "page": 2
+      }
+    ]
+  },
+  {
+    "id": "collection-factory-art-tapestries",
+    "group": "地毯与纹样",
+    "category": "共同机构",
+    "label": "总厂的艺术挂毯",
+    "summary": "图册把手工艺术挂毯列入总厂产品，许之坪记述总厂把古画制成羊毛挂毯。",
+    "explanation": "可以从产品门类的概述，读到同一生产单位承作的具体挂毯例子。",
+    "evidence": [
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "高级手工羊毛地毯、高级手工艺术挂毯",
+        "highlights": [
+          "高级手工艺术挂毯"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-00daf8936c5d",
+        "version": "00daf8936c5d573230dae69dcb20336c1751f1f3bc3230550a3708645d4245fd",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "已经由上海地毯总厂制作成全羊毛的艺术挂毯",
+        "highlights": [
+          "全羊毛的艺术挂毯"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-artist-xu-fieldwork",
+    "group": "地毯与纹样",
+    "category": "共同人物",
+    "label": "许之坪与地毯研究所",
+    "summary": "许之坪署名撰写艺术挂毯报道，图册中也是1986年西北采风的领队。",
+    "explanation": "文章的作者署名和考察页的领队记录，可核对同一姓名在两份上海地毯史料中的身份。",
+    "evidence": [
+      {
+        "paperId": "LP-00daf8936c5d",
+        "version": "00daf8936c5d573230dae69dcb20336c1751f1f3bc3230550a3708645d4245fd",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "艺术挂毯再现国粹文许之坪",
+        "highlights": [
+          "许之坪"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-786ff1bf79a5",
+        "version": "786ff1bf79a57a7bde37064f8fcabee64a47bbeefb6ac20a9ab757d771842c40",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "由许之坪带队",
+        "highlights": [
+          "许之坪"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-teaching-workers",
+    "group": "地毯与纹样",
+    "category": "主题交集",
+    "label": "地毯生产中的技艺传授",
+    "summary": "图册介绍从一线工人中办班培养设计人员，职业培训史论文统计了早期地毯工场的学徒。",
+    "explanation": "两份材料提供不同时期地毯生产中培养人手的实例，可比较学习发生在工场或厂内课堂的情形。",
+    "evidence": [
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "系统地学习图案知识和地毯图案绘图技艺",
+        "highlights": [
+          "地毯图案绘图技艺"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-00abef4140fb",
+        "version": "00abef4140fbb6d781bb7d02008e1f149bed73e69924c306cb9932c66edd08bd",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "这些手工工场共雇佣劳工 6 8 3 4 人 ， 其中学徒工为 5 0 6 6 人",
+        "highlights": [
+          "学徒工"
+        ],
+        "page": 9
+      }
+    ]
+  },
+  {
+    "id": "collection-department-and-design",
+    "group": "地毯与纹样",
+    "category": "主题交集",
+    "label": "设计图稿与地毯生产分工",
+    "summary": "研究所史料记载独立设计室的组建，刘兵、任玉凤讨论专业设计者如何从织作工序中分化。",
+    "explanation": "两份材料的研究范围各异，可以把组织沿革与设计、编织分工的分析放在一起阅读。",
+    "evidence": [
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "由张竹萍与朱云龙、张金宝一起组建了地毯图案设计室",
+        "highlights": [
+          "地毯图案设计室"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-e1d508a51017",
+        "version": "e1d508a510173717fcd37715645cc03e0b2616d65ddcda6d72fc6f7162a7d217",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "一些工匠开始脱离具体的生产过程，而成为专门的设计",
+        "highlights": [
+          "脱离具体的生产过程"
+        ],
+        "page": 2
+      }
+    ]
+  },
+  {
+    "id": "collection-workshop-drawings",
+    "group": "地毯与纹样",
+    "category": "主题交集",
+    "label": "地毯设计稿",
+    "summary": "工作照题明贺勋毅正在设计图案，地毯技术研究则在图注中说明织工按图编织。",
+    "explanation": "可比较图案绘制和织工读图这两个环节。右侧研究使用的是另一处生产现场。",
+    "evidence": [
+      {
+        "paperId": "LP-9b62df5e6079",
+        "version": "9b62df5e607905aa91a6c04ed9c25e69f91aa29c5973fdbe75ea69cf0f7a6d6f",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "贺勋毅在设计图案",
+        "highlights": [
+          "设计图案"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-e1d508a51017",
+        "version": "e1d508a510173717fcd37715645cc03e0b2616d65ddcda6d72fc6f7162a7d217",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "地毯织工在按照设计图编织地毯",
+        "highlights": [
+          "按照设计图"
+        ],
+        "page": 3
+      }
+    ]
+  },
+  {
+    "id": "collection-factory-styles",
+    "group": "地毯与纹样",
+    "category": "共同对象",
+    "label": "美术式与彩花式地毯",
+    "summary": "上海厂史列出美术式、彩花式，天津地毯研究进一步讨论这两种类别中的西方影响。",
+    "explanation": "两份材料记录同名式样，可从上海的品种清单转读天津的纹样分析。",
+    "evidence": [
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "美术式、彩花式、回纹式、敦煌式和古典式",
+        "highlights": [
+          "美术式"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-4233becae539",
+        "version": "4233becae539b1aeab5173822fddb5b83a21341678132bb4d165d5c22f554a46",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "美术式地毯”中的法式风格，“彩花式地毯”中的西式花卉",
+        "highlights": [
+          "彩花式地毯"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-factory-dunhuang",
+    "group": "地毯与纹样",
+    "category": "主题交集",
+    "label": "敦煌与图案教学",
+    "summary": "厂史列有敦煌式地毯，藻井教学论文说明敦煌图案如何进入图案课程。",
+    "explanation": "可追问敦煌作为图案资源在教学与产品分类中怎样出现；原页分别记录两类实践。",
+    "evidence": [
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "回纹式、敦煌式和古典式",
+        "highlights": [
+          "敦煌式"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-bed7222e839a",
+        "version": "bed7222e839a1c6dd9c54b7c4c9c923bf4891ec19e0b4ec89bb323d8c1eee6fb",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "敦煌藻井历来是图案课程教学的重要部分",
+        "highlights": [
+          "敦煌藻井"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-shanghai-export",
+    "group": "地毯与纹样",
+    "category": "主题交集",
+    "label": "出口创汇",
+    "summary": "画集记录上海地毯销往欧美、日本，外贸史研究概括改革开放初期的出口创汇。",
+    "explanation": "以地毯行业的具体记述对照外贸发展的分期。",
+    "evidence": [
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "产品绝大部分出口欧美及日本",
+        "highlights": [
+          "出口"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-6d92d9bae32c",
+        "version": "6d92d9bae32cf265367f5d94fdaf040828b8c3c5d6eb8308932a27f19690e990",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "中国对外贸易40年经历了鼓励出口创汇",
+        "highlights": [
+          "鼓励出口创汇"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-factory-jacket",
+    "group": "地毯与纹样",
+    "category": "共同机构",
+    "label": "上海地毯总厂与挂毯",
+    "summary": "图册封底署名中国上海地毯总厂，文章记录该厂制作艺术挂毯。",
+    "explanation": "封面展开图的左下角保留编制署名，可与文章中的生产单位对照。",
+    "evidence": [
+      {
+        "paperId": "LI-1e631a7c441a",
+        "version": "1e631a7c441a0a9e81fffabb1809bd2ca13bfffeb99614ae7d265c0844d59835",
+        "kind": "image",
+        "heading": "封面题字",
+        "quote": "中国上海地毯总厂",
+        "highlights": [
+          "上海地毯总厂"
+        ]
+      },
+      {
+        "paperId": "LP-00daf8936c5d",
+        "version": "00daf8936c5d573230dae69dcb20336c1751f1f3bc3230550a3708645d4245fd",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "已经由上海地毯总厂制作成全羊毛的艺术挂毯",
+        "highlights": [
+          "上海地毯总厂"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-biblio-477dbf324f86-e1d2971ea330",
+    "group": "图案与设计教育",
+    "category": "文献引用",
+    "label": "引用周博的研究",
+    "summary": "石洪宇在参考文献中列出周博的《北京美术学校与中国现代设计教育的开端——以北京美术学校《图案法讲义》为中心的知识考察》。",
+    "explanation": "左侧是参考文献中的书目信息，右侧是被引文献的题名页。",
+    "evidence": [
+      {
+        "paperId": "LP-477dbf324f86",
+        "version": "477dbf324f8681dbe62788caa79f219b3744528cabda96748ec1a0aa6cdcd851",
+        "kind": "pdf",
+        "heading": "参考文献",
+        "quote": "周博：《北京美术学校与中国现代设计教育的开端——以北京美术学校《图\n案法讲义》为中心的知识考察",
+        "highlights": [
+          "周博"
+        ],
+        "page": 61
+      },
+      {
+        "paperId": "LP-e1d2971ea330",
+        "version": "e1d2971ea3305650d5498e1cb6ee8cab78d348a8196b59129890e53e99c934a8",
+        "kind": "pdf",
+        "heading": "被引文献题名页",
+        "quote": "北京美术学校与中国现代设计教育的开端",
+        "highlights": [
+          "北京美术学校与中国现代设计教育的开端"
+        ],
+        "page": 1
+      }
+    ],
+    "direction": "cites"
+  },
+  {
+    "id": "collection-biblio-9645c50e1693-f0863f627866",
+    "group": "图案与设计教育",
+    "category": "文献引用",
+    "label": "引用夏燕靖的研究",
+    "summary": "申婵在参考文献中列出夏燕靖的《陈之佛先生与染织艺术》。",
+    "explanation": "左侧是参考文献中的书目信息，右侧是被引文献的题名页。",
+    "evidence": [
+      {
+        "paperId": "LP-9645c50e1693",
+        "version": "9645c50e1693eeee60b0172b6545005b8262fc8e31f0b55273b4915a3c3b1d00",
+        "kind": "pdf",
+        "heading": "参考文献",
+        "quote": "夏燕靖.陈之佛先生与染织艺术",
+        "highlights": [
+          "夏燕靖"
+        ],
+        "page": 67
+      },
+      {
+        "paperId": "LP-f0863f627866",
+        "version": "f0863f627866f68bcb635369f9ec92ee4ee39da30e0c0ee9f085f7760959609a",
+        "kind": "pdf",
+        "heading": "被引文献题名页",
+        "quote": "陈之佛先生\n与\n染织艺术\n夏燕靖",
+        "highlights": [
+          "陈之佛先生\n与\n染织艺术\n夏燕靖"
+        ],
+        "page": 1
+      }
+    ],
+    "direction": "cites"
+  },
+  {
+    "id": "collection-biblio-9645c50e1693-d1276434a20b",
+    "group": "图案与设计教育",
+    "category": "文献引用",
+    "label": "引用穆琛的研究",
+    "summary": "申婵在参考文献中列出穆琛的《从民国时期图案类教科书看中国近代设计的发展》。",
+    "explanation": "左侧是参考文献中的书目信息，右侧是被引文献的题名页。",
+    "evidence": [
+      {
+        "paperId": "LP-9645c50e1693",
+        "version": "9645c50e1693eeee60b0172b6545005b8262fc8e31f0b55273b4915a3c3b1d00",
+        "kind": "pdf",
+        "heading": "参考文献",
+        "quote": "穆琛. 从民国时期图案类教科书看中国近代设计的发展",
+        "highlights": [
+          "穆琛"
+        ],
+        "page": 67
+      },
+      {
+        "paperId": "LP-d1276434a20b",
+        "version": "d1276434a20bc30180d5e0fd5d6532d7f1b042dacdfbfbef5aaf34106c1f099a",
+        "kind": "pdf",
+        "heading": "被引文献题名页",
+        "quote": "从民国时期图案类教科书\n看中国近代设计的发展",
+        "highlights": [
+          "从民国时期图案类教科书\n看中国近代设计的发展"
+        ],
+        "page": 1
+      }
+    ],
+    "direction": "cites"
+  },
+  {
+    "id": "collection-biblio-9645c50e1693-784e10cb911a",
+    "group": "图案与设计教育",
+    "category": "文献引用",
+    "label": "引用雷绍锋的研究",
+    "summary": "申婵在参考文献中列出雷绍锋的《陈之佛图案学思想研究——以《图案法ABC》为中心》。",
+    "explanation": "左侧是参考文献中的书目信息，右侧是被引文献的题名页。",
+    "evidence": [
+      {
+        "paperId": "LP-9645c50e1693",
+        "version": "9645c50e1693eeee60b0172b6545005b8262fc8e31f0b55273b4915a3c3b1d00",
+        "kind": "pdf",
+        "heading": "参考文献",
+        "quote": "雷绍锋.陈之佛图案学思想研究——以《图案法 ABC》为中心",
+        "highlights": [
+          "雷绍锋"
+        ],
+        "page": 68
+      },
+      {
+        "paperId": "LP-784e10cb911a",
+        "version": "784e10cb911aacd7bf0415987c6de4688f2174c47af2e03d40e05aa685d76b62",
+        "kind": "pdf",
+        "heading": "被引文献题名页",
+        "quote": "陈之佛图案学思想研究",
+        "highlights": [
+          "陈之佛图案学思想研究"
+        ],
+        "page": 1
+      }
+    ],
+    "direction": "cites"
+  },
+  {
+    "id": "collection-biblio-d1276434a20b-e1d2971ea330",
+    "group": "图案与设计教育",
+    "category": "文献引用",
+    "label": "引用周博的研究",
+    "summary": "穆琛在参考文献中列出周博的《北京美术学校与中国现代设计教育的开端——以北京美术学校《图案法讲义》为中心的知识考察》。",
+    "explanation": "左侧是参考文献中的书目信息，右侧是被引文献的题名页。",
+    "evidence": [
+      {
+        "paperId": "LP-d1276434a20b",
+        "version": "d1276434a20bc30180d5e0fd5d6532d7f1b042dacdfbfbef5aaf34106c1f099a",
+        "kind": "pdf",
+        "heading": "参考文献",
+        "quote": "周博,北京美术学校与中国现代设计教育的开端——以北京美术学校《图案法讲义》为中心的知识考察",
+        "highlights": [
+          "周博"
+        ],
+        "page": 68
+      },
+      {
+        "paperId": "LP-e1d2971ea330",
+        "version": "e1d2971ea3305650d5498e1cb6ee8cab78d348a8196b59129890e53e99c934a8",
+        "kind": "pdf",
+        "heading": "被引文献题名页",
+        "quote": "北京美术学校与中国现代设计教育的开端",
+        "highlights": [
+          "北京美术学校与中国现代设计教育的开端"
+        ],
+        "page": 1
+      }
+    ],
+    "direction": "cites"
+  },
+  {
+    "id": "collection-storefront-staircase",
+    "group": "广告与图像",
+    "category": "同画面版本",
+    "label": "楼梯旁的女子",
+    "summary": "单图与带题注图版都画了女子倚楼梯、壁钟和底部的烟草商品。",
+    "explanation": "两图构图、人物与商品位置对应；带题注图版还保留广告主、绘者和年代。",
+    "evidence": [
+      {
+        "paperId": "LI-69a896d778de",
+        "version": "69a896d778de1ba98618e02645bdf1d315498d1b827383ecc1ae1891e3af09dc",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "一位女子倚着扶手，右侧挂有壁钟",
+        "highlights": [
+          "壁钟"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LI-960f76641989",
+        "version": "960f76641989e83b13424c8801b3d3c8ff6b8ae6f34e9b4db2090ca058b850a6",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "女子倚着楼梯扶手，旁边有壁钟",
+        "highlights": [
+          "壁钟"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-cycle-versions",
+    "group": "广告与图像",
+    "category": "同画面版本",
+    "label": "骑自行车的少女",
+    "summary": "两张图片都保留女孩扶自行车立在山坡的画面，图版另有杭稚英与年代题记。",
+    "explanation": "可对读裁去题注的单幅画面与保留题注的图版。",
+    "evidence": [
+      {
+        "paperId": "LI-e3cefc5f68c1",
+        "version": "e3cefc5f68c1a8f4d9798ee097fd9e6dd28fee49383894d5c7263f692125741a",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "一位穿红色短裤的女子扶着自行车站在山坡旁",
+        "highlights": [
+          "自行车"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LI-8a4ccfb3cfa0",
+        "version": "8a4ccfb3cfa0a530125fbe6be015af9ec969be52bbad8d335e59a93f7e26ef73",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "骑自行车的少女　杭稚英　20世纪40年代",
+        "highlights": [
+          "骑自行车的少女"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-cycle-fig1-2",
+    "group": "广告与图像",
+    "category": "同一作品",
+    "label": "论文图1 · 骑自行车的少女",
+    "summary": "续庆慧在论文图1分析的《骑自行车的少女》，可以与这张馆藏图片逐处对照。",
+    "explanation": "论文的图1和馆藏画面都可见黄色上衣、红色短裤、自行车和山坡。",
+    "evidence": [
+      {
+        "paperId": "LP-7230e6cf271b",
+        "version": "7230e6cf271be78a0f95e689a91c848000fc04a9031a42fec06311d2c9541f28",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "骑自行车的少女》（图1）是当时月份牌中全新女性形象的典型代表",
+        "highlights": [
+          "骑自行车的少女"
+        ],
+        "page": 3
+      },
+      {
+        "paperId": "LI-e3cefc5f68c1",
+        "version": "e3cefc5f68c1a8f4d9798ee097fd9e6dd28fee49383894d5c7263f692125741a",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "一位穿红色短裤的女子扶着自行车站在山坡旁。这张竖幅单图保留画心，另收有同一画面的带题注图版。",
+        "highlights": [
+          "自行车"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-cycle-fig1-21",
+    "group": "广告与图像",
+    "category": "同一作品",
+    "label": "论文图1 · 骑自行车的少女",
+    "summary": "续庆慧在论文图1分析的《骑自行车的少女》，可以与这张馆藏图片逐处对照。",
+    "explanation": "论文的图1和馆藏画面都可见黄色上衣、红色短裤、自行车和山坡。",
+    "evidence": [
+      {
+        "paperId": "LP-7230e6cf271b",
+        "version": "7230e6cf271be78a0f95e689a91c848000fc04a9031a42fec06311d2c9541f28",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "骑自行车的少女》（图1）是当时月份牌中全新女性形象的典型代表",
+        "highlights": [
+          "骑自行车的少女"
+        ],
+        "page": 3
+      },
+      {
+        "paperId": "LI-8a4ccfb3cfa0",
+        "version": "8a4ccfb3cfa0a530125fbe6be015af9ec969be52bbad8d335e59a93f7e26ef73",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "骑自行车的少女　杭稚英　20世纪40年代",
+        "highlights": [
+          "自行车"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-bat-in-archive",
+    "group": "广告与图像",
+    "category": "共同广告主",
+    "label": "英美烟草公司",
+    "summary": "商业广告档案研究举出英美烟草公司的广告，馆藏图版标明这家广告主和杨琴声的姓名。",
+    "explanation": "原文列举该公司的广告案例，图版则提供一件有题注的实物，关系依据是广告主。",
+    "evidence": [
+      {
+        "paperId": "LP-25b77b42387a",
+        "version": "25b77b42387afb643b22761f95d5b21a07650ceb265e96f0e359a1ffb1aa7eaf",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "BAT( 英美烟草公司) 、双美人牌化妆品",
+        "highlights": [
+          "英美烟草公司"
+        ],
+        "page": 7
+      },
+      {
+        "paperId": "LI-c080714ef4e3",
+        "version": "c080714ef4e3c745f13144f4c3b209628fa4a470e866347f729e3046a69055d9",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "英美烟草公司广告　杨琴声　1915",
+        "highlights": [
+          "英美烟草公司"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-cheongsam-soap",
+    "group": "广告与图像",
+    "category": "共同对象",
+    "label": "月份牌中的旗袍",
+    "summary": "论文讨论月份牌以旗袍呈现女性形象，固本肥皂图版把服饰与商品包装同时画进了广告。",
+    "explanation": "图版保留有关旗袍开衩的说明，适合对照论文关于服饰的分析。",
+    "evidence": [
+      {
+        "paperId": "LP-7230e6cf271b",
+        "version": "7230e6cf271be78a0f95e689a91c848000fc04a9031a42fec06311d2c9541f28",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "旗袍作为东方服饰的代表样式，成为改造中西合璧服饰的最佳对象",
+        "highlights": [
+          "旗袍"
+        ],
+        "page": 2
+      },
+      {
+        "paperId": "LI-326f33f0d55a",
+        "version": "326f33f0d55a8630eae0d1d912c4f4ee88f338d50864c74574974013dcbeac22",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "着旗袍的女子坐在窗边，广告左下角绘有多种肥皂包装",
+        "highlights": [
+          "旗袍"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-cigarette-female",
+    "group": "广告与图像",
+    "category": "共同对象",
+    "label": "香烟广告中的女性形象",
+    "summary": "论文讨论民国初年香烟广告中的服饰；图版收录1915年的英美烟草公司广告。",
+    "explanation": "可打开图版查看坐姿、服装和烟草商品的相对位置。",
+    "evidence": [
+      {
+        "paperId": "LP-7230e6cf271b",
+        "version": "7230e6cf271be78a0f95e689a91c848000fc04a9031a42fec06311d2c9541f28",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "如民国初年的香烟广告以身着传统服装的月份牌女性为主",
+        "highlights": [
+          "香烟广告"
+        ],
+        "page": 4
+      },
+      {
+        "paperId": "LI-c080714ef4e3",
+        "version": "c080714ef4e3c745f13144f4c3b209628fa4a470e866347f729e3046a69055d9",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "英美烟草公司广告　杨琴声　1915",
+        "highlights": [
+          "1915"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-10-11",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "广生行早期双人广告",
+    "summary": "1919年与1921年两幅图版均给出广生行广告主、双人构图和产品包装。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-b07650f4b101",
+        "version": "b07650f4b101b5e99d4f61756638c7df222afc35b71322b48cfd9efc2b827015",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "香港广生行化妆品广告　佚名　1919",
+        "highlights": [
+          "香港广生行化妆品广告　佚名　1919"
+        ]
+      },
+      {
+        "paperId": "LI-8151c8cbaae5",
+        "version": "8151c8cbaae53b5e35054ad53bd03237092bf52670aaab515800f93011036529",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "香港广生行化妆品广告　佚名　1921",
+        "highlights": [
+          "香港广生行化妆品广告　佚名　1921"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-11-13",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "广生行广告年代",
+    "summary": "1921年与1929年两幅图版均标出广生行，能按题注比较时间与画面。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-8151c8cbaae5",
+        "version": "8151c8cbaae53b5e35054ad53bd03237092bf52670aaab515800f93011036529",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "香港广生行化妆品广告　佚名　1921",
+        "highlights": [
+          "香港广生行化妆品广告　佚名　1921"
+        ]
+      },
+      {
+        "paperId": "LI-6552ea056ef4",
+        "version": "6552ea056ef48110fab294bd26b76ac38d6ca6427d04a03e6dd53877c9f532d5",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "香港广生行化妆品广告　佚名　1929",
+        "highlights": [
+          "香港广生行化妆品广告　佚名　1929"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-12-7",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "郑曼陀的广告画",
+    "summary": "两个广告主分别是广生行和中国华商烟草，图版的绘者均署郑曼陀。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-07ac3be139a1",
+        "version": "07ac3be139a1f7dc7ef79139c0e257d81e37ecd9fbd80cbeb7a8c503f4ea2585",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "香港广生行化妆品广告　郑曼陀　20世纪20年代",
+        "highlights": [
+          "香港广生行化妆品广告　郑曼陀　20世纪20年代"
+        ]
+      },
+      {
+        "paperId": "LI-960f76641989",
+        "version": "960f76641989e83b13424c8801b3d3c8ff6b8ae6f34e9b4db2090ca058b850a6",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "中国华商烟草股份有限公司广告　郑曼陀　20世纪20年代",
+        "highlights": [
+          "中国华商烟草股份有限公司广告　郑曼陀　20世纪20年代"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-13-14",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "商号与画面编排",
+    "summary": "两件广生行广告都将成组的商品包装围绕人物铺陈。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-6552ea056ef4",
+        "version": "6552ea056ef48110fab294bd26b76ac38d6ca6427d04a03e6dd53877c9f532d5",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "画心是并肩的两位女子，上方有广生行商号与1929字样，两侧商品瓶盒之间穿插红花。",
+        "highlights": [
+          "画心是并肩的两位女子，上方有广生行商号与1929字样，两侧商品瓶盒之间穿插红花。"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LI-541714e4c8a0",
+        "version": "541714e4c8a006bf630e2d248960826bb0b36cd2f08a9813acb0d7f500c52d48",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "两位女子分别穿格纹和花卉纹样旗袍，底部密排各种瓶罐与包装盒。",
+        "highlights": [
+          "两位女子分别穿格纹和花卉纹样旗袍，底部密排各种瓶罐与包装盒。"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-14-16",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "杭稚英与广生行",
+    "summary": "两幅图版均在题注中写明杭稚英与广生行。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-541714e4c8a0",
+        "version": "541714e4c8a006bf630e2d248960826bb0b36cd2f08a9813acb0d7f500c52d48",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "广生行有限公司广告　杭稚英　20世纪30年代",
+        "highlights": [
+          "广生行有限公司广告　杭稚英　20世纪30年代"
+        ]
+      },
+      {
+        "paperId": "LI-43852f546d6b",
+        "version": "43852f546d6b3c66b6e1afb6a4e96424504639fd9a69a0871e3c2533b12c995d",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "中国南洋　香港广生行化妆品广告　杭稚英　1937",
+        "highlights": [
+          "中国南洋　香港广生行化妆品广告　杭稚英　1937"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-16-17",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "同一广告主与绘者",
+    "summary": "图版分别标明1937年和20世纪40年代，广告主均为广生行，绘者均为杭稚英。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-43852f546d6b",
+        "version": "43852f546d6b3c66b6e1afb6a4e96424504639fd9a69a0871e3c2533b12c995d",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "中国南洋　香港广生行化妆品广告　杭稚英　1937",
+        "highlights": [
+          "中国南洋　香港广生行化妆品广告　杭稚英　1937"
+        ]
+      },
+      {
+        "paperId": "LI-cf9e5e1f1b5c",
+        "version": "cf9e5e1f1b5cb7caef2af1bb8a0d256f2b951673155de3d6b1d87b12d6bbe36c",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "香港广生行化妆品广告　杭稚英　20世纪40年代",
+        "highlights": [
+          "香港广生行化妆品广告　杭稚英　20世纪40年代"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-15-17",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "广生行的不同绘者",
+    "summary": "同一商号的双人物广告，图版题注分别署关蕙农和杭稚英。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-d3179678d080",
+        "version": "d3179678d08054229f9359548d9ccd5e6d0f36d8caad6c480227628ae7f20ec0",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "香港广生行化妆品广告　关蕙农　20世纪30年代",
+        "highlights": [
+          "香港广生行化妆品广告　关蕙农　20世纪30年代"
+        ]
+      },
+      {
+        "paperId": "LI-cf9e5e1f1b5c",
+        "version": "cf9e5e1f1b5cb7caef2af1bb8a0d256f2b951673155de3d6b1d87b12d6bbe36c",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "香港广生行化妆品广告　杭稚英　20世纪40年代",
+        "highlights": [
+          "香港广生行化妆品广告　杭稚英　20世纪40年代"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-18-19",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "金梅生绘制的商品广告",
+    "summary": "盛铝电池厂与久益电机袜厂两幅图版均署金梅生，可比较不同商品的画面安排。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-fc84313e512b",
+        "version": "fc84313e512bc2062dd18e9402a3fb6fb007c351ca6ddf5298e9a263679669ed",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "上海盛铝电池厂广告　金梅生　20世纪40年代",
+        "highlights": [
+          "上海盛铝电池厂广告　金梅生　20世纪40年代"
+        ]
+      },
+      {
+        "paperId": "LI-2b1873bb7a71",
+        "version": "2b1873bb7a7193223162f9dcb9abfc502403048b23b313e430f9e7fa828b1844",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "久益电机袜厂广告　金梅生　20世纪30年代",
+        "highlights": [
+          "久益电机袜厂广告　金梅生　20世纪30年代"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-8-9",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "杭稚英的商业广告",
+    "summary": "两幅图版分别记载线辘及肥皂广告，绘者均为杭稚英。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-b17d4fb9aae3",
+        "version": "b17d4fb9aae3744656845b0b72a0e1fb6c346f57735c7a0d052b36f348293244",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "英商绵华线辘总公司广告　杭稚英　20世纪40年代",
+        "highlights": [
+          "英商绵华线辘总公司广告　杭稚英　20世纪40年代"
+        ]
+      },
+      {
+        "paperId": "LI-326f33f0d55a",
+        "version": "326f33f0d55a8630eae0d1d912c4f4ee88f338d50864c74574974013dcbeac22",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "五洲固本肥皂广告　杭稚英　20世纪40年代",
+        "highlights": [
+          "五洲固本肥皂广告　杭稚英　20世纪40年代"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-21-22",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "女性与骑行题材",
+    "summary": "骑车少女与《机车女神》的题注都署杭稚英，原图可对照自行车与摩托车的两种画法。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-8a4ccfb3cfa0",
+        "version": "8a4ccfb3cfa0a530125fbe6be015af9ec969be52bbad8d335e59a93f7e26ef73",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "骑自行车的少女　杭稚英　20世纪40年代",
+        "highlights": [
+          "骑自行车的少女　杭稚英　20世纪40年代"
+        ]
+      },
+      {
+        "paperId": "LI-61a6817c186d",
+        "version": "61a6817c186da44559ba53c98a9be49520e8fe820cf6db5a1e094ad7f0d8b617",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "机车女神　杭稚英　20世纪40年代",
+        "highlights": [
+          "机车女神　杭稚英　20世纪40年代"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-plates-4-20",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "烟草商品图版",
+    "summary": "杨琴声的英美烟草公司广告和倪耕野的启东烟草公司广告，都保留广告主与绘者题注。",
+    "explanation": "分别打开两张原图，可以核对题注和画面细节。",
+    "evidence": [
+      {
+        "paperId": "LI-c080714ef4e3",
+        "version": "c080714ef4e3c745f13144f4c3b209628fa4a470e866347f729e3046a69055d9",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "英美烟草公司广告　杨琴声　1915",
+        "highlights": [
+          "英美烟草公司广告　杨琴声　1915"
+        ]
+      },
+      {
+        "paperId": "LI-2096b3876b8f",
+        "version": "2096b3876b8fc996732f61725ae1d7cac2b700adb2ac203ac03d3c54808d7e93",
+        "kind": "image",
+        "heading": "图版印刷题注",
+        "quote": "启东烟草公司广告　倪耕野　1938",
+        "highlights": [
+          "启东烟草公司广告　倪耕野　1938"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "collection-figure-garden",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "花木与女性人物",
+    "summary": "人寿保险图版和绵华线辘图版都以花木作背景安排女性人物。",
+    "explanation": "左图是持花束的站姿，右图是戴手套的坐姿；可对读两家商号的构图。",
+    "evidence": [
+      {
+        "paperId": "LI-c34e0d680582",
+        "version": "c34e0d680582b296f1f8ee33f84480e457883861731370663d731d24ebafae5d",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "花丛中的女子手持花束",
+        "highlights": [
+          "花束"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LI-b17d4fb9aae3",
+        "version": "b17d4fb9aae3744656845b0b72a0e1fb6c346f57735c7a0d052b36f348293244",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "穿粉色服装和白手套的女子坐在树丛前",
+        "highlights": [
+          "树丛"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-medical-cosmetics",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "日用商品广告的边框",
+    "summary": "鲁卜良药和广生行的两件早期广告都在人物画的两侧设置宣传内容。",
+    "explanation": "鲁卜图版的两侧为带字小插图，广生行图版的边缘出现花卉与瓶装商品。",
+    "evidence": [
+      {
+        "paperId": "LI-e79227c885da",
+        "version": "e79227c885da07f52da2e26bd55be04a92df72a46b15e796b24dbc06b31ce96b",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "两侧边框排列着带文字的小幅插图",
+        "highlights": [
+          "两侧边框"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LI-07ac3be139a1",
+        "version": "07ac3be139a1f7dc7ef79139c0e257d81e37ecd9fbd80cbeb7a8c503f4ea2585",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "左右边框和下缘布置花卉及瓶装商品",
+        "highlights": [
+          "边框"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-dragon-phoenix-border",
+    "group": "地毯与纹样",
+    "category": "纹样对读",
+    "label": "龙凤与回纹",
+    "summary": "贺勋毅的参展图以龙凤作主纹、回纹作边框，天津地毯研究列出了这两类题材。",
+    "explanation": "在左侧打开红底图版核对龙凤和边框，右侧可读研究者对京式地毯纹饰的分类。两端材料有各自的地域和年代。",
+    "evidence": [
+      {
+        "paperId": "LP-08aedbcd2dd9",
+        "version": "08aedbcd2dd96d36e5fb806b9fa45b69ca5b257fda931f055db651df0a823036",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "左图为红底龙凤与回纹边框",
+        "highlights": [
+          "龙凤与回纹"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-4233becae539",
+        "version": "4233becae539b1aeab5173822fddb5b83a21341678132bb4d165d5c22f554a46",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "其题材有龙凤、吉祥动物、团花、\n花卉、祥云、博古、暗八仙、佛八宝以及回纹",
+        "highlights": [
+          "龙凤"
+        ],
+        "page": 3
+      }
+    ]
+  },
+  {
+    "id": "collection-medallion-border",
+    "group": "地毯与纹样",
+    "category": "纹样对读",
+    "label": "中央团花与连续边饰",
+    "summary": "朱云龙图版以团花居中、连续边饰环绕，可以同论文所述地毯中心纹和多层边饰对读。",
+    "explanation": "左端依据图版可见构图，右端依据论文对中心与边饰位置的描述；两组作品的具体纹样和制作工艺各有差别。",
+    "evidence": [
+      {
+        "paperId": "LP-657203c3ec69",
+        "version": "657203c3ec6927895a26cb6362bf4f3af09f6a4f6eba9d0f722b737273aaedc2",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "以深色圆形团花为中心，外围配置连续边饰",
+        "highlights": [
+          "圆形团花"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9b37abdb041f",
+        "version": "9b37abdb041fcd9e75c73404278ba6d1f3d5bf3de6277eafae9920f8d551fcd9",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "夔龙以圆形或椭圆形图案摆放在纹样中心位置，四周环绕的边饰由外边、大边、内边 3 层组成",
+        "highlights": [
+          "边饰"
+        ],
+        "page": 2
+      }
+    ]
+  },
+  {
+    "id": "collection-corners-and-center",
+    "group": "地毯与纹样",
+    "category": "纹样对读",
+    "label": "四角与中心纹样",
+    "summary": "周国樑图版的中央花纹与角花，可对照复合地毯研究对“四个角花”的位置描述。",
+    "explanation": "两处都指出四角装饰与中心区域的构图关系。",
+    "evidence": [
+      {
+        "paperId": "LP-b8a5a9ca4969",
+        "version": "b8a5a9ca49693af00b1bc4133eecdb1ba5d3c8da8aa86d246cd6a0f94f05d89e",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "深青色地的中央花纹与角花",
+        "highlights": [
+          "角花"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9b37abdb041f",
+        "version": "9b37abdb041fcd9e75c73404278ba6d1f3d5bf3de6277eafae9920f8d551fcd9",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "4 个角花为抱角",
+        "highlights": [
+          "角花"
+        ],
+        "page": 2
+      }
+    ]
+  },
+  {
+    "id": "collection-floral-carpets",
+    "group": "地毯与纹样",
+    "category": "纹样对读",
+    "label": "地毯中的植物花卉",
+    "summary": "李齐民的花卉图版将花束集中或分置，复合地毯论文将植物花卉列为主要纹饰。",
+    "explanation": "两端可比较花卉作为地毯主纹时的图案组织。",
+    "evidence": [
+      {
+        "paperId": "LP-3cb568071b93",
+        "version": "3cb568071b93fb36cea0bcadf493375787e737d10c21ad025e35f48b8c9b1bc3",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "左图以大束花卉为主体，右图将花卉分置在方框与圆形小纹样内",
+        "highlights": [
+          "大束花卉"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-9b37abdb041f",
+        "version": "9b37abdb041fcd9e75c73404278ba6d1f3d5bf3de6277eafae9920f8d551fcd9",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "毛绒复合地毯图案多以植物花卉吉祥纹饰为主，几何纹饰为辅",
+        "highlights": [
+          "植物花卉"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-pair-corner-motifs",
+    "group": "匠韵渲彩",
+    "category": "纹样对读",
+    "label": "中心花纹与四角",
+    "summary": "王健勇与周国樑的两张设计图版都能看到中心花纹和角花的组合。",
+    "explanation": "打开王健勇的右图和周国樑的深青色地图，即可对照中央和四角的布局。",
+    "evidence": [
+      {
+        "paperId": "LP-c9e824bd9e2b",
+        "version": "c9e824bd9e2b10411912e4b1322cc076ff0436696f6f57a04cb30687359bfddb",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "右图在浅蓝色地上布置中心花纹与角花",
+        "highlights": [
+          "角花"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-b8a5a9ca4969",
+        "version": "b8a5a9ca49693af00b1bc4133eecdb1ba5d3c8da8aa86d246cd6a0f94f05d89e",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "深青色地的中央花纹与角花",
+        "highlights": [
+          "角花"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-pair-asymmetric-blooms",
+    "group": "匠韵渲彩",
+    "category": "纹样对读",
+    "label": "花枝的两种布置",
+    "summary": "薛秋华的深色地图案突出对称花卉，柳芳图版左图将不对称花枝放在灰紫边框内。",
+    "explanation": "可把两页同时打开，观察花枝沿中轴和向一侧展开时构图的变化。",
+    "evidence": [
+      {
+        "paperId": "LP-eff8cdef9662",
+        "version": "eff8cdef966222c1a708b1eb1c012bb336bb407de6c6fa3164ceac44659dca5b",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "深色底对称花卉",
+        "highlights": [
+          "对称花卉"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-ae2b89ef796b",
+        "version": "ae2b89ef796b0279f3cf193298c6c27a78d8e672974fe840b92f636b22e128df",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "灰紫边框与不对称花枝",
+        "highlights": [
+          "不对称花枝"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-interior-textile",
+    "group": "地毯与纹样",
+    "category": "主题交集",
+    "label": "室内织物与居室布置",
+    "summary": "一篇讨论室内织物如何参与软装，另一篇具体谈地毯图案和色彩与房间布置的协调。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-a2ecd1965fc7",
+        "version": "a2ecd1965fc706cdd30f7492cb7e4c0dda3dfbce7b6fc26c6652e3fda09081ab",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "现代装饰摆件通常是家具、灯光、室内织物、装饰工艺品",
+        "highlights": [
+          "室内织物"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-1bf5e6c52d63",
+        "version": "1bf5e6c52d63ae705f18d0084c5e2d20e38f88f9d96f5ac6a39d12381a2570ab",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "图案的风格\n和色彩的浓淡要和整个房间装饰风格和色彩基调统一",
+        "highlights": [
+          "房间装饰风格"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-curriculum-practice",
+    "group": "教育与课程",
+    "category": "主题交集",
+    "label": "活动的课程化",
+    "summary": "肖磊质疑把教学各方面一律课程化，耿发瑶记录幼儿园把种植活动编成课程的做法。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-981c0f0d2836",
+        "version": "981c0f0d2836ad483c31b947062454142beb40d04c817b595cb0da40ad1466dd",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "教学课程化倾向\n企图将教学的方方面面都课程化",
+        "highlights": [
+          "课程化"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-8d4f611a0399",
+        "version": "8d4f611a039921dc3624155a8a57520e0096c19205e67843cc71d29ac6018c5d",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "将生活教育理念渗透于幼儿农耕种植活动中，逐步建构园本特色种植课程",
+        "highlights": [
+          "种植课程"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-knowledge-empiricism",
+    "group": "知识与信念",
+    "category": "主题交集",
+    "label": "经验论与知识的界定",
+    "summary": "景玉慧等用经验论检视知识模型；知识分析论文以洛克为例说明经验论如何界定知识。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-16bf77eed8f7",
+        "version": "16bf77eed8f7c48f6587118132a78cea0b5eed51c5b9410ce24d0f32f59819c7",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "依次从唯理论、经验论、先验建构论和发生认识论对该知识模型和其诸多变种进行批评与反思",
+        "highlights": [
+          "经验论"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-63ebdd401ea2",
+        "version": "63ebdd401ea222d0c17f41ebaddd3320a602e38faea6a2e9b5ff663d5c604f5b",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "英国经验论的先驱洛克\n, 把知识分析为",
+        "highlights": [
+          "经验论"
+        ],
+        "page": 7
+      }
+    ]
+  },
+  {
+    "id": "collection-knowledge-construction",
+    "group": "知识与信念",
+    "category": "主题交集",
+    "label": "科学知识与社会认识论",
+    "summary": "一篇讨论社会科学研究的建构性，《知识的命运》讨论突破个人中心的科学知识研究。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-945bb1f65daf",
+        "version": "945bb1f65daf9f1fe291efc34338fd462ad284e5cfcf3efd6f0f8a242c8dc81d",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "社会科学研究和理论本身也是一种建构性的实践",
+        "highlights": [
+          "建构性的实践"
+        ],
+        "page": 3
+      },
+      {
+        "paperId": "LP-b3ce37380dac",
+        "version": "b3ce37380dac2ad103416c396c8e066a57a940852fa97e5226c0e2ff1c0d1892",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "突破以个人为中心的传统科学知识进路的社会认识论",
+        "highlights": [
+          "社会认识论"
+        ],
+        "page": 69
+      }
+    ]
+  },
+  {
+    "id": "collection-design-actor-networks",
+    "group": "图案与设计教育",
+    "category": "方法相近",
+    "label": "行动者网络理论",
+    "summary": "设计史书评说明法兰引入行动者网络理论，关于摩西天桥的论文用这一理论讨论人与技术人工物。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-9f20dcc320f5",
+        "version": "9f20dcc320f5144d47578ae3e79200d80200398de1c34ae54f03a7c0d0578a64",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "法兰接着提到了行动者———网络理论( ANT",
+        "highlights": [
+          "网络理论"
+        ],
+        "page": 2
+      },
+      {
+        "paperId": "LP-c40e84b771d1",
+        "version": "c40e84b771d141612f6ba922e488ab5a9523b61c5ed403995170ef9f384f8d65",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "从拉图尔的“行动者网络理论”来看，主体和客\n体是相互定义的",
+        "highlights": [
+          "行动者网络理论"
+        ],
+        "page": 4
+      }
+    ]
+  },
+  {
+    "id": "collection-consumption-chain",
+    "group": "改革开放与经济发展",
+    "category": "主题交集",
+    "label": "生产与流通的连接",
+    "summary": "消费链研究讨论生产与流通如何贯通，《上海地毯》记录销售公司和商厦“前店后工厂”的做法。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-0ca7903f44fb",
+        "version": "0ca7903f44fb9ee5b986425f0ec23eead8fb697f7419e9ee2d1b434bca5ce5ff",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "贯通生产、分配、流通、消费各环节，形成供给（产业链）与需求（消费链）之间有机、有序的高水平动态平衡",
+        "highlights": [
+          "生产、分配、流通、消费"
+        ],
+        "page": 2
+      },
+      {
+        "paperId": "LP-1bf5e6c52d63",
+        "version": "1bf5e6c52d63ae705f18d0084c5e2d20e38f88f9d96f5ac6a39d12381a2570ab",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "商厦充\n分发挥\n“ 前店后工厂\n’ 的优势",
+        "highlights": [
+          "前店后工厂"
+        ],
+        "page": 2
+      }
+    ]
+  },
+  {
+    "id": "collection-emotion-community",
+    "group": "文化与共同体",
+    "category": "主题交集",
+    "label": "媒介与情感共同体",
+    "summary": "卷轴画研究把画卷视为维系交往的情感媒介，“村超”研究则讨论数字传播中的情感共同体。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-088b867bb2d7",
+        "version": "088b867bb2d773d6d8702fcd0c47daf53f353e341b0ff543176d2c828b40621d",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "它兼具流动 、 关联 、\n开放的特征 ， 不仅是情感互动 、 维系朋友之道的\n“\n社交媒介",
+        "highlights": [
+          "情感互动"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-8156599bdf3c",
+        "version": "8156599bdf3cd79b44e373e483dccec4ac03ef1dbdbeca1876de280df240ad39",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "村超”构建的情感共同体还展现出高度的开\n放性",
+        "highlights": [
+          "情感共同体"
+        ],
+        "page": 4
+      }
+    ]
+  },
+  {
+    "id": "collection-communication-community",
+    "group": "文化与共同体",
+    "category": "主题交集",
+    "label": "媒介与传播共同体",
+    "summary": "国际传播研究提出在国际传播秩序中构建共同体，乡村媒介研究讨论“村超”如何形成传播共同体。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-c769f34088fd",
+        "version": "c769f34088fdb636a6822e12c6ea9b478bcd48fb3b1dea9ca2127a56e69db9c4",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "国际传播共同体概念就是在重构国际传播秩序背景下",
+        "highlights": [
+          "国际传播共同体"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-8156599bdf3c",
+        "version": "8156599bdf3cd79b44e373e483dccec4ac03ef1dbdbeca1876de280df240ad39",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "通过媒介实践重构社会联结方式，形成具有韧性的传播共同体",
+        "highlights": [
+          "传播共同体"
+        ],
+        "page": 3
+      }
+    ]
+  },
+  {
+    "id": "collection-industrial-training",
+    "group": "图案与设计教育",
+    "category": "主题交集",
+    "label": "设计训练与产品制作",
+    "summary": "现代产品设计课程把构思到落地作为教学目标，图册保存了上海地毯厂训练工人学习图案绘图的实例。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-60e4ae8951ab",
+        "version": "60e4ae8951ab6ae182f51c62ad0727368d6d1b3bd706975764c1d10dcb027355",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "帮助学生掌握产品设计基本流程，实现从产品构思到产品落地的思维转化",
+        "highlights": [
+          "从产品构思到产品落地"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-edf35666da2a",
+        "version": "edf35666da2a8387c4413e3b13d30de74dd0b78f5f5ebc93477dae61d3f92792",
+        "kind": "pdf",
+        "heading": "图册原页",
+        "quote": "系统地学习图案知识和地毯图案绘图技艺",
+        "highlights": [
+          "地毯图案绘图技艺"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-topic-mining",
+    "group": "文献计量与主题模型",
+    "category": "方法相近",
+    "label": "LDA主题模型",
+    "summary": "舆情研究用LDA分析突发事件微博评论，图情综述讨论LDA在文本挖掘中的应用。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-342160459609",
+        "version": "3421604596095b6897002a78bd7def36d68ab9c284a59bc6ecc0a80222dd8232",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "通过 LDA 主题模型与 SnowNLP\n情感分析方法,对公共突发事件的微博评论进行主题挖掘与情感分析",
+        "highlights": [
+          "LDA 主题模型"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-674a6b675521",
+        "version": "674a6b675521189316d6b872b02bfa936b78d0d76428a3637c3ac7ea7697aab7",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "LDA主题模型在多媒体信息加工处理等文本挖掘任务中存在的挑战及问题",
+        "highlights": [
+          "LDA主题模型"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-standard-data",
+    "group": "文献计量与主题模型",
+    "category": "主题交集",
+    "label": "数据标准与共享",
+    "summary": "一篇讨论跨区域协作的统一数据标准，商业广告档案库的个案具体展示元数据标准如何用于图像标注和数据库设计。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-2793c979f677",
+        "version": "2793c979f6777e8184c032bf6231646afd94a3478dd6f6503fa118e2f879b07a",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "区域间统一的数据标准与开源协作平台",
+        "highlights": [
+          "数据标准"
+        ],
+        "page": 5
+      },
+      {
+        "paperId": "LP-25b77b42387a",
+        "version": "25b77b42387afb643b22761f95d5b21a07650ceb265e96f0e359a1ffb1aa7eaf",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "从元数据标准、搭建图像标注系统到数据库和网站界面设计",
+        "highlights": [
+          "元数据标准"
+        ],
+        "page": 3
+      }
+    ]
+  },
+  {
+    "id": "collection-furniture-models",
+    "group": "图案与设计教育",
+    "category": "主题交集",
+    "label": "家具设计的样式与教学",
+    "summary": "奇彭代尔《指南》用图版提供家具样式，民国图案教育研究记载家具设计被纳入应用美术课程。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-d07c477d22df",
+        "version": "d07c477d22dfc4186230ff42c398c86dfef5e9a5e9261601de94c6508b491119",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "该书收录家具制图 160 版",
+        "highlights": [
+          "家具制图"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-c3169b37174e",
+        "version": "c3169b37174ea7c8b3a58de14a0985721e84549d2e4a2b1de317946149bc6608",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "图案课程中又加入了商业图案、工艺图案、家具设计、室内装饰",
+        "highlights": [
+          "家具设计"
+        ],
+        "page": 3
+      }
+    ]
+  },
+  {
+    "id": "collection-body-gestures",
+    "group": "广告与图像",
+    "category": "主题交集",
+    "label": "姿态与身体表达",
+    "summary": "摄影理论从姿势解释身体如何表达意义，月份牌研究考察画中人物的姿态如何反映女性生活空间的变化。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-993f2c8510df",
+        "version": "993f2c8510df665cdbe6a067082df56555b5910e4650966ad304ab74f58be502",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "姿势是表达存在\n的身体运动，诉诸姿势的情动则是人类赋予世界以意义的一种手段",
+        "highlights": [
+          "身体运动"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "LP-7230e6cf271b",
+        "version": "7230e6cf271be78a0f95e689a91c848000fc04a9031a42fec06311d2c9541f28",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "配饰与姿态，在自然风光、家庭或社会场景的映衬下，折射出从晚清到民国女性生活形态和社会活动空间的变化",
+        "highlights": [
+          "姿态"
+        ],
+        "page": 4
+      }
+    ]
+  },
+  {
+    "id": "collection-seagull-catalog-views",
+    "group": "工业设计与器物",
+    "category": "共同对象",
+    "label": "海鸥双反照相机",
+    "summary": "图录列出海鸥4A和4B型双反照相机，馆藏正面照片呈现其上下排列的两枚镜头。",
+    "explanation": "可从图录所列相机系列转看实物的双镜头结构。照片只按已有馆藏题名标示系列。",
+    "evidence": [
+      {
+        "paperId": "B01",
+        "version": "B01-catalog-v1",
+        "kind": "pdf",
+        "heading": "课程节选原页",
+        "quote": "海鸥 4A”型双反照相机。\n4. “海鸥 4B”型双反照相机",
+        "highlights": [
+          "双反照相机"
+        ],
+        "page": 6
+      },
+      {
+        "paperId": "I02",
+        "version": "I02-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "机顶取景罩处于展开状态，正面两枚镜头上下排列",
+        "highlights": [
+          "两枚镜头"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-seagull-two-views",
+    "group": "工业设计与器物",
+    "category": "图版对读",
+    "label": "海鸥相机的侧面与正面",
+    "summary": "同组海鸥相机照片分别保留侧面的调节部件和展开取景罩的正面。",
+    "explanation": "对照两个拍摄视角可以辨认部件的位置。",
+    "evidence": [
+      {
+        "paperId": "I01",
+        "version": "I01-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "侧面特写中，旋钮的刻度、机身饰皮与背盖边缘清晰可见",
+        "highlights": [
+          "旋钮"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "I02",
+        "version": "I02-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "机顶取景罩处于展开状态，正面两枚镜头上下排列",
+        "highlights": [
+          "取景罩"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-twin-lens-diagram",
+    "group": "工业设计与器物",
+    "category": "图版对读",
+    "label": "双镜头相机的实物与结构图",
+    "summary": "照片呈现取景罩和镜头的外观，线描图用多个视图标注相机内部与外部部件。",
+    "explanation": "对照照片与示意图可定位部件，示意图按其原编目称为双镜头相机。",
+    "evidence": [
+      {
+        "paperId": "I02",
+        "version": "I02-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "机顶取景罩处于展开状态，正面两枚镜头上下排列",
+        "highlights": [
+          "取景罩"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "I03",
+        "version": "I03-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "四幅线描图并排呈现相机的侧面、正面和内部构造",
+        "highlights": [
+          "内部构造"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-ceramic-decoration",
+    "group": "工业设计与器物",
+    "category": "共同对象",
+    "label": "青花瓷器与装饰",
+    "summary": "日用瓷器节选介绍青花瓷的装饰题材，馆藏青花器盖照片提供一件可观察的山水楼阁例子。",
+    "explanation": "节选写到青花瓷的题材范围，图像则可放大察看中心构图与边沿纹带。",
+    "evidence": [
+      {
+        "paperId": "B02",
+        "version": "B02-catalog-v1",
+        "kind": "pdf",
+        "heading": "课程节选原页",
+        "quote": "青花瓷装饰画面取材广泛",
+        "highlights": [
+          "青花瓷"
+        ],
+        "page": 4
+      },
+      {
+        "paperId": "I14",
+        "version": "I14-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "蓝白器盖上绘有楼阁、树木和远景",
+        "highlights": [
+          "楼阁"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-bicycle-catalog-figure",
+    "group": "广告与图像",
+    "category": "共同对象",
+    "label": "自行车的商品记录与月份牌图像",
+    "summary": "1975年商品手册单列车架，月份牌画中的自行车则伴随一位骑车女性出现。",
+    "explanation": "可对照手册中的零件照片和广告图中的整车构图，两份资料的年代和用途不同。",
+    "evidence": [
+      {
+        "paperId": "B04",
+        "version": "B04-catalog-v1",
+        "kind": "pdf",
+        "heading": "课程节选原页",
+        "quote": "车架　CHE JIA",
+        "highlights": [
+          "车架"
+        ],
+        "page": 2
+      },
+      {
+        "paperId": "LI-8a4ccfb3cfa0",
+        "version": "8a4ccfb3cfa0a530125fbe6be015af9ec969be52bbad8d335e59a93f7e26ef73",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "女子扶着自行车站在山坡旁",
+        "highlights": [
+          "自行车"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-cosmetics-ad-layout",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "护肤品的商标、人物与包装",
+    "summary": "百雀羚把品牌名置于中心，广生行将产品瓶盒围绕画心排列。",
+    "explanation": "两家商号均使用人物与包装，但两者在画面中的位置不同。",
+    "evidence": [
+      {
+        "paperId": "I04",
+        "version": "I04-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "画面以竖排品牌名为中心，人物与圆盒包装分置右侧和下方",
+        "highlights": [
+          "圆盒包装"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LI-43852f546d6b",
+        "version": "43852f546d6b3c66b6e1afb6a4e96424504639fd9a69a0871e3c2533b12c995d",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "商品瓶盒环绕画心",
+        "highlights": [
+          "商品瓶盒"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-sporting-girl-ad",
+    "group": "广告与图像",
+    "category": "图版对读",
+    "label": "运动装束与广告人物",
+    "summary": "回力鞋广告画出持球拍的人物，杭稚英的月份牌则画出穿短裤扶自行车的少女。",
+    "explanation": "可从人物姿态与运动器材入手比较两幅图像。",
+    "evidence": [
+      {
+        "paperId": "I06",
+        "version": "I06-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "两位人物手持球拍，右下角放大展示两只鞋",
+        "highlights": [
+          "球拍"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LI-e3cefc5f68c1",
+        "version": "e3cefc5f68c1a8f4d9798ee097fd9e6dd28fee49383894d5c7263f692125741a",
+        "kind": "image",
+        "heading": "原图画面编目",
+        "quote": "一位穿红色短裤的女子扶着自行车站在山坡旁",
+        "highlights": [
+          "红色短裤"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-fabric-flower-repeat",
+    "group": "地毯与纹样",
+    "category": "纹样对读",
+    "label": "花朵的重复与边饰",
+    "summary": "课程花布中的花朵、曲线反复出现，徐荣德地毯图版的绿色图案通过重复的对称花枝铺陈。",
+    "explanation": "可对照花布的连续纹样与地毯画稿中花枝的重复排列。",
+    "evidence": [
+      {
+        "paperId": "I08",
+        "version": "I08-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "淡紫色曲线顺着花朵轮廓旋转，在浅色底上重复展开",
+        "highlights": [
+          "重复展开"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LP-4bcaf550a014",
+        "version": "4bcaf550a0146ae43912c0a8c2d5f601e9acdafb885b089e439c90c26ad66152",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "绿色地重复排列的对称花枝图案",
+        "highlights": [
+          "对称花枝"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-printed-satin-blooms",
+    "group": "地毯与纹样",
+    "category": "纹样对读",
+    "label": "花团与小花的组合",
+    "summary": "印花横贡缎在玫红色花团间穿插小花，地毯图版将花卉分置在方框与圆纹内。",
+    "explanation": "可以比较不同织物设计如何组织大小花卉与底纹。",
+    "evidence": [
+      {
+        "paperId": "I09",
+        "version": "I09-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "玫红色花团中穿插白色小花",
+        "highlights": [
+          "花团"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "LP-3cb568071b93",
+        "version": "3cb568071b93fb36cea0bcadf493375787e737d10c21ad025e35f48b8c9b1bc3",
+        "kind": "record",
+        "heading": "图版画面编目",
+        "quote": "右图将花卉分置在方框与圆形小纹样内",
+        "highlights": [
+          "花卉"
+        ],
+        "page": 1
+      }
+    ]
+  },
+  {
+    "id": "collection-flasks-photo-motif",
+    "group": "工业设计与器物",
+    "category": "图版对读",
+    "label": "保温瓶与玫瑰图案",
+    "summary": "保温瓶产品照片记录瓶身上的花朵排列，玫瑰花案图则可单独查看图案的方向与间距。",
+    "explanation": "两件馆藏记录给出产品视角与图案视角，可比对装饰的布局。",
+    "evidence": [
+      {
+        "paperId": "I16",
+        "version": "I16-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "一只饰单朵大花，另一只排列数朵花",
+        "highlights": [
+          "花"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "I17",
+        "version": "I17-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "两朵浅色玫瑰沿斜向条带排列",
+        "highlights": [
+          "玫瑰"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-flask-ad-product",
+    "group": "工业设计与器物",
+    "category": "共同对象",
+    "label": "保温瓶在广告与产品照片中的呈现",
+    "summary": "金龙牌热水瓶广告把瓶形与品牌图样并置，产品图则并排拍摄两只瓶身。",
+    "explanation": "可比较同类器物如何被广告突出和在产品图中被记录。",
+    "evidence": [
+      {
+        "paperId": "I05",
+        "version": "I05-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "左栏将大幅热水瓶与龙形插图并置",
+        "highlights": [
+          "热水瓶"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "I16",
+        "version": "I16-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "黑白照片将两只保温瓶并列陈设",
+        "highlights": [
+          "保温瓶"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-toy-train-photos",
+    "group": "工业设计与器物",
+    "category": "共同对象",
+    "label": "铁皮火车玩具",
+    "summary": "一件图像并置铁皮机车与外包装，另一件保留旋转火车与微缩场景。",
+    "explanation": "可查看两种玩具的具体结构、造型和表面装饰。",
+    "evidence": [
+      {
+        "paperId": "I11",
+        "version": "I11-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "绿色铁皮机车斜放在包装盒前",
+        "highlights": [
+          "铁皮机车"
+        ],
+        "catalogNote": true
+      },
+      {
+        "paperId": "I13",
+        "version": "I13-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "方形底座上布置着拱洞、环形路线和小火车",
+        "highlights": [
+          "小火车"
+        ],
+        "catalogNote": true
+      }
+    ]
+  },
+  {
+    "id": "collection-interior-objects",
+    "group": "工业设计与器物",
+    "category": "主题交集",
+    "label": "居室中的家具与陈设",
+    "summary": "装饰摆件研究将家具列入软装范围，石库门场景陈列的图像可以具体看到方桌、餐柜和木椅的位置。",
+    "explanation": "可分别打开两处原页，查看该问题在各自材料中的具体用法。",
+    "evidence": [
+      {
+        "paperId": "LP-a2ecd1965fc7",
+        "version": "a2ecd1965fc706cdd30f7492cb7e4c0dda3dfbce7b6fc26c6652e3fda09081ab",
+        "kind": "pdf",
+        "heading": "PDF 原文",
+        "quote": "现代装饰摆件通常是家具、灯光、室内织物",
+        "highlights": [
+          "家具"
+        ],
+        "page": 1
+      },
+      {
+        "paperId": "I18",
+        "version": "I18-catalog-v1",
+        "kind": "image",
+        "heading": "馆藏照片编目",
+        "quote": "木椅、方桌、餐柜与缝纫机被摆入同一间陈列室",
+        "highlights": [
+          "木椅"
+        ],
+        "catalogNote": true
+      }
+    ]
+  }
+]

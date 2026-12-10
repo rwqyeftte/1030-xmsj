@@ -9,7 +9,7 @@ export const projectRelationLabels:Record<Relation['type'],string>={
 
 export function resourceMediaLabel(resource:Resource) {
   const paper=resource.catalogOrigin==='local_catalog'?localPaper(resource.id):undefined;
-  return paper?localPaperTypes[paper.documentType]:mediaLabels[resource.mediaType];
+  return paper?.collection?'图册分件':paper?localPaperTypes[paper.documentType]:mediaLabels[resource.mediaType];
 }
 
 // Navigation needs a clickable label even when the note itself has no heading.

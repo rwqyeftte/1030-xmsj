@@ -1,6 +1,6 @@
 import {useMemo} from 'react';
 import type {LiteratureGraph} from './literature-relations';
-import {graphScope, unlinkedGroup} from './literature-network';
+import {graphScope, literatureCount, unlinkedGroup} from './literature-network';
 import {layoutTopicGraph} from './literature-topic-layout';
 
 export default function LiteratureGroups({graph, members, choose}: {
@@ -15,14 +15,14 @@ export default function LiteratureGroups({graph, members, choose}: {
       const drawing = subset.edges.length ? layoutTopicGraph(subset, false) : undefined;
       const centers = new Map(drawing?.nodes.map(node => [node.paper.id, node]));
       const lines = subset.edges.map(edge => ({id:edge.id, from:centers.get(edge.from)!, to:centers.get(edge.to)!}));
-      return {key, papers:subset.nodes.length, edges:subset.edges.length, drawing, lines};
+      return {key, count:literatureCount(subset.nodes), edges:subset.edges.length, drawing, lines};
     });
   }, [graph, members]);
 
   return <div className="lit-groups" aria-label="主题总览">
-    {topics.map(({key, papers, edges, drawing, lines}) =>
+    {topics.map(({key, count, edges, drawing, lines}) =>
       <button type="button" key={key} className="lit-group-choice" onClick={() => choose(key)}>
-        <span><strong>{key === unlinkedGroup ? '暂无已核对的关联' : key}</strong><small>{papers} 篇文献 · {edges} 条关联</small></span>
+        <span><strong>{key === unlinkedGroup ? '暂无已核对的关联' : key}</strong><small>{count} · {edges} 条关联</small></span>
         {drawing && <svg viewBox={'0 0 ' + drawing.width + ' ' + drawing.height} aria-hidden="true" focusable="false">
           {lines.map(({id, from, to}) => <line key={id} x1={from.x} y1={from.y} x2={to.x} y2={to.y}/>)}
           {drawing.nodes.map(node => <circle key={node.paper.id} cx={node.x} cy={node.y} r={Math.min(8,drawing.width / 34)}/>)}

@@ -307,3 +307,13 @@
   .catalog-results .catalog-view-tools .tabs { flex-wrap:wrap; gap:0 14px; }
   .catalog-results .catalog-result-main .results-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr)); }
 }
+
+.catalog-results .album-sections {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-block: 10px;
+}
+.album-sections button { background: transparent; border-color: transparent; color: var(--site-muted); }
+.album-sections button[aria-pressed="true"] { background: var(--site-tint); color: var(--site-ink); }
+@media (max-width: 520px) {
+  .catalog-results .album-sections { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 2px; }
+  .album-sections button { min-height: 40px; padding-inline: 1px; }
+}

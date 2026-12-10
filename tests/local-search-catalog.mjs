@@ -36,7 +36,9 @@ async function inventory() {
     const hash=sha256(await readFile(join(sourceRoot,'图片',name)));
     images.set(name,{id:'LI-'+hash.slice(0,12),hash});
   }
-  return {papers,images};
+  const album=[...await json('craft-paper-catalog.json'),...await json('craft-image-catalog.json')];
+  assert.deepEqual(album.map(item=>item.filename).sort(),await filenames(join(sourceRoot,'匠韵炫彩'),/\.(pdf|jpg)$/i));
+  return {papers,images,album};
 }
 
 async function previousSession(paper) {
@@ -59,26 +61,27 @@ async function submit(page,query) {
   await expect.poll(()=>new URL(page.url()).searchParams.get('q')).toBe(query);
 }
 
-const {papers,images}=await inventory();
+const {papers,images,album}=await inventory();
 const paper=papers.find(p=>p.id===paperId),photo=images.get(photoFile);
 assert.ok(paper&&photo);
 const browser=await chromium.launch({channel:'chrome',headless:true});
 try {
   const context=await browser.newContext({viewport:{width:1280,height:900}});
   const page=await context.newPage(),errors=[];
+  page.setDefaultTimeout(20000);
   page.on('pageerror',err=>errors.push(err.message));
   await context.addInitScript(({key,snapshot})=>{
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(snapshot));
   },{key:storageKey,snapshot:await previousSession(paper)});
   await page.goto(base+'/search/results?view=list&loaded=10000');
   const records=page.locator('article[data-resource-id]');
-  const expectedLocal=[...new Set([...papers.map(p=>p.id),...[...images.values()].map(i=>i.id)])].sort();
+  const expectedLocal=[...new Set([...papers.map(p=>p.id),...album.map(item=>item.id),...[...images.values()].map(i=>i.id)])].sort();
   await expect.poll(()=>records.evaluateAll(els=>els.map(e=>e.dataset.resourceId).filter(id=>/^(LP|LI)-/.test(id)).sort()),
     {timeout:30000}).toEqual(expectedLocal);
   await expect(page.getByTestId('resource-card-PRIVATE-DEMO')).toHaveCount(0);
   await expect(page.getByTestId('resource-card-'+paperId).getByRole('heading')).toHaveText(paper.title);
   for(const [folder,ids] of [
-    ['paper_folder',papers.map(p=>p.id)],['image_folder',[...new Set([...images.values()].map(p=>p.id))]]
+    ['craft_folder',album.map(item=>item.id)],['paper_folder',papers.map(p=>p.id)],['image_folder',[...new Set([...images.values()].map(p=>p.id))]]
   ]){
     await page.getByRole('combobox',{name:'资料来源'}).selectOption(folder);
     await expect(page.getByTestId('results-count').locator('strong')).toHaveText(String(ids.length));
@@ -128,7 +131,7 @@ try {
   await page.goto(base+'/me/projects/catalog-qa-project/archive?view=network');
   await expect(graph.locator('[data-paper-id="'+paperId+'"]')).toContainText(paper.title);
   assert.deepEqual(errors,[]);
-  console.log('PASS 两个原始文件夹的目录覆盖、旧项目/收藏、PDF 正文物理页、图片原件哈希、图片筛选和检索关系网');
+  console.log('PASS 三个原始文件夹的目录覆盖、旧项目/收藏、PDF 正文物理页、图片原件哈希、图片筛选和检索关系网');
 } finally {
   await browser.close();
 }

@@ -1,11 +1,13 @@
 import {defineConfig} from 'vite';
 
+import {hasCraftOriginals} from './scripts/craft-collection.mjs';
 import {readerApiPlugin} from './scripts/reader-api.mjs';
 import {localImageFilesPlugin} from './scripts/local-image-files.mjs';
 import {localPaperFilesPlugin} from './scripts/local-paper-files.mjs';
 import {pagesCatalogPlugin} from './scripts/pages-catalog.mjs';
 
 export default defineConfig(({mode}) => ({
+  define: {__HAS_CRAFT_ORIGINALS__: JSON.stringify(hasCraftOriginals)},
   base: mode === 'pages' ? '/1030-xmsj/' : '/',
   // Figma transfer exports are local working files, not website assets.
   publicDir: mode === 'pages' ? false : 'public',

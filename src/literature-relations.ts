@@ -1,5 +1,9 @@
 import localComparisons from '../contracts/local-paper-relations.json';
-import {localPaper} from './local-papers';
+import catalogComparisons from '../contracts/catalog-evidence-relations.json';
+import {coursePdf, featuredMaterial} from './featured';
+import {localImageMedia} from './local-images';
+import {localPaperCover, localPaperFor} from './local-papers';
+import type {ContextEvidence} from './context-network';
 import type {DemoContent, Resource} from '../contracts/domain';
 
 type TextContent = Extract<DemoContent, {kind: 'text'}>;
@@ -11,9 +15,9 @@ interface Quotation {
   highlights: string[];
 }
 
-export interface LiteratureEvidence extends Quotation {
-  heading: string;
-  page: number;
+export interface LiteratureEvidence extends ContextEvidence {
+  paragraphId?: string;
+  highlights: string[];
   href: string;
 }
 
@@ -102,6 +106,9 @@ function resolveEvidence(source: Quotation, texts: Map<string, TextContent>): Li
 }
 
 interface SourceExcerpt {
+  kind?: string;
+  catalogNote?: boolean;
+  heading?: string;
   paperId: string;
   paragraphId?: string;
   version?: string;
@@ -116,20 +123,38 @@ interface LocalComparison extends Comparison {
   evidence: SourceExcerpt[];
 }
 
-const importedComparisons: LocalComparison[] = localComparisons;
+const importedComparisons: LocalComparison[] = [...localComparisons, ...catalogComparisons];
 
-function locateExcerpt(source: SourceExcerpt, eligible: Set<string>, texts: Map<string, TextContent>): LiteratureEvidence | undefined {
-  if (!eligible.has(source.paperId) || !source.quote.trim() || !source.highlights.every(word => source.quote.includes(word))) return;
-  if (source.paragraphId) return resolveEvidence({...source, paragraphId: source.paragraphId}, texts);
-  const paper = localPaper(source.paperId);
+function locateExcerpt(source: SourceExcerpt, resources: Map<string, Resource>, texts: Map<string, TextContent>): LiteratureEvidence | undefined {
+  const resource = resources.get(source.paperId);
+  if (!resource || !source.quote.trim() || !source.highlights.every(word => source.quote.includes(word))) return;
+  if (source.version && resource.versionId !== source.version) return;
+  if (source.paragraphId) return resolveEvidence({...source, paragraphId:source.paragraphId}, texts);
+  if (!source.version) return;
+
+  const read = '/resources/' + encodeURIComponent(resource.id) + '/read';
+  const entry = {paperId:resource.id, quote:source.quote, highlights:source.highlights, catalogNote:source.kind==='record' || source.catalogNote};
+  if (resource.mediaType === 'image') {
+    if (source.kind !== 'image' && source.kind !== 'record') return;
+    const media = localImageMedia(resource) || featuredMaterial(resource);
+    if (!media || media.mediaType !== 'image') return;
+    return {...entry, heading:source.heading || '图像题注', href:read, linkLabel:'查看原图',
+      image:{src:media.image, alt:media.source.imageAlt || resource.title}};
+  }
+
+  if (source.kind && source.kind !== 'pdf' && source.kind !== 'record') return;
+  const pdf = coursePdf(resource);
+  if (!pdf) return;
   const page = source.page;
-  if (!paper || paper.version !== source.version || typeof page !== 'number' ||
-      !Number.isSafeInteger(page) || page < 1 || page > paper.pageCount) return;
-  return {
-    paperId: paper.id, paragraphId: 'pdf-page-' + page, page, heading: 'PDF 原文',
-    quote: source.quote, highlights: source.highlights,
-    href: '/resources/' + encodeURIComponent(paper.id) + '/read?view=pdf&page=' + page
-  };
+  if (source.kind === 'record' && page === undefined) {
+    return {...entry, heading:source.heading || '馆藏编目', href:read+'?view=pdf', linkLabel:'打开原件'};
+  }
+  if (typeof page !== 'number' || !Number.isSafeInteger(page) || page < 1 || page > pdf.source.pageCount!) return;
+  const plate = source.kind === 'record' && page === 1 ? localPaperFor(resource) : undefined;
+  const cover = plate && localPaperCover(plate);
+  return {...entry, paragraphId:'pdf-page-'+page, page, heading:source.heading || 'PDF 原文',
+    image:cover ? {src:cover,alt:resource.title+' · PDF 第 1 页'} : undefined,
+    href:read+'?view=pdf&page='+page, linkLabel:source.kind ? '查看原页' : undefined};
 }
 
 export function buildLiteratureGraph(resources: readonly Resource[], contents: readonly DemoContent[]): LiteratureGraph {
@@ -151,17 +176,30 @@ export function buildLiteratureGraph(resources: readonly Resource[], contents: r
     const right = resolveEvidence(comparison.evidence[1], texts);
     if (left && right) edges.push({...comparison, group: '课程论文', from: left.paperId, to: right.paperId, evidence: [left, right]});
   }
+  const eligible = new Map(nodes.map(node => [node.id, node]));
   for (const resource of resources) {
-    const paper = localPaper(resource.id);
-    if (paper && resource.catalogOrigin === 'local_catalog' && resource.versionId === paper.version &&
-      resource.visibility === 'public' && resource.access === 'file_available' && !resource.isDemo) nodes.push(resource);
+    if (eligible.has(resource.id) || resource.isDemo || resource.visibility !== 'public' || resource.access !== 'file_available') continue;
+    if (localPaperFor(resource) || localImageMedia(resource)) {
+      nodes.push(resource);
+      eligible.set(resource.id, resource);
+    } else if (resource.catalogOrigin === 'center_preview' && resource.provenance.kind === 'course_catalog' &&
+        featuredMaterial(resource)?.mediaType === resource.mediaType) {
+      // Include other course media in the topic directory when a verified pair actually uses them.
+      eligible.set(resource.id, resource);
+    }
   }
-  const eligible = new Set(nodes.map(p => p.id));
+  const included = new Set(nodes.map(node => node.id));
   for (const {id, group, category, label, summary, explanation, direction, evidence} of importedComparisons) {
     if (evidence.length !== 2) continue;
     const left = locateExcerpt(evidence[0], eligible, texts);
     const right = locateExcerpt(evidence[1], eligible, texts);
     if (!left || !right || left.paperId === right.paperId) continue;
+    for (const endpoint of [left, right]) {
+      if (!included.has(endpoint.paperId)) {
+        nodes.push(eligible.get(endpoint.paperId)!);
+        included.add(endpoint.paperId);
+      }
+    }
     edges.push({id, group, category, label, summary, explanation, direction: direction === 'cites' ? 'cites' : undefined,
       from: left.paperId, to: right.paperId, evidence: [left, right]});
   }

@@ -2,6 +2,7 @@ import type {AppData, MediaType, QueryRecord, Resource} from '../contracts/domai
 import pdfPassages from '../contracts/pdf-passages.json';
 import paperRelations from '../contracts/local-paper-relations.json';
 import {accessionDate, coursePdf, featuredMaterial} from './featured';
+import {craftItem,sourceFolder} from './catalog-sources';
 import {localPaper} from './local-papers';
 import {localImage} from './local-images';
 import type {LocalPaperIndex} from './local-paper-search';
@@ -79,6 +80,8 @@ function entries(resource:Resource, content?:TextContent, index?:LocalPaperIndex
   }
   const paper=resource.catalogOrigin==='local_catalog'?localPaper(resource.id):undefined;
   if(paper&&resource.access==='file_available'&&paper.version===resource.versionId){
+    if(paper.designers?.length)fields.push({key:'author',label:'图案设计者',text:paper.designers.join('、')});
+    if(paper.collection)fields.push({key:'source',label:'来源画集',text:[paper.collection,paper.editionTitle,paper.editionSubtitle,paper.section].filter(Boolean).join(' · ')});
     for(const name of [paper.filename,...paper.aliases]){
       fields.push({key:'source',label:'原始文件名',text:name});
     }
@@ -190,8 +193,8 @@ export function searchCatalog(data:AppData, params:URLSearchParams, index?:Local
   for(const r of resources){
     if(topicId&&!topic?.resourceIds.includes(r.id)) continue;
     if(access&&r.access!==access) continue;
-    if(source==='paper_folder'||source==='image_folder'){
-      if(r.catalogOrigin!=='local_catalog'||(source==='image_folder')!==(r.mediaType==='image'))continue;
+    if(source==='craft_folder'||source==='paper_folder'||source==='image_folder'){
+      if(sourceFolder(r)!==source)continue;
     } else if(source&&r.catalogOrigin!==source)continue;
     if((date==='known'&&!r.sourceDate)||(date==='unknown'&&r.sourceDate)) continue;
     if(subjects.length&&!subjects.some(s=>r.subjects.includes(s))) continue;
@@ -207,7 +210,9 @@ export function searchCatalog(data:AppData, params:URLSearchParams, index?:Local
     if(match.evidence) evidence.set(r.id,match.evidence);
   }
   switch(params.get('sort')){
-    case 'catalog': break;
+    case 'catalog':
+      if(source==='craft_folder')results.sort((a,b)=>(craftItem(a)?.order??0)-(craftItem(b)?.order??0));
+      break;
     case 'title': results.sort((a,b)=>resourceTitle(a).localeCompare(resourceTitle(b),'zh-CN')); break;
     case 'date': results.sort((a,b)=>(b.sourceDate||'').localeCompare(a.sourceDate||'')); break;
     case 'new': results.sort((a,b)=>Date.parse(accessionDate(b))-Date.parse(accessionDate(a))); break;

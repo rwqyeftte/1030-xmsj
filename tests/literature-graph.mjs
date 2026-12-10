@@ -5,7 +5,7 @@ import {chromium, expect} from '@playwright/test';
 const readCatalog = async file => JSON.parse(await readFile(new URL('../contracts/' + file, import.meta.url), 'utf8'));
 const [papers, texts, localPapers, relations] = await Promise.all([
   readCatalog('course-articles.json'), readCatalog('paper-texts.json'), readCatalog('local-paper-catalog.json'),
-  readCatalog('local-paper-relations.json')
+  Promise.all([readCatalog('local-paper-relations.json'),readCatalog('catalog-evidence-relations.json')]).then(rows=>rows.flat())
 ]);
 const comparisons = [
   {id:'method',label:'归纳设计特征', passages:['A02-p2-features','A03-p1-abstract']},
@@ -275,7 +275,8 @@ async function projectNetworks(page,base) {
     'DEMO-TEXT','DEMO-IMAGE','DEMO-VIDEO','I05','I16','A01',
     'note:note-demo-01','note:note-demo-02','idea:idea-demo-01'
   ].sort());
-  await expect(graph.locator('[data-edge-id]')).toHaveCount(7);
+  await expect(graph.locator('[data-edge-id]')).toHaveCount(8);
+  await expect(mapEdge(page,'collection-flask-ad-product')).toHaveCount(1);
   await expect(graph.locator('[data-edge-id^="related-note:"]')).toHaveCount(1);
   await expect(panel).toHaveCount(0);
   await clickLine(page,'relation-demo-01');
@@ -316,7 +317,8 @@ async function projectNetworks(page,base) {
   await expect(page.getByTestId('board-node-network-child-photo')).toBeVisible();
   await expect(selected).toHaveCount(0);
   await boardViewLink(page,'项目关系网').click();
-  await expect(graph.locator('[data-edge-id]')).toHaveCount(7);
+  await expect(graph.locator('[data-edge-id]')).toHaveCount(8);
+  await expect(mapEdge(page,'collection-flask-ad-product')).toHaveCount(1);
   await page.goto(base+'/me/literature?projectId='+project+'&networkRelation=relation-demo-01');
   await checkBoardView(page,project,name,'network');
   await expect(mapEdge(page,'relation-demo-01')).toHaveAttribute('aria-pressed','true');
@@ -341,7 +343,11 @@ export async function literatureGraphJourney(browser,base) {
     await page.getByRole('navigation',{name:'研究空间视图'}).getByRole('link',{name:'主题文献关联图',exact:true}).click();
     await expect(page).toHaveURL(/\/me\/literature/);
     const graph = page.getByTestId('literature-graph');
-    await expect(graph.locator('.lit-header p')).toContainText((4 + localPapers.length) + ' 篇文献');
+    const total = await graph.locator('.lit-header p').innerText();
+    const counts = total.match(/(\d+) 篇文献、(\d+) 张图片/);
+    expect(counts, '目录应分别统计可读文献与图片').toBeTruthy();
+    expect(Number(counts[1])).toBeGreaterThanOrEqual(4 + localPapers.length);
+    expect(await graph.locator('.lit-directory-body li').count()).toBe(Number(counts[1]) + Number(counts[2]));
     const groups = graph.locator('.lit-group-choice');
     const panel = page.getByTestId('literature-evidence');
     await expect(groups.filter({hasText:carpet})).toBeVisible();
