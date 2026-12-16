@@ -7,7 +7,8 @@ import comparisons from '../contracts/catalog-evidence-relations.json';
 import {withCourseFiles} from '../src/featured';
 import {withLocalImages} from '../src/local-images';
 import {withLocalPapers} from '../src/local-papers';
-import {buildLiteratureGraph} from '../src/literature-relations';
+import {bookPageReadings,buildLiteratureGraph} from '../src/literature-relations';
+import {craftBookId,craftCover,craftPageForId} from '../src/craft-book';
 
 function readContract<T>(name: string): T {
   return JSON.parse(readFileSync(new URL('../contracts/'+name+'.json', import.meta.url), 'utf8'));
@@ -74,18 +75,25 @@ test('每条补录关系的两端都有可复核的原页、原图或明确标�
 test('混合馆藏中每条已核对关系都能打开双方原件，隐藏一端后该关系随之消失', () => {
   const data = withLocalImages(withLocalPapers(withCourseFiles(structuredClone(fixture) as AppData)));
   const graph = buildLiteratureGraph(data.resources,data.contents);
-  const actual = new Map(graph.edges.map(edge => [edge.id,edge]));
+  const book = graph.nodes.find(node=>node.id===craftBookId)!;
+  const pairs = graph.edges.flatMap(edge=>[edge,...edge.alternatives??[]]);
+  const actual = new Map([...pairs,...bookPageReadings(book)].map(item => [item.id,item]));
   for (const relation of comparisons) {
     const edge = actual.get(relation.id);
     assert.ok(edge,relation.id);
-    assert.deepEqual(edge.evidence.map(e => e.paperId),relation.evidence.map(e => e.paperId));
-    for (const evidence of edge.evidence) {
+    for (const [i,evidence] of edge.evidence.entries()) {
+      const source=relation.evidence[i];
+      const page=craftPageForId(source.paperId);
+      const cover=source.paperId===craftCover.id;
+      assert.equal(evidence.paperId, page || cover ? craftBookId : source.paperId);
+      assert.equal(evidence.page,page?.order ?? source.page);
+      assert.equal(evidence.quote,source.quote);
       const url = new URL(evidence.href,'http://localhost');
-      assert.equal(url.pathname,'/resources/'+evidence.paperId+'/read');
+      assert.equal(url.pathname,'/resources/'+(cover?craftCover.id:evidence.paperId)+'/read');
       if (evidence.page) assert.equal(url.searchParams.get('page'),String(evidence.page));
     }
   }
-  const bicycle = actual.get('collection-cycle-fig1-21')!;
+  const bicycle = graph.edges.find(edge=>edge.id==='collection-cycle-fig1-21')!;
   const before = data.resources.filter(r => r.id===bicycle.from || r.id===bicycle.to);
   const check = (resources: typeof before) => buildLiteratureGraph(resources,data.contents).edges.some(e => e.id===bicycle.id);
   assert.ok(check(before));

@@ -2,7 +2,7 @@ import type {Resource} from '../contracts/domain';
 import {localPaper} from './local-papers';
 import {localImage} from './local-images';
 
-export const craftCollectionUrl='/search/results?source=craft_folder&sort=catalog&view=grid';
+export {craftBookPath as craftCollectionUrl} from './craft-book';
 
 export function craftItem(resource:Resource) {
   if(resource.catalogOrigin!=='local_catalog')return;

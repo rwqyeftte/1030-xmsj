@@ -1,6 +1,6 @@
 import {useEffect, useId, useMemo, useRef, useState} from 'react';
 import type {ObjectRef, Resource} from '../contracts/domain';
-import {buildLiteratureGraph, type LiteratureEdge} from './literature-relations';
+import {bookReadingsUrl, buildLiteratureGraph, type LiteratureEdge} from './literature-relations';
 import {
   graphScope, groupOf, indexNetwork, literatureCount, literatureReadUrl, matchingPapers, paperGroupFor, resolveLiteratureView, unlinkedGroup,
   type LiteratureSource
@@ -11,6 +11,7 @@ import NetworkEvidencePanel from './NetworkEvidencePanel';
 import NetworkRelationPicker from './NetworkRelationPicker';
 import {useApp} from './store';
 import {Link, nav, useLocation} from './ui';
+import {localPaper} from './local-papers';
 import {literatureGraphUrl} from './workbench-navigation';
 import './LiteratureGraph.css';
 
@@ -36,6 +37,7 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
   const {group, overview, selection} = resolveLiteratureView(graph, members, query, source);
   const scope = useMemo(() => graphScope(graph, members, group), [graph, members, group]);
   const shown = overview ? graph : scope;
+  const readingsUrl = bookReadingsUrl(shown.nodes,query.get('paperRelation'));
   const focusId = query.get('paperFocus') || '';
   const highlightPaperId = !selection && scope.nodes.some(p => p.id === focusId) ? focusId : undefined;
   const hasImages = shown.nodes.some(resource=>resource.mediaType==='image');
@@ -104,6 +106,7 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
       <h2 ref={heading} tabIndex={-1} id={id + '-title'}>{title}</h2>
       <p>{literatureCount(shown.nodes)}<span aria-hidden="true"> / </span>{shown.edges.length} 条内容关联</p>
     </header>
+    {readingsUrl && <p className="lit-empty"><Link to={readingsUrl}>查看《匠韵渲彩》书内对读 ↗</Link></p>}
     {shown.nodes.length > 0 && <div className="lit-controls">
       {!overview && source === 'workbench' &&
         <button type="button" className="lit-view-toggle" onClick={() => chooseGroup('')}>主题总览</button>}
@@ -131,13 +134,15 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
       scope.edges.length > 0 ? <LiteratureTopicMap key={group || 'results'} graph={scope}
         selectedId={selection?.id} highlightPaperId={highlightPaperId} onSelect={select}/> :
       scope.nodes.length > 0 ? <section className="lit-isolates">
-        {group !== unlinkedGroup && <p>当前范围内暂无已核对的关联。</p>}
+        {group !== unlinkedGroup && !readingsUrl && <p>当前范围内暂无已核对的关联。</p>}
         <ul>{scope.nodes.map(paper => <li key={paper.id} data-active={paper.id === highlightPaperId}>
           <Link to={literatureReadUrl(paper.id)}>{paperLabel(paper)}</Link>
         </li>)}</ul>
       </section> : <p className="lit-empty">当前范围没有关联图收录的文献。</p>}
     {selection && <NetworkEvidencePanel literature edge={selection} panelRef={details} onClose={closeEvidence}
-      titleOf={paperId=>papers.get(paperId)?.title || ''} addLabel={selection.evidence.some(e=>papers.get(e.paperId)?.mediaType==='image')?'将这两项加入项目':'将这两篇加入项目'}
+      readingId={query.get('paperRelation')} onSelectReading={id=>update({paperRelation:id})}
+      titleOf={paperId=>papers.get(paperId)?.title || ''}
+      addLabel={selection.evidence.some(e=>papers.get(e.paperId)?.mediaType==='image' || localPaper(e.paperId)?.documentType==='book')?'将这两项加入项目':'将这两篇加入项目'}
       onAdd={onAddToProject && (()=>onAddToProject(selection.evidence.map(e=>({kind:'resource',id:e.paperId}))))}/>}
   </section>;
 }

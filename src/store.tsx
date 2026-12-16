@@ -17,6 +17,7 @@ import {resourceTitle,projectTitle} from './presentation';
 import {isWorkspaceCardTrashed} from './workspace-cards';
 import {upgradeDemoSearchExample} from './query-presets';
 import {upgradeDemoReadingExample} from './reader-example';
+import {upgradeCraftBook,upgradeCraftDrafts} from './craft-book-migration';
 
 export const STORAGE_KEY = 'literature-center:v1:data';
 export {mediaLabels} from './presentation';
@@ -151,11 +152,15 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   const serialized=useRef('');
   const boardHistory=useRef(new BoardHistory());
   function load(id:string):AppData {
+    if(!id)try{upgradeCraftDrafts(sessionStorage);}catch{/* Session storage may be unavailable. */}
     try {const store=id?sessionStorage:localStorage;const raw=store.getItem(id?`${STORAGE_KEY}:review:${id}`:STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed.schemaVersion===1&&Array.isArray(parsed.resources)){
       if(id)return upgradeWhiteboardLayout(parsed);
-      const next=upgradeWhiteboardLayout(retireOpenCollection(upgradeDemoReadingExample(upgradeDemoSearchExample(parsed))));
-      if(next!==parsed){try{store.setItem(STORAGE_KEY,JSON.stringify(next));}catch{/* Keep the readable snapshot in memory. */}}
-      return withLocalImages(withLocalPapers(next));
+      const previous=upgradeWhiteboardLayout(retireOpenCollection(upgradeDemoReadingExample(upgradeDemoSearchExample(parsed))));
+      const next=upgradeCraftBook(previous);
+      const refreshed=withLocalImages(withLocalPapers(next));
+      // Persist the replacement catalogue together with migrated references only for legacy albums.
+      if(next!==parsed){try{store.setItem(STORAGE_KEY,JSON.stringify(next===previous?next:refreshed));}catch{/* Keep the readable snapshot in memory. */}}
+      return refreshed;
     }}}
     catch{/* A readable seed remains available when browser storage is disabled. A write reports the error. */}
     return id?makeReviewData(id):withLocalImages(withLocalPapers(structuredClone(seed) as AppData));

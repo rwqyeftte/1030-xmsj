@@ -1,5 +1,6 @@
 import {constants,createReadStream} from 'node:fs';
 import {craftCovers,craftReadings} from './craft-collection.mjs';
+import {writeCraftBook} from './craft-book.mjs';
 import {createHash} from 'node:crypto';
 import {copyFile, cp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {basename, dirname, join, resolve} from 'node:path';
@@ -103,7 +104,8 @@ async function copyCraftCatalog(destination) {
     await copyVerified(join(craftCovers,image.id+'.jpg'),join(imageDir,image.id+'-thumb.jpg'),image.thumbVersion);
   }
   await copyFile(join(contracts,'craft-paper-pages.json'),join(pdfDir,'search-index.json'));
-  console.log(`Verified album reading files: ${papers.length} PDFs and ${images.length} images.`);
+  await writeCraftBook(pdfDir);
+  console.log(`Verified album: ${papers.length} pages in one volume and ${images.length} cover image.`);
 }
 
 async function writePagesCatalog(destination) {

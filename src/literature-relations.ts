@@ -1,6 +1,7 @@
 import localComparisons from '../contracts/local-paper-relations.json';
 import catalogComparisons from '../contracts/catalog-evidence-relations.json';
 import {coursePdf, featuredMaterial} from './featured';
+import {craftBookId, craftBookPath, craftCover, craftCoverThumb, craftPageForId, craftPagePreviewUrl, isCatalogEntry} from './craft-book';
 import {localImageMedia} from './local-images';
 import {localPaperCover, localPaperFor} from './local-papers';
 import type {ContextEvidence} from './context-network';
@@ -29,12 +30,16 @@ interface Comparison {
   explanation: string;
 }
 
-export interface LiteratureEdge extends Comparison {
+export interface LiteratureReading extends Comparison {
+  evidence: [LiteratureEvidence, LiteratureEvidence];
+}
+
+export interface LiteratureEdge extends LiteratureReading {
   group?: string;
   direction?: 'cites';
   from: string;
   to: string;
-  evidence: [LiteratureEvidence, LiteratureEvidence];
+  alternatives?: LiteratureReading[];
 }
 
 export interface LiteratureGraph {
@@ -123,11 +128,70 @@ interface LocalComparison extends Comparison {
   evidence: SourceExcerpt[];
 }
 
-const importedComparisons: LocalComparison[] = [...localComparisons, ...catalogComparisons];
+function isBookSource(source: SourceExcerpt) {
+  return source.paperId === craftCover.id || !!craftPageForId(source.paperId);
+}
+
+const pageComparisons: LocalComparison[] = [];
+const importedComparisons: LocalComparison[] = [...localComparisons];
+for (const item of catalogComparisons) {
+  if (item.evidence.every(isBookSource)) pageComparisons.push(item);
+  else importedComparisons.push(item);
+}
+
+export function bookReadingsUrl(items: readonly {id:string}[], requested: string | null) {
+  if (!items.some(item=>item.id===craftBookId)) return;
+  const legacy = pageComparisons.find(item=>item.id===requested);
+  if (!legacy && items.length !== 1) return;
+  const params = new URLSearchParams({tab:'related'});
+  if (legacy) params.set('bookRelation',legacy.id);
+  return craftBookPath+'?'+params;
+}
+
+function hasQuote(source: SourceExcerpt) {
+  return !!source.quote.trim() && source.highlights.every(word=>source.quote.includes(word));
+}
+
+// The evidence contract identifies the original print file. Keep its version check
+// even though all page links and graph endpoints now refer to a single edition.
+function locateBookExcerpt(source: SourceExcerpt): LiteratureEvidence | undefined {
+  if (!hasQuote(source)) return;
+  const entry = {paperId:craftBookId, quote:source.quote, highlights:source.highlights,
+    catalogNote:source.kind === 'record' || source.catalogNote};
+  if (source.paperId === craftCover.id) {
+    if (source.version !== craftCover.version || source.kind !== 'image') return;
+    return {...entry, heading:source.heading || '封面', pageTitle:'画集封面',
+      href:'/resources/'+craftCover.id+'/read', linkLabel:'查看原图',
+      image:{src:craftCoverThumb,alt:craftCover.title}};
+  }
+  const plate = craftPageForId(source.paperId);
+  if (!plate || plate.version !== source.version || source.page !== 1 ||
+      (source.kind !== 'record' && source.kind !== 'pdf')) return;
+  const page = plate.order;
+  const preview = craftPagePreviewUrl(page);
+  return {...entry, page, pageTitle:plate.title, paragraphId:'pdf-page-'+page,
+    heading:source.heading || '画集原页', linkLabel:'查看原页',
+    image:source.kind === 'record' && preview ? {src:preview,alt:plate.title} : undefined,
+    href:craftBookPath+'/read?view=pdf&page='+page};
+}
+
+export function bookPageReadings(book: Resource): LiteratureReading[] {
+  if (book.id !== craftBookId || !localPaperFor(book)) return [];
+  const readings: LiteratureReading[] = [];
+  for (const {id,category,label,summary,explanation,evidence} of pageComparisons) {
+    if (evidence.length!==2) continue;
+    const left = locateBookExcerpt(evidence[0]);
+    const right = locateBookExcerpt(evidence[1]);
+    if (left && right) readings.push({id,category,label,summary,explanation,evidence:[left,right]});
+  }
+  return readings;
+}
 
 function locateExcerpt(source: SourceExcerpt, resources: Map<string, Resource>, texts: Map<string, TextContent>): LiteratureEvidence | undefined {
+  if (isBookSource(source)) return resources.has(craftBookId) ? locateBookExcerpt(source) : undefined;
+  if (!hasQuote(source)) return;
   const resource = resources.get(source.paperId);
-  if (!resource || !source.quote.trim() || !source.highlights.every(word => source.quote.includes(word))) return;
+  if (!resource) return;
   if (source.version && resource.versionId !== source.version) return;
   if (source.paragraphId) return resolveEvidence({...source, paragraphId:source.paragraphId}, texts);
   if (!source.version) return;
@@ -178,7 +242,8 @@ export function buildLiteratureGraph(resources: readonly Resource[], contents: r
   }
   const eligible = new Map(nodes.map(node => [node.id, node]));
   for (const resource of resources) {
-    if (eligible.has(resource.id) || resource.isDemo || resource.visibility !== 'public' || resource.access !== 'file_available') continue;
+    if (!isCatalogEntry(resource) || eligible.has(resource.id) || resource.isDemo ||
+        resource.visibility !== 'public' || resource.access !== 'file_available') continue;
     if (localPaperFor(resource) || localImageMedia(resource)) {
       nodes.push(resource);
       eligible.set(resource.id, resource);
@@ -189,6 +254,7 @@ export function buildLiteratureGraph(resources: readonly Resource[], contents: r
     }
   }
   const included = new Set(nodes.map(node => node.id));
+  const bookEdges = new Map<string,LiteratureEdge>();
   for (const {id, group, category, label, summary, explanation, direction, evidence} of importedComparisons) {
     if (evidence.length !== 2) continue;
     const left = locateExcerpt(evidence[0], eligible, texts);
@@ -200,8 +266,19 @@ export function buildLiteratureGraph(resources: readonly Resource[], contents: r
         included.add(endpoint.paperId);
       }
     }
-    edges.push({id, group, category, label, summary, explanation, direction: direction === 'cites' ? 'cites' : undefined,
-      from: left.paperId, to: right.paperId, evidence: [left, right]});
+    const edge: LiteratureEdge = {id, group, category, label, summary, explanation,
+      direction: direction === 'cites' ? 'cites' : undefined, from:left.paperId, to:right.paperId, evidence:[left,right]};
+    if (edge.from === craftBookId || edge.to === craftBookId) {
+      const other = edge.from === craftBookId ? edge.to : edge.from;
+      const key = group + '/' + other;
+      const existing = bookEdges.get(key);
+      if (existing) {
+        (existing.alternatives ??= []).push(edge);
+        continue;
+      }
+      bookEdges.set(key,edge);
+    }
+    edges.push(edge);
   }
   return {nodes, edges};
 }

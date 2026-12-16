@@ -78,7 +78,8 @@ export function LegacyResourceDraft({resource,node,occupied,onPlaced,boardCommit
   const {data,error,review}=useApp();
   const {projectId}=node;
   const related=projectSourceNotes(data,projectId,resource);
-  const [draft,setDraft,clear]=useDraft<ResourceDraft|null>(resourceDraftKey(data.session.userId,projectId,resource),null);
+  const draftKey=resourceDraftKey(data.session.userId,projectId,resource)+(node.sourcePage?':'+node.sourcePage:'');
+  const [draft,setDraft,clear]=useDraft<ResourceDraft|null>(draftKey,null);
   const [failed,setFailed]=useState(false);
   const readable=hasStudySource(data,resource)&&!review.includes('source-missing');
   const content=readable?
@@ -112,7 +113,7 @@ export function LegacyResourceDraft({resource,node,occupied,onPlaced,boardCommit
       } else {
         const origin={id:uid('anchor'),resourceId:resource.id,resourceVersionId:resource.versionId,isDemo:resource.isDemo};
         const selected=paragraph&&makeTextSelection(paragraphs,paragraph.id,0,paragraph.id,paragraph.text.length);
-        const anchor:SourceAnchor=selected?{...origin,kind:'text',...selected}:content?.kind==='image'?
+        const anchor:SourceAnchor=node.sourcePage?{...origin,kind:'pdf',page:node.sourcePage}:selected?{...origin,kind:'text',...selected}:content?.kind==='image'?
           {...origin,kind:'image',x:0,y:0,width:1,height:1}:{...origin,kind:'record',label:readable?'整份资料':'资料条目'};
         ref=readingCardRef(d,projectId,resource,anchor,{title:'',body:draft.body,type:'observation',ai:false,quickResourceId:resource.id});
       }

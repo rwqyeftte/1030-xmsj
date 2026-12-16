@@ -1,10 +1,11 @@
 import {useId, useMemo, useRef, type ReactNode} from 'react';
 import type {ObjectRef} from '../contracts/domain';
-import type {ContextEdge,ContextGraph} from './context-network';
+import {findNetworkEdge, type ContextEdge, type ContextGraph} from './context-network';
 import LiteratureTopicMap from './LiteratureTopicMap';
 import NetworkEvidencePanel from './NetworkEvidencePanel';
 import NetworkRelationPicker from './NetworkRelationPicker';
-import {nav,useLocation} from './ui';
+import {bookReadingsUrl} from './literature-relations';
+import {Link,nav,useLocation} from './ui';
 import './LiteratureGraph.css';
 
 interface Props {
@@ -29,9 +30,10 @@ export default function ContextNetwork({graph,title,emptyText,onAddToProject,chi
     const ids = new Set(pairs.flatMap(edge=>[edge.from,edge.to]));
     return {nodes:graph.nodes.filter(node=>ids.has(node.id)),edges:pairs};
   },[sourceOnly,canFilter,pairs,graph]);
-  const selection=filtered.edges.find(edge=>edge.id===query.get('networkRelation'));
+  const selection=findNetworkEdge(filtered.edges,query.get('networkRelation'));
   const nodes=useMemo(()=>new Map(graph.nodes.map(n=>[n.id,n])),[graph.nodes]);
   const items=filtered.nodes.filter(n=>n.kind!=='query' && n.kind!=='facet');
+  const readingsUrl=bookReadingsUrl(items,query.get('networkRelation'));
   const chosen=selection ? [nodes.get(selection.from)?.ref,nodes.get(selection.to)?.ref].filter((r):r is ObjectRef=>!!r) : [];
 
   function toggleScope() {
@@ -71,9 +73,14 @@ export default function ContextNetwork({graph,title,emptyText,onAddToProject,chi
         <NetworkRelationPicker edges={filtered.edges} selectedId={selection?.id} titleOf={id=>nodes.get(id)?.title || ''} onSelect={show}/>
       </div>}
       <LiteratureTopicMap context graph={filtered} selectedId={selection?.id} onSelect={show}/>
-      {!filtered.edges.length && <p className="lit-empty">这些资料之间暂未记录关联。</p>}
+      {readingsUrl ? <p className="lit-empty"><Link to={readingsUrl}>查看《匠韵渲彩》书内对读 ↗</Link></p>
+        : !filtered.edges.length && <p className="lit-empty">这些资料之间暂未记录关联。</p>}
     </> : <p className="lit-empty">{emptyText}</p>}
     {selection && <NetworkEvidencePanel edge={selection} titleOf={id=>nodes.get(id)?.title || ''} panelRef={details}
+      readingId={query.get('networkRelation')} onSelectReading={id=>{
+        query.set('networkRelation',id);
+        nav(pathname+'?'+query,{replace:true,preserveScroll:true});
+      }}
       onClose={()=>show()} onAdd={onAddToProject && chosen.length>0 ? ()=>onAddToProject(chosen) : undefined}
       addLabel={chosen.length===1?'将这项加入项目':'将这两项加入项目'}/>}
   </section>;

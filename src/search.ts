@@ -2,7 +2,8 @@ import type {AppData, MediaType, QueryRecord, Resource} from '../contracts/domai
 import pdfPassages from '../contracts/pdf-passages.json';
 import paperRelations from '../contracts/local-paper-relations.json';
 import {accessionDate, coursePdf, featuredMaterial} from './featured';
-import {craftItem,sourceFolder} from './catalog-sources';
+import {sourceFolder} from './catalog-sources';
+import {craftBookId, craftCover, craftPages, craftSubjects, craftTitle, isCatalogEntry} from './craft-book';
 import {localPaper} from './local-papers';
 import {localImage} from './local-images';
 import type {LocalPaperIndex} from './local-paper-search';
@@ -13,6 +14,7 @@ export interface SearchEvidence {
   text: string;
   terms: string[];
   page?: number;
+  otherPages?: number[];
   paragraphId?: string;
 }
 /** Deep link for a match with a source location. Metadata matches lead to the catalogue entry. */
@@ -58,6 +60,36 @@ for(const relation of paperRelations){
 const normalize = (value:string)=>value.trim().toLowerCase();
 const alternateTerms=new Map([['照相机','相机'],['相机','照相机'],['保温瓶','热水瓶'],['热水瓶','保温瓶']]);
 
+// Search within each spread, but return one bibliographic record for the whole volume.
+function albumEntries(index?: LocalPaperIndex): Entry[] {
+  const fields: Entry[] = [
+    {key:'title', text:'《'+craftTitle+'》'},
+    {key:'source', label:'封面文件', text:craftCover.filename},
+    {key:'visual', label:'封面题注', text:craftCover.caption},
+    {key:'visual', label:'封面说明', text:craftCover.description},
+    {key:'id', label:'封面编号', text:craftCover.id},
+  ];
+  for (const plate of craftPages) {
+    const page=plate.order;
+    fields.push(
+      {key:'title', label:'画集目录', text:plate.title, page},
+      {key:'id', label:'图版编号', text:plate.id, page},
+      {key:'subject', label:'图版主题', text:plate.subjects.join('、'), page},
+      {key:'author', label:'图案设计者', text:plate.designers.join('、'), page},
+      {key:'description', label:'图版说明', text:plate.materialNote, page},
+      {key:'source', label:'画集分篇', text:plate.section, page},
+    );
+    for (const name of [plate.filename, ...plate.aliases]) {
+      fields.push({key:'source', label:'原始文件名', text:name, page});
+    }
+    const item=index?.[plate.id];
+    if (item?.version===plate.version && item.pages.length===1 && item.pages[0]) {
+      fields.push({key:'fulltext', label:'画集原页文字', text:item.pages[0], page});
+    }
+  }
+  return fields;
+}
+
 function entries(resource:Resource, content?:TextContent, index?:LocalPaperIndex): Entry[] {
   const title=resourceTitle(resource);
   const fields:Entry[]=[
@@ -81,7 +113,10 @@ function entries(resource:Resource, content?:TextContent, index?:LocalPaperIndex
   const paper=resource.catalogOrigin==='local_catalog'?localPaper(resource.id):undefined;
   if(paper&&resource.access==='file_available'&&paper.version===resource.versionId){
     if(paper.designers?.length)fields.push({key:'author',label:'图案设计者',text:paper.designers.join('、')});
-    if(paper.collection)fields.push({key:'source',label:'来源画集',text:[paper.collection,paper.editionTitle,paper.editionSubtitle,paper.section].filter(Boolean).join(' · ')});
+    if(paper.id===craftBookId){
+      fields.push({key:'source',label:'来源画集',text:[paper.collection,paper.editionTitle,paper.editionSubtitle].join(' · ')});
+      fields.push(...albumEntries(index));
+    }
     for(const name of [paper.filename,...paper.aliases]){
       fields.push({key:'source',label:'原始文件名',text:name});
     }
@@ -124,7 +159,7 @@ function excerpt(text:string, terms:string[]) {
   return (start?'…':'')+text.slice(start,end)+(end<text.length?'…':'');
 }
 
-function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:QueryRecord['rules']) {
+function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:QueryRecord['rules'], album:boolean) {
   const rows=fields.map(entry=>({entry,lower:entry.text.toLowerCase(),words:new Set<string>()}));
   const found=new Set<string>();
   for(const row of rows){
@@ -156,13 +191,21 @@ function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:
   if(hit===false) return null;
 
   let score=0, best=0, evidence:SearchEvidence|undefined;
+  const matchedPages=new Set<number>();
   for(const {entry,lower,words} of rows){
     if(!words.size) continue;
     const rank=fieldInfo[entry.key][1]+(words.has(lower)?3:0);
     score=Math.max(score,rank);
     // Prefer a readable passage when it explains the same query as the title.
     const viaAlias=[...words].some(w=>aliases.has(w));
-    const detail=words.size*30+(viaAlias?25:0)+(entry.key==='fulltext'?18:entry.key==='description'?14:rank);
+    let detail=words.size*30+(viaAlias?25:0)+(entry.key==='fulltext'?18:entry.key==='description'?14:rank);
+    if(album){
+      if(entry.page) matchedPages.add(entry.page);
+      if(!entry.page && (entry.key==='title'||entry.key==='source'))detail+=22;
+      if(entry.page && (entry.key==='author'||entry.key==='title'))detail+=11;
+      // A search for a section should open its first spread, even when the contents page names it.
+      if(entry.page && entry.key==='source' && lower===craftPages[entry.page-1].section && words.has(lower))detail+=21;
+    }
     if(detail<=best) continue;
     best=detail;
     const text=excerpt(entry.text,[...words]);
@@ -170,13 +213,17 @@ function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:
     const field=(entry.label||fieldInfo[entry.key][0])+(visibleWords.some(w=>aliases.has(w))?'（同义词）':'');
     evidence={field,text,terms:visibleWords,page:entry.page,paragraphId:entry.paragraphId};
   }
+  if(evidence?.page && matchedPages.size>1){
+    matchedPages.delete(evidence.page);
+    evidence.otherPages=[...matchedPages];
+  }
   return {score:score+found.size,aliasCount:aliases.size,evidence};
 }
 
 export function searchCatalog(data:AppData, params:URLSearchParams, index?:LocalPaperIndex):CatalogSearch {
   const results:Resource[]=[], evidence=new Map<string,SearchEvidence>(), typeCounts:CatalogSearch['typeCounts']={};
   const catalog={results,evidence,typeCounts};
-  const resources=data.resources.filter(r=>r.visibility==='public');
+  const resources=data.resources.filter(r=>r.visibility==='public'&&isCatalogEntry(r));
   const query=data.savedQueries.find(x=>x.id===params.get('queryId'));
   if(params.get('queryId')&&!query) return catalog;
   const q=normalize(params.get('q')??query?.q??'');
@@ -197,22 +244,25 @@ export function searchCatalog(data:AppData, params:URLSearchParams, index?:Local
       if(sourceFolder(r)!==source)continue;
     } else if(source&&r.catalogOrigin!==source)continue;
     if((date==='known'&&!r.sourceDate)||(date==='unknown'&&r.sourceDate)) continue;
-    if(subjects.length&&!subjects.some(s=>r.subjects.includes(s))) continue;
+    const album=r.id===craftBookId;
+    if(subjects.length&&!subjects.some(s=>r.subjects.includes(s)||album&&craftSubjects.includes(s))) continue;
     if(plan?.types.length&&!plan.types.includes(r.mediaType)) continue;
 
     const fields=terms.length||query?.rules.length?entries(r,r.contentId?contents.get(r.contentId):undefined,index):[];
-    const match=matchResource(fields,terms,!!plan,query?.rules||[]);
+    const match=matchResource(fields,terms,!!plan,query?.rules||[],album);
     if(!match) continue;
     typeCounts[r.mediaType]=(typeCounts[r.mediaType]??0)+1;
     if(types.length&&!types.includes(r.mediaType)) continue;
     results.push(r);
     ranking.set(r.id,match);
     if(match.evidence) evidence.set(r.id,match.evidence);
+    else if(album && subjects.length){
+      const plate=craftPages.find(row=>subjects.some(s=>row.subjects.includes(s)));
+      if(plate)evidence.set(r.id,{field:'画集目录',text:plate.section+' · '+plate.title,terms:subjects,page:plate.order});
+    }
   }
   switch(params.get('sort')){
-    case 'catalog':
-      if(source==='craft_folder')results.sort((a,b)=>(craftItem(a)?.order??0)-(craftItem(b)?.order??0));
-      break;
+    case 'catalog': break;
     case 'title': results.sort((a,b)=>resourceTitle(a).localeCompare(resourceTitle(b),'zh-CN')); break;
     case 'date': results.sort((a,b)=>(b.sourceDate||'').localeCompare(a.sourceDate||'')); break;
     case 'new': results.sort((a,b)=>Date.parse(accessionDate(b))-Date.parse(accessionDate(a))); break;

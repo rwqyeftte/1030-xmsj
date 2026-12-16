@@ -1,5 +1,6 @@
 import type {AppData,ObjectRef,SourceAnchor,WorkspaceTag} from '../contracts/domain';
 import {personalResourceIds} from './personal-library';
+import {bookRef} from './craft-book-migration';
 import {resourceMediaLabel,noteLinkLabel,resourceTitle} from './presentation';
 
 export interface WorkspaceCard {
@@ -110,8 +111,12 @@ export function toggleCardTag(data:AppData,tagId:string,ref:ObjectRef) {
 }
 const mentionRegex=()=>/@\[([^\]\n]*)\]\((resource|idea|note):([^()\s]+)\)/g;
 export const mentionMarkup=(card:WorkspaceCard)=>'@['+noteLinkLabel(card.title,card.body).replace(/\]/g,'］')+']('+cardKey(card.ref)+')';
+// Resolve old @-links on read so that historical note bodies are never rewritten.
+export function cardMentionRef(match:RegExpMatchArray):ObjectRef {
+  return bookRef({kind:match[2] as ObjectRef['kind'],id:match[3]});
+}
 export function cardMentions(body:string):ObjectRef[]{
-  return Array.from(body.matchAll(mentionRegex()),m=>({kind:m[2] as ObjectRef['kind'],id:m[3]}));
+  return Array.from(body.matchAll(mentionRegex()),cardMentionRef);
 }
 export function displayCardBody(body:string) {return body.replace(mentionRegex(),(_match,title)=>'@'+title);}
 export function anchorQuote(a:SourceAnchor) {return a.kind==='text'?a.quote:a.kind==='pdf'?a.selection?.quote:undefined;}

@@ -1,6 +1,7 @@
 import type {AppData,ObjectRef,Resource,SourceAnchor} from '../contracts/domain';
 import {materialInfo,projectMaterialRefs,sourceExcerpt} from './board-materials';
 import {catalogNetwork,type ContextEdge,type ContextEvidence,type ContextGraph,type ContextNode} from './context-network';
+import {craftBookId,craftCover} from './craft-book';
 import {coursePdf,hasStudySource} from './featured';
 import {validImageBox} from './image-annotations';
 import {buildLiteratureGraph} from './literature-relations';
@@ -11,8 +12,6 @@ import {resolveTextAnchor} from './text-anchors';
 import {validVideoAnchor} from './video-annotations';
 import {canvasUrl,workspaceCardUrl} from './workbench-navigation';
 import {cardKey,cardMentions,displayCardBody} from './workspace-cards';
-
-const nodeId=(ref:ObjectRef)=>ref.kind==='resource'?ref.id:cardKey(ref);
 
 function anchorEvidence(data:AppData,anchor:SourceAnchor,resource:Resource):ContextEvidence|undefined {
   if(anchor.resourceVersionId!==resource.versionId)return;
@@ -50,7 +49,17 @@ export function buildProjectNetwork(data:AppData,projectId:string):ContextGraph 
   const placed=new Map(placements.map(p=>[p.id,p]));
   const placementByCard=new Map(placements.map(p=>[cardKey(p.ref),p]));
   const seen=new Set<string>();
-  for(const ref of projectMaterialRefs(data,projectId)) {
+  const refs=projectMaterialRefs(data,projectId);
+  // Keep original image anchors clickable, while the jacket and text share a single project node.
+  const jacketRef={kind:'resource',id:craftCover.id} as const;
+  const bookRef={kind:'resource',id:craftBookId} as const;
+  const jacket=refs.some(ref=>ref.kind==='resource' && (ref.id===craftCover.id || ref.id===craftBookId))
+    ? materialInfo(data,jacketRef)?.resource : undefined;
+  const book=jacket && materialInfo(data,bookRef);
+  const nodeId=(ref:ObjectRef)=>ref.kind!=='resource' ? cardKey(ref)
+    : book && ref.id===craftCover.id ? craftBookId : ref.id;
+  for(const source of refs) {
+    const ref:ObjectRef=book && source.kind==='resource' && source.id===craftCover.id ? bookRef : source;
     const id=nodeId(ref);
     if(seen.has(id))continue;
     seen.add(id);
@@ -81,6 +90,10 @@ export function buildProjectNetwork(data:AppData,projectId:string):ContextGraph 
   const anchors=new Map(data.anchors.map(a=>[a.id,a]));
   const evidenceForAnchor=(anchorId:string)=>{
     const anchor=anchors.get(anchorId);
+    if (jacket && book && anchor?.resourceId===craftCover.id) {
+      const original=anchorEvidence(data,anchor,jacket);
+      return original && {...original,paperId:craftBookId,pageTitle:'画集封面'};
+    }
     const resource=anchor&&resources.get(anchor.resourceId);
     return anchor&&resource?anchorEvidence(data,anchor,resource):undefined;
   };
@@ -98,8 +111,9 @@ export function buildProjectNetwork(data:AppData,projectId:string):ContextGraph 
       evidence.push(item);
       sources.set(item.paperId,evidence);
     }
-    if(!revision.anchorIds.length&&note.quickResourceId&&resources.has(note.quickResourceId)){
-      sources.set(note.quickResourceId,[evidenceFor(note.quickResourceId)]);
+    if(!revision.anchorIds.length&&note.quickResourceId){
+      const id=nodeId({kind:'resource',id:note.quickResourceId});
+      if (resources.has(id)) sources.set(id,[evidenceFor(id)]);
     }
     for(const [to,evidence] of sources) {
       const anchored=revision.anchorIds.length>0;
@@ -151,7 +165,8 @@ export function buildProjectNetwork(data:AppData,projectId:string):ContextGraph 
     add({id:'binding:'+line.id,from,to,category:'白板连线',label,summary,explanation:summary,evidence:[evidenceFor(from),evidenceFor(to)]});
   }
   const holdings=[...resources.values()];
-  edges.push(...buildLiteratureGraph(holdings,data.contents).edges);
-  const catalog=catalogNetwork(holdings);
+  const reviewed=buildLiteratureGraph(holdings,data.contents);
+  edges.push(...reviewed.edges);
+  const catalog=catalogNetwork(holdings,reviewed.edges);
   return {nodes:[...nodes.values(),...catalog.nodes],edges:[...edges,...catalog.edges]};
 }

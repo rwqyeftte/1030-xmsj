@@ -11,6 +11,7 @@ import {SourceLink} from './ui';
 import {boardResourceTitle} from './presentation';
 import {featuredMaterial} from './featured';
 import {boardTextPreview} from './board-materials';
+import {craftBookId,craftPages} from './craft-book';
 
 export const boardCardColors:{id?:BoardCardColor;label:string;background:string}[]=[
   {label:'默认色',background:'#ffffff'}, {id:'yellow',label:'浅黄色',background:'#fff4ce'},
@@ -52,7 +53,8 @@ export default function BoardCanvasCard({data,node,title:nodeTitle,selected,posi
   const resource=ref.kind==='resource'&&canRead(data,ref)?data.resources.find(item=>item.id===ref.id):undefined;
   const note=ref.kind==='note'?boardNoteFace(data,ref):undefined;
   const idea=ref.kind==='idea' && canRead(data,ref)?data.ideas.find(item=>item.id===ref.id):undefined;
-  const title=note?.title??(resource||idea?nodeTitle:'来源不可访问');
+  const page=resource?.id===craftBookId&&node.sourcePage?craftPages[node.sourcePage-1]:undefined;
+  const title=page?.title??note?.title??(resource||idea?nodeTitle:'来源不可访问');
   const accessibleTitle=title||'无标题笔记';
   function renameNote(next:string,original:string) {
     if(!boardCommit||!note)return false;
@@ -77,7 +79,7 @@ export default function BoardCanvasCard({data,node,title:nodeTitle,selected,posi
   const resourceCredit=resource && [
     resource.isDemo?'演示资料':undefined,
     resource.access==='metadata_only'?'仅目录':resource.access==='restricted'?'受限资料':undefined,
-    resource.authors?.join('、'), resource.sourceDate
+    ...(page?[nodeTitle,'第 '+page.order+' 页']:[resource.authors?.join('、'),resource.sourceDate])
   ].filter(Boolean).join(' · ');
   const question=idea?.type==='question'||(idea?.type==='memo'&&/[？?]$/.test(title.trim()));
   const ideaPreview=idea&&!question?boardTextPreview(title,idea.body):'';

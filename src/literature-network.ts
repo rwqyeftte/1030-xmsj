@@ -1,4 +1,5 @@
 import {localPaper} from './local-papers';
+import {findNetworkEdge} from './context-network';
 import type {Resource} from '../contracts/domain';
 import type {LiteratureEdge, LiteratureGraph} from './literature-relations';
 
@@ -12,6 +13,7 @@ export function literatureReadUrl(id: string) {
 }
 
 export function literatureCount(nodes: readonly Resource[]) {
+  if (nodes.length===1 && localPaper(nodes[0].id)?.documentType==='book') return '1 册图书';
   const images = nodes.filter(r => r.mediaType === 'image').length;
   const texts = nodes.length - images;
   return [texts || !images ? texts+' 篇文献' : '', images ? images+' 张图片' : ''].filter(Boolean).join('、');
@@ -52,7 +54,7 @@ export function paperGroupFor(members: Map<string, Set<string>>, paperId: string
 
 export function resolveLiteratureView(graph: LiteratureGraph, members: Map<string, Set<string>>, query: URLSearchParams, source: LiteratureSource) {
   const requestedGroup = query.get('paperGroup') || '';
-  const edge = graph.edges.find(item => item.id === query.get('paperRelation'));
+  const edge = findNetworkEdge(graph.edges, query.get('paperRelation'));
   const paperId = query.get('paperFocus') || '';
   // Links shared from the earlier single-paper view may only carry an edge or paper ID.
   let group = members.has(requestedGroup) ? requestedGroup : '';

@@ -6,6 +6,7 @@ import type {Point} from './image-annotations';
 import {isValidPdfSelection, selectedPdfText} from './pdf-selection';
 import {renderPdfText} from './pdf-text-layer';
 import {pdfOptions} from './pdf-options';
+import {craftBookId, craftOriginalPageUrl, craftSections} from './craft-book';
 import type {PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask} from 'pdfjs-dist';
 
 interface PdfReaderProps {
@@ -188,6 +189,17 @@ export default function PdfReader({file, title, resourceId, initialPage = 1, onP
     setAttempt(n => n + 1);
   };
   return <section className="pdf-reader" aria-label="文档阅读器" onKeyDown={e=>{if(e.key==='Escape'&&(picked||boxMode)){e.stopPropagation();clearSelection();}}}>
+    {resourceId===craftBookId&&<div className="craft-jump">
+      <span>目录</span>
+      <select aria-label="画集目录" value={page} onChange={event=>setPage(Number(event.target.value))}>
+        {craftSections.map(({name,pages})=><optgroup key={name} label={name}>
+          {pages.map(plate=><option key={plate.id} value={plate.order}>
+            {plate.order} · {name} · {plate.title}
+          </option>)}
+        </optgroup>)}
+      </select>
+      <a href={craftOriginalPageUrl(page)} target="_blank" rel="noreferrer">本页原件 ↗</a>
+    </div>}
     <div className="pdf-toolbar">
       <div className="pdf-controls">
         <button type="button" disabled={!pdf || !!error} aria-disabled={page <= 1} onClick={() => setPage(Math.max(1, page - 1))}>上一页</button>

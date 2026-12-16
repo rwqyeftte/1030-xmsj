@@ -2,6 +2,7 @@ import {useState} from 'react';
 import type {Resource} from '../contracts/domain';
 import type {PaperView} from './paper-text';
 import {hasStudySource} from './featured';
+import {isCatalogEntry} from './craft-book';
 import {useApp} from './store';
 import {resourceMediaLabel,resourceTitle} from './presentation';
 import {Modal,contextUrl,nav} from './ui';
@@ -11,7 +12,7 @@ export default function ComparisonPicker({resource,projectId,pdfPage,paperView}:
   const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[selected,setSelected]=useState('');
   const readable=(r:Resource)=>(r.visibility==='public'||r.ownerId===data.session.userId)&&hasStudySource(data,r);
   const currentReadable=readable(resource)&&!review.includes('source-missing');
-  const candidates=data.resources.filter(r=>r.id!==resource.id&&readable(r));
+  const candidates=data.resources.filter(r=>r.id!==resource.id&&isCatalogEntry(r)&&readable(r));
   const term=query.trim().toLocaleLowerCase();
   const matches=candidates.filter(r=>[resourceTitle(r),r.id,...r.subjects].some(value=>value.toLocaleLowerCase().includes(term)));
   const chosen=matches.find(r=>r.id===selected);

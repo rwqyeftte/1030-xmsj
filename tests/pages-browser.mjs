@@ -28,9 +28,8 @@ const editorPicks=JSON.parse(await fs.readFile('contracts/local-editor-picks.jso
 const localPapers=JSON.parse(await fs.readFile('contracts/local-paper-catalog.json','utf8'));
 const localImages=JSON.parse(await fs.readFile('contracts/local-image-catalog.json','utf8'));
 const craftPapers=JSON.parse(await fs.readFile('contracts/craft-paper-catalog.json','utf8'));
-const craftImages=JSON.parse(await fs.readFile('contracts/craft-image-catalog.json','utf8'));
-const craftInCatalog=[...craftPapers,...craftImages];
-const arrivalIds=[...localPapers,...localImages,...craftInCatalog].map(r=>r.id);
+const craftBook=JSON.parse(await fs.readFile('contracts/craft-book.json','utf8'));
+const arrivalIds=[...localPapers,...localImages,craftBook].map(r=>r.id);
 const picks=editorPicks.filter(id=>arrivalIds.includes(id));
 const courseBooksAndImages=['B01','B02','B03','B04','I01','I02','I03','I04'];
 const paperIds=['A01','A02','A03','A04'];
@@ -286,7 +285,8 @@ try{
         await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
         const contained=await img.evaluate(el=>{
           const frame=el.parentElement.getBoundingClientRect(),box=el.getBoundingClientRect();
-          return getComputedStyle(el).objectFit==='contain' && box.width>0 && box.height>0 &&
+          const fit=el.parentElement.classList.contains('craft-jacket')?'cover':'contain';
+          return getComputedStyle(el).objectFit===fit && box.width>0 && box.height>0 &&
             box.left>=frame.left-1 && box.right<=frame.right+1 && box.top>=frame.top-1 && box.bottom<=frame.bottom+1;
         });
         assert.ok(contained,'封面适配 '+width+'px 屏幕');
@@ -321,12 +321,25 @@ try{
     while(await more.count())await more.click();
     assert.deepEqual(await catalogIds(page.locator('.search-record')),expected);
   });
-  await check('画集阅读版和印刷原件链接各自对应同一图版',async()=>{
-    const paper=craftPapers[0];
-    await go('/resources/'+paper.id);
-    await expect(page.getByRole('link',{name:'打开阅读版 PDF'})).toHaveAttribute('href',prefix+'catalog/craft/papers/'+paper.id+'.pdf#page=1');
-    await expect(page.getByRole('link',{name:'下载原始 PDF'})).toHaveAttribute('href',
+  await check('画集只收录一本，按目录跳页，旧链接和高清原页仍可用',async()=>{
+    await go('/search/results?source=craft_folder&view=list');
+    await expect(page.locator('.search-record')).toHaveCount(1);
+    await page.getByTestId('resource-card-'+craftBook.id).getByRole('heading').getByRole('link').click();
+    await expect(page.getByRole('link',{name:'下载整本 PDF'})).toHaveAttribute('href',prefix+'catalog/craft/papers/'+craftBook.id+'.pdf');
+    await page.getByRole('button',{name:/朱雀篇/}).click();
+    await page.getByRole('link',{name:/周蕴华地毯图案/}).click();
+    const pages=page.locator('.pdf-page-number');
+    await expect(pages).toHaveText('第 16 / 51 页',{timeout:30000});
+    await page.getByRole('button',{name:'下一页',exact:true}).click();
+    await expect(pages).toHaveText('第 17 / 51 页');
+    await page.getByRole('combobox',{name:'画集目录'}).selectOption('51');
+    await expect(pages).toHaveText('第 51 / 51 页');
+    const paper=craftPapers.find(p=>p.order===12);
+    await go('/resources/'+paper.id+'/read?page=1');
+    await expect(pages).toHaveText('第 12 / 51 页',{timeout:30000});
+    await expect(page.getByRole('link',{name:/本页原件/})).toHaveAttribute('href',
       'https://github.com/rwqyeftte/1030-xmsj/releases/download/craft-originals-2026-12/'+paper.id+'.pdf');
+    await expect(page.locator('.pdf-viewport canvas')).toBeVisible({timeout:30000});
   });
   await check('published editor picks, interest filters, full text, relation evidence, image and PDF readers',async()=>{
     const code=await new Promise((resolve,reject)=>{

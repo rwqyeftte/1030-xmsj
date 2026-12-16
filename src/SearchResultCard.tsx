@@ -1,4 +1,6 @@
 import {localImageMedia} from './local-images';
+import {craftBookId, craftPages} from './craft-book';
+import {BookCover} from './BookCover';
 import {localPaper,localPaperCover} from './local-papers';
 import type {Resource} from '../contracts/domain';
 import {featuredMaterial,hasStudySource} from './featured';
@@ -35,6 +37,7 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
   const collected=app.data.collections.some(c=>c.ownerId===app.data.session.userId&&c.members.some(m=>m.kind==='resource'&&m.id===resource.id));
   const terms=evidence?.terms??[];
   const page=evidence?.page;
+  const album=resource.id===craftBookId;
   const hitUrl=readable ? searchHitUrl(resource,evidence) : undefined;
   const hasLocation=!!hitUrl;
   const readUrl=hitUrl || path+'/read';
@@ -52,12 +55,12 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
 
   return <article className={'search-record '+(grid?'search-record-grid':'search-record-list')} data-selected={selected||undefined} data-testid={'resource-card-'+resource.id} data-resource-id={resource.id}>
     {cover&&<figure className="search-record-cover">
-      <img src={cover} alt={item?.source.imageAlt||title+' · 原文第 1 页'} loading="lazy" decoding="async"/>
+      {album?<BookCover/>:<img src={cover} alt={item?.source.imageAlt||title+' · 原文第 1 页'} loading="lazy" decoding="async"/>}
     </figure>}
     <div className="search-record-content">
       <div className="search-record-register">
         <span className="search-record-type"><HitText text={typeLabel} terms={terms}/></span>
-        <span className="search-record-code"><HitText text={resource.id} terms={terms}/></span>
+        {!album&&<span className="search-record-code"><HitText text={resource.id} terms={terms}/></span>}
         {edition&&<span>{edition}</span>}
         {resource.isDemo&&<span>合成演示</span>}
         {(!readable||!item)&&<span>{access}</span>}
@@ -68,11 +71,18 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
       <h3 className="search-record-title"><Link to={path}><HitText text={title} terms={terms}/></Link></h3>
       {metadata.length>0&&<p className="search-record-metadata">{metadata.map((value,i)=><span key={i}><HitText text={value} terms={terms}/></span>)}</p>}
       {summary&&<p className="search-record-summary">
+        {album&&page&&<span className="craft-hit-section">{craftPages[page-1]?.section}　</span>}
         <HitText text={summary} terms={terms}/>
         {hasLocation&&<Link to={readUrl} data-testid="search-hit-source">{page?(paper?'查看原文第 ':'查看节选第 ')+page+' 页':'查看原文段落'}</Link>}
       </p>}
+      {album&&evidence?.otherPages?.length&&<details className="craft-hits">
+        <summary>另有 {evidence.otherPages.length} 页匹配</summary>
+        {evidence.otherPages.map(n=><Link key={n} to={path+'/read?page='+n+'&view=pdf'}>
+          第 {n} 页 · {craftPages[n-1].title}
+        </Link>)}
+      </details>}
       <div className="search-record-actions">
-        <ResourcePreview resource={resource}/>
+        <ResourcePreview resource={resource} initialPage={album?page:undefined}/>
         {readable&&<Link className="search-record-read" to={readUrl}>进入精读</Link>}
         <button aria-label={'将 '+title+' 加入收藏夹'} onClick={()=>app.openCollectionPicker([ref])}>{collected?'已收藏':'收藏'}</button>
         <button data-testid={'add-to-project-'+resource.id} onClick={()=>app.openProjectPicker([ref])}>加入项目</button>

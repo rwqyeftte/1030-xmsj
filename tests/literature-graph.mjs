@@ -15,7 +15,21 @@ const comparisons = [
 const searchPath = '/search/results?' + new URLSearchParams({q:'设计', types:'paper'});
 
 const carpet = '地毯与纹样';
-const carpetEdges = relations.filter(edge => edge.group === carpet);
+const [book, plates, jackets] = await Promise.all([
+  readCatalog('craft-book.json'), readCatalog('craft-paper-catalog.json'), readCatalog('craft-image-catalog.json')
+]);
+const bookSources = new Set([...plates,...jackets].map(item=>item.id));
+const carpetEdges = [];
+const bookNeighbors = new Set();
+for (const edge of relations.filter(item => item.group === carpet)) {
+  const evidence = edge.evidence.map(e=>bookSources.has(e.paperId) ? {...e,paperId:book.id} : e);
+  if (evidence.some(e=>e.paperId===book.id)) {
+    const other = evidence.find(e=>e.paperId!==book.id);
+    if (!other || bookNeighbors.has(other.paperId)) continue;
+    bookNeighbors.add(other.paperId);
+  }
+  carpetEdges.push({...edge,evidence});
+}
 const carpetIds = [...new Set(carpetEdges.flatMap(edge => edge.evidence.map(e => e.paperId)))].sort();
 
 function mapEdge(page,id) {
@@ -386,6 +400,12 @@ export async function literatureGraphJourney(browser,base) {
         .evaluateAll(nodes => nodes.map(n => n.getAttribute('data-paper-id')).sort());
       expect(active).toEqual(edge.evidence.map(e => e.paperId).sort());
     }
+    await clickLine(page,'collection-factory-art-tapestries');
+    await panel.getByRole('button',{name:'许之坪与地毯研究所'}).click();
+    await expect(panel.getByRole('link',{name:/查看原页：西北之行/})).toHaveAttribute('href',/LP-craft-book\/read\?view=pdf&page=12/);
+    await page.reload();
+    await expect(panel.getByRole('heading',{level:3})).toHaveText('许之坪与地毯研究所');
+    await expect(mapEdge(page,'collection-factory-art-tapestries')).toHaveAttribute('aria-pressed','true');
     await clickLine(page,shanghai.id);
     await checkLocalSources(page,shanghai);
     await page.reload();
@@ -506,6 +526,19 @@ export async function literatureGraphJourney(browser,base) {
     await phone.goto(base + '/search/results?' + new URLSearchParams({q:'天津地毯'}));
     await clickLine(phone,'hit:'+tianjin.evidence[0].paperId,true);
     await expect(phone.getByTestId('network-evidence')).toContainText('天津地毯');
+
+    await phone.goto(base+'/search/results?source=craft_folder&view=network&networkRelation=collection-jacket-contents');
+    await expect.poll(()=>graphIds(phone.getByTestId('context-network'),'data-paper-id')).toEqual([book.id,'search-query']);
+    await phone.getByRole('link',{name:/查看《匠韵渲彩》书内对读/}).tap();
+    const bookReading=phone.getByTestId('literature-evidence');
+    await expect(bookReading.getByRole('heading',{level:3})).toHaveText('封面与分篇目录');
+    await expect(bookReading.getByRole('link',{name:'查看原图：画集封面'})).toHaveAttribute('href',/LI-1e631a7c441a\/read/);
+    await expect(bookReading.getByRole('link',{name:/查看原页/})).toHaveAttribute('href',/LP-craft-book\/read\?view=pdf&page=2(?:&|$)/);
+    await phone.getByRole('combobox',{name:'书内对读'}).selectOption('collection-designer-27');
+    await expect(bookReading.getByRole('heading',{level:3})).toHaveText('王健勇 · 西北采风');
+    expect(pageQuery(phone).get('bookRelation')).toBe('collection-designer-27');
+    await expect(bookReading.getByRole('link',{name:/查看原页：西北之行/})).toHaveAttribute('href',/LP-craft-book\/read\?view=pdf&page=12(?:&|$)/);
+    expect(await phone.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
     expect(errors).toEqual([]);
   } finally {
     await Promise.all([desktop.close(),mobile.close()]);

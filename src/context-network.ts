@@ -1,4 +1,5 @@
 import type {ObjectRef, Resource} from '../contracts/domain';
+import {craftBookId} from './craft-book';
 
 export interface ContextNode {
   id: string;
@@ -16,6 +17,7 @@ export function nodeCaption(node: ContextNode) {
 
 export interface ContextEvidence {
   paperId: string;
+  pageTitle?: string;
   quote: string;
   heading: string;
   href?: string;
@@ -26,17 +28,26 @@ export interface ContextEvidence {
   catalogNote?: boolean;
 }
 
-export interface ContextEdge {
-  group?: string;
+export interface ContextReading {
   id: string;
-  from: string;
-  to: string;
   category: string;
   label: string;
   summary: string;
   explanation: string;
-  direction?: 'cites' | 'directed';
   evidence: ContextEvidence[];
+}
+
+export interface ContextEdge extends ContextReading {
+  group?: string;
+  from: string;
+  to: string;
+  direction?: 'cites' | 'directed';
+  alternatives?: ContextReading[];
+}
+
+export function findNetworkEdge<E extends ContextEdge>(edges: readonly E[], id: string | null) {
+  if (!id) return;
+  return edges.find(edge => edge.id === id || edge.alternatives?.some(pair => pair.id === id));
 }
 
 export interface ContextGraph<E extends ContextEdge = ContextEdge> {
@@ -60,7 +71,7 @@ function catalogEvidence(resource: Resource, field: Field, values: string[]): Co
 
 // Material nodes are provided by the caller. A field shared by a larger group
 // gets one labeled node so the graph does not imply dozens of pairwise readings.
-export function catalogNetwork(resources: readonly Resource[]): ContextGraph {
+export function catalogNetwork(resources: readonly Resource[], reviewed: readonly ContextEdge[] = []): ContextGraph {
   const nodes: ContextNode[] = [], edges: ContextEdge[] = [];
   const unique = [...new Map(resources.map(r => [r.id,r])).values()];
   for (const field of fields) {
@@ -90,6 +101,9 @@ export function catalogNetwork(resources: readonly Resource[]): ContextGraph {
       const {category, heading} = metadataLabels[field];
       if (matches.length === 2) {
         const [a,b] = matches;
+        // Prefer the book's page-level comparison over a second line for generic tags.
+        if (matches.some(item=>item.id===craftBookId) && reviewed.some(edge=>
+          (edge.from===a.id && edge.to===b.id) || (edge.from===b.id && edge.to===a.id))) continue;
         const summary = '两份资料的' + heading + '均列有“' + title + '”。';
         edges.push({id:facetId + ':pair:' + [a.id,b.id].sort().map(encodeURIComponent).join('/'),
           from:a.id, to:b.id, category, label:title, summary, explanation:summary,

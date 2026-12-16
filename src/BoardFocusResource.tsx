@@ -38,7 +38,7 @@ export default function BoardFocusResource({resource,node,occupied,boardCommit,o
   const {data,error,review}=useApp();
   const {projectId,boardId}=node;
   const suffix=[data.session.userId,projectId,node.id,resource.versionId].join(':');
-  const [position,setPosition]=useDraft<ReadingPosition>('board-reader:'+suffix,{});
+  const [position,setPosition]=useDraft<ReadingPosition>('board-reader:'+suffix,{page:node.sourcePage});
   const [session,setSession]=useDraft<Excerpts>('board-excerpts:'+suffix,empty);
   const [failed,setFailed]=useState(false);
   const list=useRef<HTMLDetailsElement>(null);

@@ -3,7 +3,7 @@ import {useDraft} from './ui';
 import {useApp} from './store';
 import {noteLinkLabel} from './presentation';
 import type {ObjectRef} from '../contracts/domain';
-import {cardKey,mentionMarkup, type WorkspaceCard} from './workspace-cards';
+import {cardKey,cardMentionRef,mentionMarkup,sameCard, type WorkspaceCard} from './workspace-cards';
 
 const blocks=[
   {label:'一级标题',prefix:'# '},{label:'二级标题',prefix:'## '},{label:'无序列表',prefix:'- '},
@@ -81,7 +81,8 @@ export function CardBlocks({body,cards,onOpen,onToggle}:{body:string;cards:Works
     let last=0;
     for(const match of text.matchAll(/@\[([^\]\n]*)\]\((resource|idea|note):([^()\s]+)\)/g)){
       parts.push(text.slice(last,match.index));
-      const found=cards.find(c=>c.ref.kind===match[2]&&c.ref.id===match[3]);
+      const ref=cardMentionRef(match);
+      const found=cards.find(c=>sameCard(c.ref,ref));
       parts.push(found?<button key={match.index} type="button" className="cw-reference" onClick={()=>onOpen(found.ref)}>@{noteLinkLabel(found.title,found.body)}</button>:'@'+match[1]);
       last=match.index!+match[0].length;
     }

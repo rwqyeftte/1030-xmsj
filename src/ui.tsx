@@ -11,6 +11,8 @@ import {resolveTextAnchor} from './text-anchors';
 import {paperParagraphs,type PaperView} from './paper-text';
 import PdfReader from './PdfReader';
 import {localPaper,localPaperCover,localPaperFor} from './local-papers';
+import {craftCoverThumb} from './craft-book';
+import {BookCover} from './BookCover';
 import {FeaturedMedia,FeaturedLinks} from './FeaturedMedia';
 import CatalogVisual from './CatalogVisual';
 import WorkspaceIcon from './WorkspaceIcon';
@@ -89,7 +91,7 @@ export function PersonalShell({children}:{children:React.ReactNode}){
   </div>;
 }
 export function ProjectHeader({project,active,showNavigation=true}:{project:Project;active:'archive'|'plan';showNavigation?:boolean}){const {status}=useApp();return <><header className="project-header"><div><Link to={allProjectsUrl}>← 全部项目</Link><h1>{projectTitle(project)}</h1><p className="muted">{project.question||'研究问题待整理'} {project.status==='archived'&&<span className="badge">归档 · 只读</span>}</p></div><span data-testid="save-status">{status==='saved'?'已保存在本机':status==='error'?'有内容未保存':'本地演示'}</span></header>{showNavigation&&<nav className="tabs" aria-label="项目导航"><Link className={active==='archive'?'active':''} to={`/me/projects/${project.id}/archive`}>研究档案</Link><Link className={active==='plan'?'active':''} to={`/me/projects/${project.id}/plan`}>研究计划</Link></nav>}</>;}
-export function ResourcePreview({resource:r,children='预览'}:{resource:Resource;children?:React.ReactNode}) {
+export function ResourcePreview({resource:r,children='预览',initialPage=1}:{resource:Resource;children?:React.ReactNode;initialPage?:number}) {
   const {data}=useApp();const [open,setOpen]=useState(false);
   const [page,setPage]=useState(1);
   const [paperView,setPaperView]=useState<PaperView>('text');
@@ -119,7 +121,7 @@ export function ResourcePreview({resource:r,children='预览'}:{resource:Resourc
     }).catch(()=>{if(live)setImageError('本地图片读取失败，请关闭预览后重试。');});
     return()=>{live=false;if(url)URL.revokeObjectURL(url);};
   },[open,allowed,content?.id,r.isDemo,blobKey]);
-  return <><button data-testid={'preview-resource-'+r.id} disabled={!allowed} onClick={()=>{setPage(1);setPaperView('text');setOpen(true);}}>{children}</button>{open&&allowed&&createPortal(
+  return <><button data-testid={'preview-resource-'+r.id} disabled={!allowed} onClick={()=>{setPage(initialPage);setPaperView('text');setOpen(true);}}>{children}</button>{open&&allowed&&createPortal(
     <Modal title={'资料预览 · '+title} onClose={()=>setOpen(false)}>
       <div className="resource-preview" data-testid="resource-preview">
         <div className="preview-entry-row">
@@ -130,7 +132,7 @@ export function ResourcePreview({resource:r,children='预览'}:{resource:Resourc
           </div>}
         </div>
         <section className="resource-preview-content" aria-label="资料预览内容">
-          {paper&&pdf?<PdfReader file={pdf.file} title={title} initialPage={page} onPageChange={setPage}/>:item?<FeaturedMedia item={item} initialPage={page} onPageChange={setPage} paperView={paperView} onPaperViewChange={setPaperView}/>:content?.kind==='text'?<><h3>文本片段</h3>{content.paragraphs.slice(0,3).map(p=><p key={p.id}>{p.text.slice(0,600)}{p.text.length>600?'…':''}</p>)}</>
+          {paper&&pdf?<PdfReader resourceId={r.id} file={pdf.file} title={title} initialPage={page} onPageChange={setPage}/>:item?<FeaturedMedia item={item} initialPage={page} onPageChange={setPage} paperView={paperView} onPaperViewChange={setPaperView}/>:content?.kind==='text'?<><h3>文本片段</h3>{content.paragraphs.slice(0,3).map(p=><p key={p.id}>{p.text.slice(0,600)}{p.text.length>600?'…':''}</p>)}</>
           :content?.kind==='image'?<><h3>{content.label}</h3>{r.isDemo?<svg viewBox={`0 0 ${content.width} ${content.height}`} role="img" aria-label={content.label}><rect width={content.width} height={content.height} fill="#f3f3f0"/>{content.shapes.map((shape,i)=><g key={i}><rect x={shape.x} y={shape.y} width={shape.width} height={shape.height} fill="#ddd" stroke="#666"/><text x={shape.x+8} y={shape.y+24} fontSize="16">{shape.label}</text></g>)}</svg>:imageError?<p role="status">{imageError}</p>:imageUrl?<img src={imageUrl} alt={content.label} onError={()=>setImageError('本地图片无法显示，可查看目录信息。')}/>:<p role="status">正在读取本地图片…</p>}</>
           :content?.kind==='video_timeline'?<><h3>时间轴片段</h3>{content.segments.slice(0,3).map((s,i)=><p key={i}><strong>{s.startSec}–{s.endSec} 秒</strong> · {s.text}</p>)}</>
           :<><h3>目录预览</h3><p>{r.description}</p><p className="muted">{r.access==='restricted'?'原件访问受限，当前仅可预览目录信息。':'当前未提供可预览的原文内容，以下为已有目录信息。'}</p></>}
@@ -152,7 +154,7 @@ function LocalCatalogCover({src,alt,detailUrl}:{src?:string;alt:string;detailUrl
   const [failed,setFailed]=useState<string>();
   if(!src||src===failed)return null;
   return <Link to={detailUrl} className="local-resource-cover">
-    <img src={src} alt={alt} loading="lazy" decoding="async" onError={()=>setFailed(src)}/>
+    {src===craftCoverThumb?<BookCover/>:<img src={src} alt={alt} loading="lazy" decoding="async" onError={()=>setFailed(src)}/>}
   </Link>;
 }
 

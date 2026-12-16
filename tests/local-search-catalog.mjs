@@ -38,7 +38,7 @@ async function inventory() {
   }
   const album=[...await json('craft-paper-catalog.json'),...await json('craft-image-catalog.json')];
   assert.deepEqual(album.map(item=>item.filename).sort(),await filenames(join(sourceRoot,'匠韵炫彩'),/\.(pdf|jpg)$/i));
-  return {papers,images,album};
+  return {papers,images,album:[await json('craft-book.json')]};
 }
 
 async function previousSession(paper) {

@@ -1,4 +1,4 @@
-import {craftItem,craftCollectionUrl} from './catalog-sources';
+import {craftBookId, craftBookPath, craftCover} from './craft-book';
 import ReadingCanvasAction from './ReadingCanvasAction';
 import {browserHref,currentLocation,clickedRoute} from './routing';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -110,7 +110,7 @@ function StandardReaderTools({resourceId,projectId,anchor,asked,pdfPage,onMediaS
   if(field&&window.matchMedia('(max-width: 760px)').matches)field.scrollIntoView({block:'nearest'});
  },[asked?.id,tab]);
  const r=data.resources.find(x=>x.id===resourceId);const document=coursePdf(r);
- const [draft,setDraft,clear]=useDraft('reader-note:'+resourceId,{title:'',body:'',type:document?'observation':'excerpt',anchor:null as SourceAnchor|null,ai:false});
+ const [draft,setDraft,clear]=useDraft('reader-note:'+resourceId+(resourceId===craftBookId?':'+(pdfPage??1):''),{title:'',body:'',type:document?'observation':'excerpt',anchor:null as SourceAnchor|null,ai:false});
  const noteBody=useRef<HTMLTextAreaElement>(null);
  const [saved,setSaved]=useState('');const a=anchor?.resourceId===resourceId?anchor:draft.anchor;const readonly=data.projects.find(p=>p.id===projectId)?.status==='archived';
  const [savedKey,setSavedKey]=useState('');
@@ -146,29 +146,6 @@ function StandardReaderTools({resourceId,projectId,anchor,asked,pdfPage,onMediaS
  <details className="note-more-actions"><summary>更多笔记操作</summary><p className="muted">将当前标题、笔记内容和所选原文下载为 JSON 文件，供临时留存。要收进个人笔记，请点击“保存笔记”。</p><button onClick={()=>download('笔记草稿备份.json',JSON.stringify({...draft,anchor:a},null,2),'application/json;charset=utf-8')}>下载草稿备份（JSON）</button></details>{savedHere&&<div className="notice">已保存。<Link to={'/me/notes/'+savedHere+(projectId?'?projectId='+projectId:'')}>打开笔记与来源 →</Link></div>}</div>:tab==='source'?<div className="stack"><h3>来源与处理</h3><p>{r?.provenance.sourceLabel}</p><p>版本：{r?.versionId}</p><p>{r?.availabilityNote}</p><Link to={detailUrl??('/resources/'+resourceId)} preserveContext={!detailUrl}>查看来源详情</Link></div>:null}
   {r&&(openedChat||tab==='ai')&&<div ref={chatPanel} hidden={tab!=='ai'}><ReaderChat resource={r} anchor={asked??a} page={currentPage} onAccept={readonly?undefined:acceptAnswer}/></div>}
  </div>;
-}
-
-function AlbumNavigation({resource}:{resource:Resource}) {
-  const {data}=useApp();
-  const query=useQuery();
-  const items=data.resources.flatMap(row=>{
-    const item=craftItem(row);
-    return row.visibility==='public' && item ? [{resource:row,order:item.order??0}] : [];
-  }).sort((a,b)=>a.order-b.order);
-  const at=items.findIndex(item=>item.resource.id===resource.id);
-  if(at<0)return null;
-  const context=new URLSearchParams();
-  for(const key of ['projectId','ctx','boardId','focusNodeId']){
-    const value=query.get(key);
-    if(value)context.set(key,value);
-  }
-  const address=(id:string)=>'/resources/'+encodeURIComponent(id)+'/read'+(context.size?'?'+context:'');
-  return <nav className="album-reading-nav" aria-label="画集阅读顺序">
-    <Link to={craftCollectionUrl}>画集目录</Link>
-    <span>{at+1} / {items.length}</span>
-    {at>0&&<Link preserveContext={false} to={address(items[at-1].resource.id)} title={items[at-1].resource.title}>← 上一份</Link>}
-    {at+1<items.length&&<Link preserveContext={false} to={address(items[at+1].resource.id)} title={items[at+1].resource.title}>下一份 →</Link>}
-  </nav>;
 }
 
 export default function Reader(){
@@ -212,6 +189,7 @@ export default function Reader(){
    if(paragraphId)params.set('paragraphId',paragraphId);else params.delete('paragraphId');
    if(r?.mediaType==='paper')params.set('view',paperView);
    if(noteSource?.kind==='pdf'&&noteSource.page!==page)params.delete('anchorId');
+   if(id===craftBookId&&anchor?.kind==='pdf'&&anchor.page!==page)selectNote(null);
    history.replaceState(history.state,'',browserHref(route.pathname+'?'+params));
    window.dispatchEvent(new PopStateEvent('popstate',{state:{internal:true}}));
  }
@@ -224,19 +202,23 @@ export default function Reader(){
     </div>:<Link to={returnPath(projectId?'/me/projects/'+projectId+'/archive?mode=deep':'/resources/'+id)}>← 返回原位置</Link>}<h1>{resourceTitle(r)}</h1><p className="muted">{r.mediaType==='image'?'图片批注':r.mediaType==='video'?'视频阅读':document?'文献精读':'统一深度阅读器'} · {projectId&&data.projects.find(p=>p.id===projectId)?projectTitle(data.projects.find(p=>p.id===projectId)!):'公开资料阅读'}</p></div>
    <div className="row reader-heading-actions">{boardReturnPath(projectId||undefined)&&<Link className="button" to={boardReturnPath(projectId||undefined)!}>返回原工作版位置</Link>}<button onClick={()=>saveResource(id)}>保存资料</button><ComparisonPicker resource={r} projectId={projectId} paperView={r.mediaType==='paper'?paperView:undefined} pdfPage={document?currentPage:undefined}/></div>
   </div>
-  {craftItem(r)&&<AlbumNavigation resource={r}/>}
+  {r.id===craftCover.id&&<nav className="album-reading-nav" aria-label="所属画集">
+    <Link to={craftBookPath}>返回画集目录</Link>
+    <Link to={craftBookPath+'/read'}>阅读整本画集 →</Link>
+  </nav>}
   <div className="reader-layout">
    <ResourceViewer key={id} paperView={r.mediaType==='paper'?paperView:undefined} onPaperViewChange={rememberPaperView} initialPage={document&&(q.has('page')||noteSource?.kind==='pdf')?currentPage:undefined} initialParagraphId={q.get('paragraphId')} onPageChange={document?rememberPage:undefined} resourceId={id} anchorId={q.get('anchorId')} onAnchor={selectNote} onAsk={mediaCourse&&!review?setAsked:undefined} mediaSelection={asked??anchor}/>
-   <aside data-testid="context-panel" aria-label="阅读笔记与辅助工具"><ReaderTools key={id} detailUrl={mediaCourse||r.catalogOrigin==='local_catalog'?detailUrl:undefined} pdfPage={document?currentPage:undefined} resourceId={id} projectId={projectId} anchor={anchor} asked={asked} onMediaSelect={selectNote}/></aside>
+   <aside data-testid="context-panel" aria-label="阅读笔记与辅助工具"><ReaderTools key={id===craftBookId?id+':'+currentPage:id} detailUrl={mediaCourse||r.catalogOrigin==='local_catalog'?detailUrl:undefined} pdfPage={document?currentPage:undefined} resourceId={id} projectId={projectId} anchor={anchor} asked={asked} onMediaSelect={selectNote}/></aside>
   </div>
  </div>;
 }
 
 export function Compare(){const q=useQuery();const {data,commit,requireLogin,review,error}=useApp();const projectId=q.get('projectId');const incomingLeft=q.get('left')||'',incomingRight=review.includes('one-unavailable')?'I05':q.get('right')||'';const [left,setLeft]=useState(incomingLeft);const [right,setRight]=useState(incomingRight);const [la,setLa]=useState<SourceAnchor|null>(null);const [ra,setRa]=useState<SourceAnchor|null>(null);useEffect(()=>{setLeft(incomingLeft);setRight(incomingRight);setLa(null);setRa(null);},[incomingLeft,incomingRight]);const [pages,setPages]=useState<Record<string,number>>({});
 const initialLeftPage=Number(q.get('leftPage'))||1;
+const initialRightPage=Number(q.get('rightPage'))||1;
 const [views,setViews]=useState<Record<string,PaperView>>({});
 const visibleView=(key:string,id:string):PaperView=>views[key+':'+id]??(key==='left'&&id===incomingLeft&&q.get('leftView')==='pdf'?'pdf':'text');
-const visiblePage=(key:string,id:string)=>pages[key+':'+id]??(key==='left'&&id===incomingLeft?initialLeftPage:1);
+const visiblePage=(key:string,id:string)=>pages[key+':'+id]??(key==='left'&&id===incomingLeft?initialLeftPage:key==='right'&&id===incomingRight?initialRightPage:1);
 const fullReader=(key:string,id:string)=>{
  const params=new URLSearchParams();
  if(projectId)params.set('projectId',projectId);
@@ -245,7 +227,7 @@ const fullReader=(key:string,id:string)=>{
  if(resource?.mediaType==='paper')params.set('view',visibleView(key,id));
  return '/resources/'+id+'/read'+(params.size?'?'+params:'');
 };
-const [side,setSide]=useState('left');const [draft,setDraft,clear]=useDraft('compare:'+left+':'+right,{purpose:review.includes('dirty-leave')?'待保存的比较记录':'',similarity:'',interpretation:'',question:''});const [saved,setSaved]=useState('');const [savedSnapshot,setSavedSnapshot]=useState('');const [leave,setLeave]=useState('');const dirty=Object.values(draft).some(Boolean)&&JSON.stringify(draft)!==savedSnapshot;useEffect(()=>{const click=(event:MouseEvent)=>{const target=clickedRoute(event);if(!dirty||!target)return;event.preventDefault();event.stopPropagation();setLeave(contextUrl(target));};const unload=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue='';}};document.addEventListener('click',click,true);window.addEventListener('beforeunload',unload);return()=>{document.removeEventListener('click',click,true);window.removeEventListener('beforeunload',unload);};},[dirty,draft]);const resources=data.resources.filter(r=>hasStudySource(data,r)&&(r.visibility==='public'||r.ownerId===data.session.userId));const readonly=data.projects.find(p=>p.id===projectId)?.status==='archived';function save(nextUrl=''){requireLogin(()=>{if(!la||!ra)return;const id=uid('note');if(commit(d=>{if(readonly)throw Error('归档项目只读');[la,ra].forEach(a=>{if(!d.anchors.some(x=>x.id===a.id))d.anchors.push(a)});d.notes.push({id,ownerId:d.session.userId!,originProjectId:projectId,title:draft.purpose.trim(),type:'comparison',currentRevision:1,revisions:[{revision:1,body:Object.entries(draft).map(([k,v])=>({purpose:'比较维度',similarity:'异同',interpretation:'解释',question:'疑问'}[k]+': '+v)).join('\n'),anchorIds:[la.id,ra.id],aiAssisted:false,createdAt:new Date().toISOString()}],relatedNoteIds:[]});if(projectId)addMembers(d,projectId,[{kind:'note',id,revision:1}]);},'比较笔记已保存在本机')){setSaved(id);clear();setSavedSnapshot(JSON.stringify(draft));if(nextUrl)nav(nextUrl);}})}return <div className="page compare-page"><Link to={returnPath(projectId?'/me/projects/'+projectId+'/archive':'/search/results')}>← 返回原位置</Link><div className="page-head"><div><h1>文献对照</h1><p className="muted">两端独立阅读与定位 · 比较不等于历史关联</p></div><button className="primary" disabled={!la||!ra||readonly} onClick={()=>save()}>保存比较笔记</button></div><div className="mobile-compare tabs"><button aria-pressed={side==='left'} className={side==='left'?'active':''} onClick={()=>setSide('left')}>左侧材料</button><button aria-pressed={side==='right'} className={side==='right'?'active':''} onClick={()=>setSide('right')}>右侧材料</button></div><div className="compare-grid">{[{id:left,set:setLeft,a:la,on:setLa,key:'left',label:'左侧'},{id:right,set:setRight,a:ra,on:setRa,key:'right',label:'右侧'}].map(x=><section className={'panel compare-side '+(side===x.key?'visible':'')} key={x.key}><div className="toolbar"><label>{x.label}资料<select aria-label={x.label+'资料'} value={x.id} onChange={e=>{x.set(e.target.value);x.on(null);}}><option value="" disabled>请选择资料</option>{resources.map(r=><option key={r.id} value={r.id}>{resourceTitle(r)}</option>)}{x.id==='I05'&&!resources.some(r=>r.id===x.id)&&<option value="I05">不可读目录条目</option>}</select></label>{x.id&&<Link to={fullReader(x.key,x.id)}>单项全屏</Link>}</div><>{x.id?<ResourceViewer key={x.id} resourceId={x.id} paperView={visibleView(x.key,x.id)} onPaperViewChange={m=>setViews(prev=>({...prev,[x.key+':'+x.id]:m}))} initialPage={visiblePage(x.key,x.id)} onPageChange={n=>setPages(prev=>({...prev,[x.key+':'+x.id]:n}))} onAnchor={x.on} compact textActionLabel="选为对照来源"/>:<Empty title={'请选择'+x.label+'资料'} showSymbol={false}><p>从上方选择要对照的资料。</p></Empty>}</><p>{x.a?'已选：'+anchorLabel(x.a):'请选择一处来源位置'}</p></section>)}</div><section className="panel"><h2>比较记录</h2><p>更换材料前的文字草稿按材料组合保留；保存需要两端真实锚点。</p><div className="grid two-col">{(['purpose','similarity','interpretation','question'] as const).map((k,i)=><label key={k}>{['比较维度','观察到的异同','研究者解释','待核实问题'][i]}<textarea aria-label={['比较维度','观察到的异同','研究者解释','待核实问题'][i]} rows={3} value={draft[k]} onChange={e=>setDraft(d=>({...d,[k]:e.target.value}))}/></label>)}</div>{error&&<p className="error">{error}</p>}{saved&&<Link to={'/me/notes/'+saved}>查看已保存的比较笔记 →</Link>}{dirty&&<p className='notice'>比较记录有未提交修改；草稿保留在当前浏览器会话。</p>}</section>{leave&&<Modal title='比较记录尚未保存' onClose={()=>setLeave('')}><p>取消离开可继续编辑，保存需要两端来源位置。</p><div className='row'><button onClick={()=>setLeave('')}>继续比较</button><button onClick={()=>{clear();nav(leave);}}>丢弃修改并离开</button><button disabled={!la||!ra||readonly} onClick={()=>save(leave)}>保存后离开</button></div></Modal>}</div>}
+const [side,setSide]=useState('left');const [draft,setDraft,clear]=useDraft('compare:'+left+':'+right,{purpose:review.includes('dirty-leave')?'待保存的比较记录':'',similarity:'',interpretation:'',question:''});const [saved,setSaved]=useState('');const [savedSnapshot,setSavedSnapshot]=useState('');const [leave,setLeave]=useState('');const dirty=Object.values(draft).some(Boolean)&&JSON.stringify(draft)!==savedSnapshot;useEffect(()=>{const click=(event:MouseEvent)=>{const target=clickedRoute(event);if(!dirty||!target)return;event.preventDefault();event.stopPropagation();setLeave(contextUrl(target));};const unload=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue='';}};document.addEventListener('click',click,true);window.addEventListener('beforeunload',unload);return()=>{document.removeEventListener('click',click,true);window.removeEventListener('beforeunload',unload);};},[dirty,draft]);const resources=data.resources.filter(r=>(r.id!==craftCover.id||r.id===left||r.id===right)&&hasStudySource(data,r)&&(r.visibility==='public'||r.ownerId===data.session.userId));const readonly=data.projects.find(p=>p.id===projectId)?.status==='archived';function save(nextUrl=''){requireLogin(()=>{if(!la||!ra)return;const id=uid('note');if(commit(d=>{if(readonly)throw Error('归档项目只读');[la,ra].forEach(a=>{if(!d.anchors.some(x=>x.id===a.id))d.anchors.push(a)});d.notes.push({id,ownerId:d.session.userId!,originProjectId:projectId,title:draft.purpose.trim(),type:'comparison',currentRevision:1,revisions:[{revision:1,body:Object.entries(draft).map(([k,v])=>({purpose:'比较维度',similarity:'异同',interpretation:'解释',question:'疑问'}[k]+': '+v)).join('\n'),anchorIds:[la.id,ra.id],aiAssisted:false,createdAt:new Date().toISOString()}],relatedNoteIds:[]});if(projectId)addMembers(d,projectId,[{kind:'note',id,revision:1}]);},'比较笔记已保存在本机')){setSaved(id);clear();setSavedSnapshot(JSON.stringify(draft));if(nextUrl)nav(nextUrl);}})}return <div className="page compare-page"><Link to={returnPath(projectId?'/me/projects/'+projectId+'/archive':'/search/results')}>← 返回原位置</Link><div className="page-head"><div><h1>文献对照</h1><p className="muted">两端独立阅读与定位 · 比较不等于历史关联</p></div><button className="primary" disabled={!la||!ra||readonly} onClick={()=>save()}>保存比较笔记</button></div><div className="mobile-compare tabs"><button aria-pressed={side==='left'} className={side==='left'?'active':''} onClick={()=>setSide('left')}>左侧材料</button><button aria-pressed={side==='right'} className={side==='right'?'active':''} onClick={()=>setSide('right')}>右侧材料</button></div><div className="compare-grid">{[{id:left,set:setLeft,a:la,on:setLa,key:'left',label:'左侧'},{id:right,set:setRight,a:ra,on:setRa,key:'right',label:'右侧'}].map(x=><section className={'panel compare-side '+(side===x.key?'visible':'')} key={x.key}><div className="toolbar"><label>{x.label}资料<select aria-label={x.label+'资料'} value={x.id} onChange={e=>{x.set(e.target.value);x.on(null);}}><option value="" disabled>请选择资料</option>{resources.map(r=><option key={r.id} value={r.id}>{resourceTitle(r)}</option>)}{x.id==='I05'&&!resources.some(r=>r.id===x.id)&&<option value="I05">不可读目录条目</option>}</select></label>{x.id&&<Link to={fullReader(x.key,x.id)}>单项全屏</Link>}</div><>{x.id?<ResourceViewer key={x.id} resourceId={x.id} paperView={visibleView(x.key,x.id)} onPaperViewChange={m=>setViews(prev=>({...prev,[x.key+':'+x.id]:m}))} initialPage={visiblePage(x.key,x.id)} onPageChange={n=>setPages(prev=>({...prev,[x.key+':'+x.id]:n}))} onAnchor={x.on} compact textActionLabel="选为对照来源"/>:<Empty title={'请选择'+x.label+'资料'} showSymbol={false}><p>从上方选择要对照的资料。</p></Empty>}</><p>{x.a?'已选：'+anchorLabel(x.a):'请选择一处来源位置'}</p></section>)}</div><section className="panel"><h2>比较记录</h2><p>更换材料前的文字草稿按材料组合保留；保存需要两端真实锚点。</p><div className="grid two-col">{(['purpose','similarity','interpretation','question'] as const).map((k,i)=><label key={k}>{['比较维度','观察到的异同','研究者解释','待核实问题'][i]}<textarea aria-label={['比较维度','观察到的异同','研究者解释','待核实问题'][i]} rows={3} value={draft[k]} onChange={e=>setDraft(d=>({...d,[k]:e.target.value}))}/></label>)}</div>{error&&<p className="error">{error}</p>}{saved&&<Link to={'/me/notes/'+saved}>查看已保存的比较笔记 →</Link>}{dirty&&<p className='notice'>比较记录有未提交修改；草稿保留在当前浏览器会话。</p>}</section>{leave&&<Modal title='比较记录尚未保存' onClose={()=>setLeave('')}><p>取消离开可继续编辑，保存需要两端来源位置。</p><div className='row'><button onClick={()=>setLeave('')}>继续比较</button><button onClick={()=>{clear();nav(leave);}}>丢弃修改并离开</button><button disabled={!la||!ra||readonly} onClick={()=>save(leave)}>保存后离开</button></div></Modal>}</div>}
 
 
 

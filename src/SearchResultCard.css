@@ -169,3 +169,9 @@
   .search-record-actions { gap: 2px 15px; padding-top: 5px; }
   .search-record-actions > button, .search-record-actions > a { min-height: 38px; }
 }
+
+.craft-hit-section, .craft-hits { color: var(--site-muted); }
+.craft-hits { margin-top: 8px; font-size: 13px; }
+.craft-hits > summary { cursor: pointer; }
+.craft-hits > a { display: block; padding: 6px 0; }
+.craft-hits[open] { max-height: 220px; overflow-y: auto; }

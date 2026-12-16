@@ -99,6 +99,7 @@
   color: var(--lit-ink); font: inherit; font-size: 13px; background: var(--lit-paper); cursor: pointer;
 }
 .lit-controls select {max-width: min(56cqw, 260px);}
+.book-readings .lit-controls select {max-width: min(62cqw, 520px); text-overflow: ellipsis;}
 .lit-full-topic {color: var(--lit-green); font-size: 13px; text-underline-offset: 3px;}
 .lit-directory-body :is(strong,small), .lit-isolates :is(strong,small) {display: block;}
 .lit-directory-body strong, .lit-isolates strong {font-size: 14px; font-weight: 600; line-height: 1.4;}
@@ -106,6 +107,7 @@
 .lit-isolates p {font-size: 14px; color: var(--site-muted);}
 .lit-isolates li[data-active="true"] {background: var(--site-tint);}
 .lit-evidence-actions {display: flex; align-items: center; flex-wrap: wrap; gap: 8px;}
+.lit-reading-options {display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;}
 .lit-header h2:focus {outline: none;}
 @container (max-width:735px) {
   .lit-graph .lit-header {margin: 0 16px; padding-top: 14px;}

@@ -47,7 +47,7 @@ export interface SummarySource {ref:ObjectRef;title:string;resourceVersionId?:ID
 export interface Idea {trashedAt?:string;id:ID;projectId:ID;type:'question'|'tentative_claim'|'memo'|'summary';title:string;body:string;isDemo:boolean;summary?:{method:'local_extract';focus:string;sources:SummarySource[];createdAt:string}}
 export interface Whiteboard {id:ID;projectId:ID;parentId?:ID;title:string;x?:number;y?:number}
 export type BoardCardColor = 'yellow'|'green'|'blue'|'purple'|'pink';
-export interface BoardNode {color?:BoardCardColor;id:ID;projectId:ID;boardId?:ID;ref:ObjectRef;x:number;y:number;width:number;height:number;groupId:ID|null}
+export interface BoardNode {color?:BoardCardColor;id:ID;projectId:ID;boardId?:ID;ref:ObjectRef;sourcePage?:number;x:number;y:number;width:number;height:number;groupId:ID|null}
 export interface MindMapBranch {id:ID;parentId?:ID;text:string;collapsed?:boolean}
 export type BoardObject = {id:ID;projectId:ID;boardId?:ID;x:number;y:number} & (
  {kind:'text';text:string} | {kind:'mindmap';branches:MindMapBranch[]}

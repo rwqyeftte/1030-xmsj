@@ -1,5 +1,6 @@
 import type {AppData, QueryRecord, Resource} from '../contracts/domain';
 import {catalogNetwork, type ContextEdge, type ContextGraph, type ContextNode} from './context-network';
+import {isCatalogEntry} from './craft-book';
 import {hasStudySource} from './featured';
 import {buildLiteratureGraph} from './literature-relations';
 import {resourceMediaLabel, resourceTitle} from './presentation';
@@ -29,10 +30,10 @@ export function buildSearchNetwork(
   data: AppData, results: readonly Resource[], evidence: ReadonlyMap<string, SearchEvidence>,
   phrase: string, conditions: string[] = [],
 ): ContextGraph {
-  const visible = results.filter(r => r.visibility === 'public');
+  const visible = results.filter(r => r.visibility === 'public' && isCatalogEntry(r));
   if (!visible.length) return {nodes: [], edges: []};
-  const catalog = catalogNetwork(visible);
   const reviewed = buildLiteratureGraph(visible, data.contents);
+  const catalog = catalogNetwork(visible, reviewed.edges);
   const nodes: ContextNode[] = visible.map(r => ({
     id: r.id, title: resourceTitle(r), authors: r.authors, subtitle: resourceMediaLabel(r), kind: 'resource',
     href: '/resources/' + encodeURIComponent(r.id), ref: {id: r.id, kind: 'resource'},

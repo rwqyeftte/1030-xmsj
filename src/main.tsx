@@ -1,4 +1,5 @@
 import {browserHref} from './routing';
+import {legacyCraftUrl} from './craft-book-migration';
 import {legacyProjectNetworkUrl,literatureGraphUrl} from './workbench-navigation';
 import React,{lazy,Suspense,useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -39,11 +40,11 @@ function App(){
   const {data,commit,requireLogin,error,review,reviewState}=useApp();
   const path=loc.pathname;
   const origin=path===literatureGraphUrl?new URL(returnPath('/'),window.location.origin).pathname:undefined;
-  const boardNetwork=legacyProjectNetworkUrl(path,loc.search,origin);
+  const redirect=legacyCraftUrl(path,loc.search)??legacyProjectNetworkUrl(path,loc.search,origin);
   useEffect(()=>{
-    if(boardNetwork)nav(boardNetwork,{replace:true,preserveScroll:true});
-  },[boardNetwork]);
-  if(boardNetwork)return null;
+    if(redirect)nav(redirect,{replace:true,preserveScroll:true});
+  },[redirect]);
+  if(redirect)return null;
   let pageId='';if(path==='/')pageId='P01';
   else if(path==='/search')pageId='P02';
   else if(path==='/search/results')pageId='P03';

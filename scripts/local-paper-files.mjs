@@ -1,4 +1,5 @@
 import {craftRoot,craftCovers,craftReadings,hasCraftOriginals} from './craft-collection.mjs';
+import {craftBook,writeCraftBook} from './craft-book.mjs';
 import {createSourceVerifier,isLocal} from './local-source-files.mjs';
 import {pdfPartNames,readMultipartPdf} from './catalog-parts.mjs';
 import {randomUUID} from 'node:crypto';
@@ -16,7 +17,7 @@ function validRange(header,size) {
   if (Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>=0&&from<=to) return {from,to};
 }
 
-export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFile,publishedRoot,readingFiles,prefix='/api/local-papers/'}) {
+export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFile,publishedRoot,readingFiles,bookCache,prefix='/api/local-papers/'}) {
   const matchingFile=createSourceVerifier();
   const restoring=new Map();
   async function restoreParts(filename,version) {
@@ -30,15 +31,18 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
       await rm(temporary,{force:true});
     }
   }
-  async function readPublished(filename,version) {
-    if(!pdfPartNames(filename).length)return matchingFile(publishedRoot,filename,version);
-    const cached=await matchingFile(cacheRoot,filename,version);
+  async function readCached(directory,filename,version,restore) {
+    const cached=await matchingFile(directory,filename,version);
     if(cached)return cached;
     if(!restoring.has(filename)) {
-      restoring.set(filename,restoreParts(filename,version).finally(()=>restoring.delete(filename)));
+      restoring.set(filename,restore().finally(()=>restoring.delete(filename)));
     }
     await restoring.get(filename);
-    return matchingFile(cacheRoot,filename,version);
+    return matchingFile(directory,filename,version);
+  }
+  async function readPublished(filename,version) {
+    if(!pdfPartNames(filename).length)return matchingFile(publishedRoot,filename,version);
+    return readCached(cacheRoot,filename,version,()=>restoreParts(filename,version));
   }
   return async (req,res,next)=>{
     const path=(req.url||'').split('?')[0];
@@ -76,9 +80,11 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
       }
       return;
     }
+    const isBook=bookCache&&path===prefix+craftBook.id+'.pdf';
     const match=/^(LP-[0-9a-f]{12})(\.pdf|\.caj|-cover\.jpg)$/.exec(path.slice(prefix.length));
-    if(!match) return stop(404);
-    const [,id,extension]=match;
+    if(!match&&!isBook) return stop(404);
+    const id=isBook?craftBook.id:match[1];
+    const extension=isBook?'.pdf':match[2];
     const cover=extension==='-cover.jpg';
     if(req.method!=='GET'&&req.method!=='HEAD') {
       res.setHeader('Allow','GET, HEAD');
@@ -86,15 +92,17 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
     }
     let source;
     try {
-      const papers=JSON.parse(await readFile(catalogFile,'utf8'));
-      const paper=papers.find(item=>item.id===id&&item.id==='LP-'+item.version.slice(0,12));
+      const paper=isBook?craftBook:JSON.parse(await readFile(catalogFile,'utf8'))
+        .find(item=>item.id===id&&item.id==='LP-'+item.version.slice(0,12));
       if(!paper) return stop(404);
       if(extension==='.caj'&&!paper.filename.toLowerCase().endsWith('.caj'))return stop(404);
       const converted=extension==='.pdf'&&paper.pdfCache===id+'.pdf'&&paper.pdfVersion;
       const reading=extension==='.pdf' && readingFiles?.[id];
       if(reading && reading.original!==paper.version) return stop(404);
       const version=cover?paper.coverVersion:reading?.reading||converted||paper.version;
-      if(cover||converted) {
+      if(isBook) {
+        source=await readCached(bookCache,id+extension,version,()=>writeCraftBook(bookCache));
+      } else if(cover||converted) {
         source=await matchingFile(cacheRoot,id+extension,version);
       } else if(!reading) {
         for(const name of [paper.filename,...paper.aliases]) {
@@ -103,7 +111,7 @@ export function localPaperHandler({catalogFile,paperRoot,cacheRoot,searchIndexFi
           if(source) break;
         }
       }
-      if(!source&&publishedRoot)source=await readPublished(id+extension,version);
+      if(!source&&publishedRoot&&!isBook)source=await readPublished(id+extension,version);
       if(!source) return stop(404);
       const {file,size}=source;
       res.setHeader('Content-Type',cover?'image/jpeg':extension==='.caj'?'application/octet-stream':'application/pdf');
@@ -145,7 +153,7 @@ export function localPaperFilesPlugin() {
     server.middlewares.use(localPaperHandler({
       prefix:'/api/craft-papers/',catalogFile:resolve(root,'contracts/craft-paper-catalog.json'),
       searchIndexFile:resolve(root,'contracts/craft-paper-pages.json'),paperRoot:craftRoot,cacheRoot:craftCovers,
-      publishedRoot:craftReadings,
+      publishedRoot:craftReadings,bookCache:resolve(root,'.local-paper-cache'),
       readingFiles:hasCraftOriginals?undefined:JSON.parse(await readFile(join(craftReadings,'manifest.json'),'utf8')),
     }));
     // Scans may use JBIG2/JPEG2000 and CJK fonts may require external CMaps.

@@ -3,6 +3,7 @@ import localPicks from '../contracts/local-editor-picks.json';
 import {accessionDate, featuredMaterial, hasStudySource, isEditorPick} from './featured';
 import {localImage} from './local-images';
 import {localPaper} from './local-papers';
+import {isCatalogEntry} from './craft-book';
 import {projectTitle} from './presentation';
 import {publicResults} from './search';
 
@@ -66,7 +67,7 @@ export function recommendationCatalog(data:AppData, options:RecommendationOption
   const local=!review&&data.resources.some(r=>r.catalogOrigin==='local_catalog'&&r.visibility==='public');
   const source=local?'local_catalog':'center_preview';
   const available=data.resources.filter(resource=>{
-    if(resource.visibility!=='public') return false;
+    if(resource.visibility!=='public'||!isCatalogEntry(resource)) return false;
     if(review) return true;
     if(resource.catalogOrigin!==source || resource.isDemo || resource.access!=='file_available')return false;
     const isCatalogued=local ? (localPaper(resource.id)??localImage(resource.id))?.version===resource.versionId

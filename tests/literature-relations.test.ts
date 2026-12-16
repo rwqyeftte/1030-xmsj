@@ -3,7 +3,9 @@ import test from 'node:test';
 import type {AppData} from '../contracts/domain';
 import fixture from '../contracts/fixtures.json';
 import {withCourseFiles} from '../src/featured';
-import {buildLiteratureGraph} from '../src/literature-relations';
+import {bookPageReadings, buildLiteratureGraph} from '../src/literature-relations';
+import {craftBookId,craftCover,craftPageForId} from '../src/craft-book';
+import {findNetworkEdge} from '../src/context-network';
 import {paperParagraphs} from '../src/paper-text';
 import {searchCatalog} from '../src/search';
 
@@ -98,40 +100,67 @@ test('新增馆藏按原件版本和检索范围组网；每条连线两端各�
   assert.deepEqual(buildLiteratureGraph(hidden,contents).edges,[]);
 });
 
-test('公开检索与白板使用同一条图文证据，图像端回到原图且不产生页码', async () => {
+test('画集在搜索与项目图各占一个节点，跨馆藏对读合并到同一条线并保留不同页的证据', async () => {
   const {withLocalPapers} = await import('../src/local-papers');
   const {withLocalImages} = await import('../src/local-images');
   const {buildProjectNetwork} = await import('../src/project-network');
   const {buildSearchNetwork} = await import('../src/search-network');
-  const {craftItem} = await import('../src/catalog-sources');
   const data = withLocalImages(withLocalPapers(seed()));
   const graph = buildLiteratureGraph(data.resources,data.contents);
   const nodes = new Map(graph.nodes.map(r=>[r.id,r]));
-  const coverPair = graph.edges.find(edge=>edge.evidence.some(e=>e.image && nodes.get(e.paperId)?.mediaType==='image'
-    && craftItem(nodes.get(e.paperId)!)) && edge.evidence.some(e=>nodes.get(e.paperId)?.mediaType!=='image'));
-  assert.ok(coverPair,'画集封面和图文分件应有可核验的对读关系');
-  const sourceIds = [coverPair.from,coverPair.to];
-  const records = sourceIds.map(id=>nodes.get(id)!);
+  const book=nodes.get(craftBookId)!;
+  assert.ok(book);
+  assert.ok(!graph.nodes.some(node=>node.id===craftCover.id || craftPageForId(node.id)));
+  const links=graph.edges.filter(edge=>[edge.from,edge.to].includes(craftBookId));
+  assert.equal(new Set(links.map(edge=>edge.from===craftBookId?edge.to:edge.from)).size,links.length);
+  const pair=findNetworkEdge(links,'collection-artist-xu-fieldwork')!;
+  assert.equal(pair.id,'collection-factory-art-tapestries');
+  const records = [book,nodes.get(pair.to)!,data.resources.find(r=>r.id===craftCover.id)!];
   const search = buildSearchNetwork(data,records,new Map(),'匠韵炫彩');
   const projectId = 'project-empty';
-  for (const id of sourceIds) {
+  for (const {id} of records) {
     data.projectMembers.push({...data.projectMembers[0],id:'test-'+id,projectId,ref:{kind:'resource',id}});
   }
   const project = buildProjectNetwork(data,projectId);
   for (const result of [search,project]) {
-    const edge = result.edges.find(item=>item.id===coverPair.id);
+    assert.deepEqual(result.nodes.filter(n=>n.kind==='resource').map(n=>n.id).sort(),[book.id,pair.to].sort());
+    assert.equal(result.edges.filter(e=>e.group).length,1);
+    const edge = findNetworkEdge(result.edges,'collection-factory-jacket');
     assert.ok(edge);
-    assert.deepEqual(edge.evidence,coverPair.evidence);
-    assert.ok(edge.evidence.every(e=>e.href?.startsWith('/resources/'+e.paperId+'/read')));
-    const image = edge.evidence.find(e=>nodes.get(e.paperId)?.mediaType==='image')!;
+    assert.deepEqual(edge,pair);
+    const excerpts=[edge,...edge.alternatives!].map(r=>r.evidence.find(e=>e.paperId===book.id)!);
+    assert.deepEqual(excerpts.map(e=>e.page),[4,12,undefined]);
+    assert.ok(excerpts[1].href?.includes('/'+book.id+'/read?view=pdf&page=12'));
+    const image=excerpts[2];
     assert.ok(image.image?.src);
-    assert.equal(image.page,undefined);
+    assert.equal(image.href,'/resources/'+craftCover.id+'/read');
     assert.equal(image.linkLabel,'查看原图');
   }
-  assert.ok(graph.edges.some(e=>Boolean(craftItem(nodes.get(e.from)!))!==Boolean(craftItem(nodes.get(e.to)!))),
-    '画集与旧馆藏之间应有独立的关联依据');
-  const removed = buildSearchNetwork(data,records.slice(0,1),new Map(),'匠韵炫彩');
-  assert.ok(!removed.edges.some(e=>e.id===coverPair.id));
-  const revised = records.map((r,i)=>i===0?{...r,versionId:'updated'}:r);
-  assert.ok(!buildLiteratureGraph(revised,data.contents).edges.some(e=>e.id===coverPair.id));
+  const readings=bookPageReadings(book);
+  assert.equal(readings.length,57);
+  assert.deepEqual(readings.find(r=>r.id==='collection-jacket-contents')!.evidence.map(e=>e.page),[undefined,2]);
+  assert.deepEqual(buildLiteratureGraph([book],data.contents).edges,[]);
+  const revised = {...book,versionId:'updated'};
+  assert.deepEqual(bookPageReadings(revised),[]);
+  assert.deepEqual(buildLiteratureGraph([revised,records[1]],data.contents).edges,[]);
+});
+
+test('旧项目只收录封面图时也归入画集，笔记仍能定位原图选区', async () => {
+  const {withLocalPapers} = await import('../src/local-papers');
+  const {withLocalImages} = await import('../src/local-images');
+  const {buildProjectNetwork} = await import('../src/project-network');
+  const data=withLocalImages(withLocalPapers(seed()));
+  const projectId='project-empty';
+  data.anchors.push({kind:'image',id:'jacket-selection',resourceId:craftCover.id,resourceVersionId:craftCover.version,
+    x:0.1,y:0.1,width:0.2,height:0.2,isDemo:false});
+  const note=data.notes[0];
+  note.revisions.find(revision=>revision.revision===note.currentRevision)!.anchorIds=['jacket-selection'];
+  data.projectMembers.push(
+    {...data.projectMembers[0],projectId,id:'jacket',ref:{kind:'resource',id:craftCover.id}},
+    {...data.projectMembers[0],projectId,id:'annotation',ref:{kind:'note',id:note.id}},
+  );
+  const graph=buildProjectNetwork(data,projectId);
+  assert.deepEqual(graph.nodes.filter(node=>node.kind==='resource').map(node=>node.id),[craftBookId]);
+  const source=graph.edges.find(edge=>edge.to===craftBookId && edge.category==='笔记来源')!;
+  assert.equal(source.evidence[1].href,'/resources/'+craftCover.id+'/read?anchorId=jacket-selection');
 });
