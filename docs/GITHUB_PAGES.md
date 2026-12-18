@@ -22,6 +22,8 @@ Pages 托管检索、精读、笔记和研究画布的静态前端。公开站�
 
 ## 自托管 Node.js AI 服务
 
+论文相关性判断需要前后端同时更新。发布 Pages 只替换前端，已有 Sites 接口也需要实现同一套审读逻辑，或将接口地址指向新版 Node 服务。旧接口只返回关键词时，网页会标明尚未判断论文相关性。部署 Node 服务时保留 `scripts/paper-review.mjs` 及同版本 `contracts/` 下的论文目录、逐页索引、课程论文与文字节选。请为连续模型请求预留足够的代理响应时间。
+
 如需公开版使用 DeepSeek 辅助检索、专题与阅读问答或 PDF 选段解读，需要同时配置后端和前端构建。
 
 1. 在支持 Node.js 22 和 HTTPS 的后端部署这份源码，安装依赖，在后端的 Secret 中设置 `DEEPSEEK_API_KEY`，并设置 `READER_SITE_ORIGIN=https://rwqyeftte.github.io`。

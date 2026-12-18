@@ -9,6 +9,7 @@ import LiteratureGroups from './LiteratureGroups';
 import LiteratureTopicMap from './LiteratureTopicMap';
 import NetworkEvidencePanel from './NetworkEvidencePanel';
 import NetworkRelationPicker from './NetworkRelationPicker';
+import {NetworkIcon} from './NetworkIcons';
 import {useApp} from './store';
 import {Link, nav, useLocation} from './ui';
 import {localPaper} from './local-papers';
@@ -103,8 +104,14 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
 
   return <section ref={section} className="lit-graph" aria-labelledby={id + '-title'} data-testid="literature-graph">
     <header className="lit-header">
-      <h2 ref={heading} tabIndex={-1} id={id + '-title'}>{title}</h2>
-      <p>{literatureCount(shown.nodes)}<span aria-hidden="true"> / </span>{shown.edges.length} 条内容关联</p>
+      <div className="lit-title">
+        <NetworkIcon/>
+        <div><h2 ref={heading} tabIndex={-1} id={id + '-title'}>{title}</h2>
+          <p>{literatureCount(shown.nodes)}<span aria-hidden="true"> / </span>{shown.edges.length} 条内容关联</p>
+        </div>
+      </div>
+      {!overview && <NetworkRelationPicker edges={scope.edges} selectedId={selection?.id}
+        titleOf={id=>papers.get(id)?.title || ''} onSelect={edge=>edge ? select(edge) : closeEvidence()}/>}
     </header>
     {readingsUrl && <p className="lit-empty"><Link to={readingsUrl}>查看《匠韵渲彩》书内对读 ↗</Link></p>}
     {shown.nodes.length > 0 && <div className="lit-controls">
@@ -128,8 +135,6 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
         </div>
       </details>
     </div>}
-    {!overview && <NetworkRelationPicker edges={scope.edges} selectedId={selection?.id}
-      titleOf={id=>papers.get(id)?.title || ''} onSelect={edge=>edge ? select(edge) : closeEvidence()}/>}
     {overview ? <LiteratureGroups graph={graph} members={members} choose={chooseGroup}/> :
       scope.edges.length > 0 ? <LiteratureTopicMap key={group || 'results'} graph={scope}
         selectedId={selection?.id} highlightPaperId={highlightPaperId} onSelect={select}/> :
@@ -141,7 +146,7 @@ export default function LiteratureGraph({resources, source = 'workbench', onAddT
       </section> : <p className="lit-empty">当前范围没有关联图收录的文献。</p>}
     {selection && <NetworkEvidencePanel literature edge={selection} panelRef={details} onClose={closeEvidence}
       readingId={query.get('paperRelation')} onSelectReading={id=>update({paperRelation:id})}
-      titleOf={paperId=>papers.get(paperId)?.title || ''}
+      nodeOf={paperId=>papers.get(paperId)}
       addLabel={selection.evidence.some(e=>papers.get(e.paperId)?.mediaType==='image' || localPaper(e.paperId)?.documentType==='book')?'将这两项加入项目':'将这两篇加入项目'}
       onAdd={onAddToProject && (()=>onAddToProject(selection.evidence.map(e=>({kind:'resource',id:e.paperId}))))}/>}
   </section>;

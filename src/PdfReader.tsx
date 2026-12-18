@@ -1,3 +1,6 @@
+import {MinusIcon} from '@phosphor-icons/react/Minus';
+import {PlusIcon} from '@phosphor-icons/react/Plus';
+import {SelectionIcon} from '@phosphor-icons/react/Selection';
 import {useEffect, useRef, useState} from 'react';
 import type {PointerEvent} from 'react';
 import type {PdfSelection, SourceAnchor} from '../contracts/domain';
@@ -207,14 +210,14 @@ export default function PdfReader({file, title, resourceId, initialPage = 1, onP
         <button type="button" disabled={!pdf || !!error} aria-disabled={!pdf || page >= pdf.numPages} onClick={() => pdf && setPage(Math.min(pdf.numPages, page + 1))}>下一页</button>
       </div>
       <div className="pdf-controls">
-        <button type="button" aria-label="缩小" title="缩小" disabled={!pdf || !!error} aria-disabled={zoom <= 75} onClick={() => setZoom(z => Math.max(75, z - 25))}>−</button>
+        <button type="button" aria-label="缩小" title="缩小" disabled={!pdf || !!error} aria-disabled={zoom <= 75} onClick={() => setZoom(z => Math.max(75, z - 25))}><MinusIcon size={16} aria-hidden="true"/></button>
         <span className="pdf-zoom">{zoom}%</span>
-        <button type="button" aria-label="放大" title="放大" disabled={!pdf || !!error} aria-disabled={zoom >= 250} onClick={() => setZoom(z => Math.min(250, z + 25))}>＋</button>
+        <button type="button" aria-label="放大" title="放大" disabled={!pdf || !!error} aria-disabled={zoom >= 250} onClick={() => setZoom(z => Math.min(250, z + 25))}><PlusIcon size={16} aria-hidden="true"/></button>
       </div>
       {onCitePage && <button className="primary" type="button" disabled={!pdf || !!error || painting || renderedPage !== page} onClick={() => onCitePage(page)}>{citeLabel}</button>}
     </div>
     {onCiteSelection && <div className="pdf-selection-tools">
-      <button type="button" disabled={painting||!!error} aria-pressed={boxMode} onClick={toggleBox}>{boxMode?'取消框选':'框选段落'}</button>
+      <button type="button" disabled={painting||!!error} aria-pressed={boxMode} onClick={toggleBox}><SelectionIcon size={16} aria-hidden="true"/>{boxMode?'取消框选':'框选段落'}</button>
       <button type="button" className="primary" disabled={!picked||boxMode||painting||!!error} onMouseDown={e=>e.preventDefault()} onClick={()=>{
         if(!picked)return;
         onCiteSelection(page,picked);setPicked(null);window.getSelection()?.removeAllRanges();

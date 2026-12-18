@@ -27,6 +27,8 @@ test('搜索词只连接本次显示的资料，每份资料保留索引命中�
     assert.equal(edge.from, query.id);
     assert.equal(edge.to, resource.id);
     assert.equal(edge.category, '检索命中');
+    assert.equal(edge.explanation, '');
+    assert.ok(edge.summary.includes(source.field));
     assert.equal(edge.evidence[0].heading, source.field);
     assert.equal(edge.evidence[0].quote, source.text);
     assert.deepEqual(edge.evidence[0].highlights, source.terms);
@@ -74,6 +76,7 @@ test('只有排除条件时展示条件命中，空关键词浏览目录不虚�
   const hits = graph.edges.filter(e => e.category === '筛选命中');
   assert.equal(hits.length, shown.length);
   assert.ok(hits.every(e => e.evidence[0].heading === '检索条件'));
+  assert.ok(hits.every(e => e.evidence[0].quote === '排除题名“保温瓶”'));
   const browse = buildSearchNetwork(copy, shown, new Map(), '');
   assert.ok(browse.nodes.every(n => n.kind !== 'query'));
   assert.ok(browse.edges.every(e => !e.id.startsWith('hit:')));

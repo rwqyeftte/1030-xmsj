@@ -1,3 +1,5 @@
+import {XIcon} from '@phosphor-icons/react/X';
+import {ArrowUpRightIcon} from '@phosphor-icons/react/ArrowUpRight';
 import {useEffect,useId,useRef,useState} from 'react';
 import type {SourceAnchor} from '../contracts/domain';
 import {requestAI} from './ai';
@@ -113,10 +115,10 @@ function ConversationPanel({storageKey,title,scopeLabel,resourceIds,topicId,page
   }
   return <section className="research-chat" aria-labelledby={labelId} data-testid="research-chat">
     <header className="chat-heading"><div><h2 id={labelId}>{title}</h2><p>{scopeLabel}</p></div>
-      {onClose&&<button type="button" onClick={onClose} aria-label="关闭问答" className="chat-close">×</button>}
+      {onClose&&<button type="button" onClick={onClose} aria-label="关闭问答" className="chat-close"><XIcon size={18} aria-hidden="true"/></button>}
     </header>
     <div className="chat-log" role="log" aria-label="对话记录" aria-relevant="additions" ref={log}>
-      {chat.turns.length===0&&!sending&&resourceIds.length>0&&<div className="chat-starters"><p>你想了解什么？</p>{suggestions.map(s=><button type="button" key={s} onClick={()=>{compose(s);input.current?.focus();}}>{s}<span aria-hidden="true">↗</span></button>)}</div>}
+      {chat.turns.length===0&&!sending&&resourceIds.length>0&&<div className="chat-starters"><p>你想了解什么？</p>{suggestions.map(s=><button type="button" key={s} onClick={()=>{compose(s);input.current?.focus();}}>{s}<ArrowUpRightIcon size={16} aria-hidden="true"/></button>)}</div>}
       {chat.turns.map((turn,i)=><div className="chat-turn" key={i}>
         <Message role="user"><p>{turn.question}</p></Message>
         <Message role="assistant"><p>{turn.answer}</p>
@@ -134,7 +136,7 @@ function ConversationPanel({storageKey,title,scopeLabel,resourceIds,topicId,page
       }}/>
       <div className="chat-controls">
         {chat.turns.length>0&&<button type="button" className="chat-restart" disabled={!!sending} onClick={()=>{setChat({turns:[],draft:''});setAccepted(null);setError('');input.current?.focus();}}>清空对话</button>}
-        <button type="submit" className="chat-send" disabled={!!sending||!chat.draft.trim()}>{sending?'回答中…':error?'重新发送':'发送'}</button>
+        <button type="submit" className="primary chat-send" disabled={!!sending||!chat.draft.trim()}>{sending?'回答中…':error?'重新发送':'发送'}</button>
       </div>
     </form>}
   </section>;

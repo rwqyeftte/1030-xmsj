@@ -8,6 +8,8 @@ export interface ContextNode {
   subtitle?: string;
   href?: string;
   kind?: 'query' | 'resource' | 'note' | 'idea' | 'facet';
+  mediaType?: Resource['mediaType'];
+  facet?: 'authors' | 'subjects';
   ref?: ObjectRef;
 }
 
@@ -109,7 +111,7 @@ export function catalogNetwork(resources: readonly Resource[], reviewed: readonl
           from:a.id, to:b.id, category, label:title, summary, explanation:summary,
           evidence:matches.map(r => catalogEvidence(r,field,values))});
       } else {
-        nodes.push({id:facetId, title, kind:'facet', subtitle:category});
+        nodes.push({id:facetId, title, kind:'facet', facet:field, subtitle:category});
         for (const resource of matches) {
           const summary = '这份资料的' + heading + '中列有“' + title + '”。';
           edges.push({id:facetId + ':item:' + encodeURIComponent(resource.id), from:facetId, to:resource.id,

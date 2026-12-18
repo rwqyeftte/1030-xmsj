@@ -69,7 +69,7 @@ export function buildProjectNetwork(data:AppData,projectId:string):ContextGraph 
     if(r)resources.set(id,r);
     const placement=placementByCard.get(cardKey(ref));
     const node:ContextNode={id,title:item.title.trim()||(ref.kind==='note'?'无标题笔记':'无标题卡片'),ref,
-      kind:ref.kind,authors:r?.authors,subtitle:ref.kind==='note'?'笔记':item.kind,
+      kind:ref.kind,mediaType:r?.mediaType,authors:r?.authors,subtitle:ref.kind==='note'?'笔记':item.kind,
       href:r?'/resources/'+encodeURIComponent(id)+(hasStudySource(data,r)?'/read':''):
         placement?canvasUrl(projectId,placement.boardId,placement.id):workspaceCardUrl(ref)};
     nodes.set(id,node);

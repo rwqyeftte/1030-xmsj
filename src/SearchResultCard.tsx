@@ -1,6 +1,10 @@
 import {localImageMedia} from './local-images';
 import {craftBookId, craftPages} from './craft-book';
 import {BookCover} from './BookCover';
+import {TypeIcon} from './NetworkIcons';
+import {BookOpenIcon} from '@phosphor-icons/react/BookOpen';
+import {FolderSimpleIcon} from '@phosphor-icons/react/FolderSimple';
+import {FolderSimplePlusIcon} from '@phosphor-icons/react/FolderSimplePlus';
 import {localPaper,localPaperCover} from './local-papers';
 import type {Resource} from '../contracts/domain';
 import {featuredMaterial,hasStudySource} from './featured';
@@ -46,20 +50,22 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
   const access=resource.access==='restricted'?'访问受限':readable?'可精读':'仅目录';
   const journal=!paper&&resource.mediaType==='paper'?resource.provenance.sourceLabel.split(' · ')[0]:null;
   const typeLabel=resourceMediaLabel(resource)+(paper?'':'资料');
-  const metadata=[resource.authors?.join('、'),journal||resource.subjects.filter(s=>s!=='演示').join(' / '),
+  const [subject,...remaining]=resource.subjects.filter(s=>s!=='演示');
+  const metadata=[resource.authors?.join('、'),journal||remaining.join(' / '),
     !journal&&resource.sourceDate?resourceDateLabel(resource):null].filter((v):v is string=>!!v);
-  const visibleFields=[title,typeLabel,resource.id,...metadata].map(value=>value.toLowerCase());
+  const visibleFields=[title,typeLabel,resource.id,subject||'',...metadata].map(value=>value.toLowerCase());
   const needsExcerpt=hasLocation||terms.some(term=>!visibleFields.some(value=>value.includes(term.toLowerCase())));
   const summary=needsExcerpt?evidence?.text:(paper?.materialNote||item?.source.description);
   const ref={kind:'resource' as const,id:resource.id};
 
-  return <article className={'search-record '+(grid?'search-record-grid':'search-record-list')} data-selected={selected||undefined} data-testid={'resource-card-'+resource.id} data-resource-id={resource.id}>
+  return <article className={'search-record '+(grid?'search-record-grid':'search-record-list')} data-media={resource.mediaType} data-selected={selected||undefined} data-testid={'resource-card-'+resource.id} data-resource-id={resource.id}>
     {cover&&<figure className="search-record-cover">
       {album?<BookCover/>:<img src={cover} alt={item?.source.imageAlt||title+' · 原文第 1 页'} loading="lazy" decoding="async"/>}
     </figure>}
     <div className="search-record-content">
       <div className="search-record-register">
-        <span className="search-record-type"><HitText text={typeLabel} terms={terms}/></span>
+        <span className="search-record-type"><TypeIcon type={resource.mediaType}/><span><HitText text={typeLabel} terms={terms}/></span></span>
+        {evidence?.relevance&&<span className="search-record-relevance">{evidence.relevance==='topic'?'主题匹配':'正文线索'}</span>}
         {!album&&<span className="search-record-code"><HitText text={resource.id} terms={terms}/></span>}
         {edition&&<span>{edition}</span>}
         {resource.isDemo&&<span>合成演示</span>}
@@ -69,8 +75,12 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
         </label>}
       </div>
       <h3 className="search-record-title"><Link to={path}><HitText text={title} terms={terms}/></Link></h3>
-      {metadata.length>0&&<p className="search-record-metadata">{metadata.map((value,i)=><span key={i}><HitText text={value} terms={terms}/></span>)}</p>}
-      {summary&&<p className="search-record-summary">
+      {(subject||metadata.length>0)&&<p className="search-record-metadata">
+        {subject&&<span className="search-record-subject"><HitText text={subject} terms={terms}/></span>}
+        {metadata.map((value,i)=><span key={i}><HitText text={value} terms={terms}/></span>)}
+      </p>}
+      {evidence?.reason&&<p className="search-record-reason"><strong>AI 判断</strong>{evidence.reason}</p>}
+      {summary&&<p className={'search-record-summary'+(evidence?.reason?' search-record-excerpt':'')}>
         {album&&page&&<span className="craft-hit-section">{craftPages[page-1]?.section}　</span>}
         <HitText text={summary} terms={terms}/>
         {hasLocation&&<Link to={readUrl} data-testid="search-hit-source">{page?(paper?'查看原文第 ':'查看节选第 ')+page+' 页':'查看原文段落'}</Link>}
@@ -82,10 +92,10 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
         </Link>)}
       </details>}
       <div className="search-record-actions">
-        <ResourcePreview resource={resource} initialPage={album?page:undefined}/>
-        {readable&&<Link className="search-record-read" to={readUrl}>进入精读</Link>}
-        <button aria-label={'将 '+title+' 加入收藏夹'} onClick={()=>app.openCollectionPicker([ref])}>{collected?'已收藏':'收藏'}</button>
-        <button data-testid={'add-to-project-'+resource.id} onClick={()=>app.openProjectPicker([ref])}>加入项目</button>
+        <ResourcePreview resource={resource} initialPage={album||evidence?.relevance?page:undefined}/>
+        {readable&&<Link className="search-record-read" to={readUrl}><BookOpenIcon size={16} aria-hidden="true"/>进入精读</Link>}
+        <button aria-label={'将 '+title+' 加入收藏夹'} onClick={()=>app.openCollectionPicker([ref])}><FolderSimpleIcon size={16} aria-hidden="true"/>{collected?'已收藏':'收藏'}</button>
+        <button data-testid={'add-to-project-'+resource.id} onClick={()=>app.openProjectPicker([ref])}><FolderSimplePlusIcon size={16} aria-hidden="true"/>加入项目</button>
       </div>
     </div>
   </article>;

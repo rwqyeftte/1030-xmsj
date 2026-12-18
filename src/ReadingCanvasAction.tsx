@@ -1,3 +1,4 @@
+import {SquaresFourIcon} from '@phosphor-icons/react/SquaresFour';
 import {useState} from 'react';
 import type {AppData,ObjectRef,Resource,SourceAnchor} from '../contracts/domain';
 import {placeNode,useApp} from './store';
@@ -43,7 +44,7 @@ export default function ReadingCanvasAction({resource,anchor,projectId,draft,not
       <Link to={canvasUrl(destination.id,node.boardId,node.id)}>查看画布卡片 →</Link>
     </div>}
     {(!node||!projectId)&&<button type="button" className={node?'reading-canvas-secondary':'reading-canvas-place'} disabled={readonly} onClick={place}>
-      <span className="reading-canvas-mark" aria-hidden="true">▦</span>{node?'放到其他项目':'放到项目画布'}
+      <SquaresFourIcon size={18} aria-hidden="true"/>{node?'放到其他项目':'放到项目画布'}
     </button>}
   </div>;
 }

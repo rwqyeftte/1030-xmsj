@@ -10,47 +10,19 @@
 .recommendation-heading { justify-content: flex-start; margin: 0 0 18px; }
 .recommendation-workspace .recommendation-heading h1 {
   margin: 0;
-  font: 400 clamp(27px, 2.25vw, 36px)/1.48 var(--sans);
-  letter-spacing: .045em;
+  font: var(--site-page-title);
+  letter-spacing: normal;
 }
 .recommendation-heading > a {
   margin-inline-start: auto;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
 }
 .recommendation-heading > a:hover { text-decoration: underline; }
-.recommendation-workspace .recommendation-tabs { margin: 0; gap: 8px; border: 0; }
-.recommendation-workspace .recommendation-tabs button {
-  min-height: 34px;
-  padding: 5px 11px;
-  border: 0;
-  border-radius: 4px;
-  color: var(--ink);
-  font: 400 14px/1.55 var(--sans);
-}
-.recommendation-workspace .recommendation-tabs button[aria-pressed=true] {
-  background: var(--site-tint);
-  font-weight: 550;
-}
+.recommendation-workspace .recommendation-tabs { margin: 0; }
 .recommendation-filters { padding: 4px 0 24px; gap: 10px 18px; }
-.recommendation-filters .featured-type-filter { gap: 4px; margin: 0; }
-.recommendation-filters .featured-type-filter button {
-  padding: 4px 9px;
-  border: 0;
-  border-radius: 4px;
-  color: var(--muted);
-  background: transparent;
-}
-.recommendation-filters .featured-type-filter button[aria-pressed=true] {
-  background: var(--site-surface);
-  color: var(--site-action);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--site-accent);
-}
-.recommendation-filters button small { margin-inline-start: 5px; color: inherit; font-variant-numeric: tabular-nums; }
-.recommendation-filters p { margin: 0; font-size: 13px; color: var(--muted); }
+.recommendation-filters p { margin: 0; font-size: 14px; color: var(--muted); }
 .recommendation-filters p span { margin-right: 12px; }
 .recommendation-interests { margin-top: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
 .recommendation-interests p,.recommendation-preference-note { color: var(--muted); font-size: 14px; margin: 4px 0; }
@@ -73,7 +45,7 @@
 .recommendation-grid .resource-description { display: block; font-size: 14px; line-height: 1.65; }
 .recommendation-grid .resource-bibliography,.recommendation-grid .resource-author { color: var(--muted); font-size: 12px; }
 .recommendation-grid .resource-info .actions { align-items: center; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 15px; }
-.recommendation-grid .actions .recommendation-read { font-size: 13px; padding: 5px 0; margin-right: auto; }
+.recommendation-grid .actions .recommendation-read { font-size: 14px; padding: 5px 0; margin-right: auto; }
 .recommendation-grid .actions button:hover { background: #eee; }
 .recommendation-workspace .interest-field {
   min-width: 0;
@@ -109,14 +81,14 @@
 .recommendation-workspace .interest-options input { flex: none; margin: 0; accent-color: var(--site-action); }
 .recommendation-workspace .modal:has(.interest-field) .toolbar { justify-content: flex-end; gap: 8px; padding-top: 8px; }
 .recommendation-workspace .modal:has(.interest-field) .toolbar > :first-child { margin-inline-end: auto; padding-inline: 0; background: transparent; border-color: transparent; color: var(--site-muted); }
-.recommendation-workspace :focus-visible { outline-color: var(--site-focus, #786382); }
+.recommendation-workspace :focus-visible { outline-color: var(--site-focus); }
 .local-resource-cover {
   display: flex;
   justify-content: center;
   align-items: stretch;
   height: clamp(170px, 16vw, 210px);
   padding: 9px;
-  background: #f1f0eb;
+  background: var(--site-surface);
 }
 .local-resource-cover img {
   display: block;
@@ -125,8 +97,8 @@
   object-fit: contain;
 }
 .discovery-card-grid .local-resource-cover { margin: 12px 12px 0; }
-.resource-info .local-resource-meta { color: #595953; font-size: 13px; line-height: 1.65; }
-.discovery-card-grid .recommendation-read { font-size: 13px; margin-right: auto; }
+.resource-info .local-resource-meta { color: var(--site-body); font-size: 14px; line-height: 1.65; }
+.discovery-card-grid .recommendation-read { font-size: 14px; margin-right: auto; }
 @media (max-width: 1100px) {
   .recommendation-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }

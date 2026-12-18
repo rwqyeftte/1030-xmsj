@@ -1,3 +1,6 @@
+import {MinusIcon} from '@phosphor-icons/react/Minus';
+import {PlusIcon} from '@phosphor-icons/react/Plus';
+import {SelectionIcon} from '@phosphor-icons/react/Selection';
 import {useEffect,useId,useRef,useState} from 'react';
 import type {PointerEvent,KeyboardEvent} from 'react';
 import type {DemoContent} from '../contracts/domain';
@@ -67,8 +70,8 @@ export default function ImageReader({content,blobUrl,anchor,annotations,onSelect
     if(e.key==='Escape'&&(drawing||corner||gesture.current)){e.preventDefault();e.stopPropagation();cancel();}
   }}>
     <div className="image-note-toolbar" aria-label="图片批注工具">
-      {onSelect&&<div className="row"><button className={drawing?'active':'primary'} aria-pressed={drawing} onClick={()=>{setDrawing(true);setCorner(null);setPending(null);setMessage('拖动框选，或依次点击区域的两个角');}}>{selectLabel}</button><button onClick={()=>choose({x:0,y:0,width:1,height:1})}>{comparison?'选择整图':excerpt?'摘录整图':'整图记笔记'}</button>{drawing&&<button onClick={cancel}>取消框选</button>}</div>}
-      <div className="row image-zoom"><button aria-label="缩小图片" disabled={percentage<=25} onClick={()=>setZoom(Math.max(25,percentage-25))}>−</button><span aria-live="polite">{percentage+'%'}</span><button aria-label="放大图片" disabled={percentage>=300} onClick={()=>setZoom(Math.min(300,percentage+25))}>＋</button><button onClick={()=>setZoom(100)} disabled={zoom===100}>原始大小</button><button onClick={()=>setZoom('fit')}>适合窗口</button></div>
+      {onSelect&&<div className="row"><button className={drawing?'active':'primary'} aria-pressed={drawing} onClick={()=>{setDrawing(true);setCorner(null);setPending(null);setMessage('拖动框选，或依次点击区域的两个角');}}><SelectionIcon size={16} aria-hidden="true"/>{selectLabel}</button><button onClick={()=>choose({x:0,y:0,width:1,height:1})}>{comparison?'选择整图':excerpt?'摘录整图':'整图记笔记'}</button>{drawing&&<button onClick={cancel}>取消框选</button>}</div>}
+      <div className="row image-zoom"><button aria-label="缩小图片" disabled={percentage<=25} onClick={()=>setZoom(Math.max(25,percentage-25))}><MinusIcon size={16} aria-hidden="true"/></button><span aria-live="polite">{percentage+'%'}</span><button aria-label="放大图片" disabled={percentage>=300} onClick={()=>setZoom(Math.min(300,percentage+25))}><PlusIcon size={16} aria-hidden="true"/></button><button onClick={()=>setZoom(100)} disabled={zoom===100}>原始大小</button><button onClick={()=>setZoom('fit')}>适合窗口</button></div>
     </div>
     {onSelect&&<div className="image-reading-hint"><span role="status">{message||(comparison?'框选区域，或选择整张图片作为对照来源。':excerpt?'拖动选取要摘录的区域。':'框选局部，或为整张图片添加笔记。')}</span><details><summary>操作帮助</summary><p>选择“{selectLabel}”后拖动鼠标，或依次点击区域的两个角。选框可拖动移动，四角可调整大小；Esc 取消本次框选。</p><button data-keyboard-selection onClick={()=>{choose({x:.25,y:.25,width:.5,height:.5});requestAnimationFrame(()=>canvas.current?.querySelector<SVGElement>('[data-handle="move"]')?.focus());}}>键盘添加选框</button><p>选框获得焦点后，用方向键移动，Shift＋方向键调整大小。</p></details></div>}
     <div className="image-canvas-viewport" ref={viewport}>

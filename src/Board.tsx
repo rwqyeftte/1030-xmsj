@@ -8,7 +8,7 @@ import {resourceMediaLabel,boardResourceTitle,projectTitle,projectRelationLabels
 import {useBoardGestures} from './useBoardGestures';
 import {BoardFind} from './BoardFind';
 import {CanvasMenu,useWhiteboardShortcuts,type CanvasMenuLocation} from './WhiteboardTools';
-import {boardBounds,fitBoard,centerNode,zoomBoard,freeCardPosition,screenToBoard} from './board-geometry';
+import {boardBounds,fitBoard,fitIfOutside,centerNode,zoomBoard,freeCardPosition,screenToBoard} from './board-geometry';
 import {addSummaryCard} from './board-summary';
 import {BoardCardMenu,BoardSummaryDialog} from './BoardSummary';
 import BoardConnection from './BoardConnection';
@@ -52,6 +52,10 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
  const saved=data.boardViews.find(b=>b.projectId===pid && b.boardId===boardId);
  const initial=saved||{x:0,y:0,zoom:1,selectedNodeIds:[] as string[],mode:'overview' as const,view:'board' as const};
  const [viewport,setViewport]=useDraft('viewport:'+pid+(boardId?':'+boardId:''),{x:initial.x,y:initial.y,zoom:initial.zoom});
+ // Use a temporary transform for a smaller screen. Visiting the board alone
+ // must not replace the saved position or its session draft.
+ const [screenFit,setScreenFit]=useState<typeof viewport|null>(null);
+ const overviewViewport=screenFit??viewport;
  const state=review.split('__').pop()||'';
  const route=resolveBoardLocation(q,initial,nodes,state);
  const [view,setView]=useState(route.view);
@@ -101,7 +105,7 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
    const changedSelection=s.length!==selected.length||s.some((id,index)=>id!==selected[index]);
    const keepWorkingPosition=mode==='inline' && m==='overview' && changedSelection;
    const nextViewport=keepWorkingPosition?workingViewport:viewport;
-   if(keepWorkingPosition)setViewport(nextViewport);
+   if(keepWorkingPosition){setScreenFit(null);setViewport(nextViewport);}
    setLocalViewport(null);setView(v);setMode(m);setSelected(s);
    if(!readonly)commit(d=>{
      const position:BoardView={projectId:pid,boardId,...nextViewport,selectedNodeIds:s,
@@ -113,6 +117,7 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
  }
  function saveViewport(v:typeof viewport) {
    if(mode==='inline'){setLocalViewport(v);return;}
+   setScreenFit(null);
    setViewport(v);
    if(!readonly)commit(d=>{
      const board=d.boardViews.find(b=>b.projectId===pid && b.boardId===boardId);
@@ -190,8 +195,8 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
  const [cardHeights,setCardHeights]=useState<Record<string,number>>({});
  const [resizing,setResizing]=useState<{id:string;width:number}|null>(null);
  const [canvasSize,setCanvasSize]=useState({width:800,height:600});
- const inPlace=mode==='inline'&&!readonly&&!compactBoard&&canvasOrNetwork&&sel&&sel.ref.kind!=='resource'?inPlaceFrame(sel,viewport,canvasSize.width,canvasSize.height,cardHeights[sel.id]):null;
- const workingViewport=inPlace?(localViewport??inPlace.view):viewport;
+ const inPlace=mode==='inline'&&!readonly&&!compactBoard&&canvasOrNetwork&&sel&&sel.ref.kind!=='resource'?inPlaceFrame(sel,overviewViewport,canvasSize.width,canvasSize.height,cardHeights[sel.id]):null;
+ const workingViewport=inPlace?(localViewport??inPlace.view):overviewViewport;
  const sizedNodes=nodes.map(n=>{
    if(inPlace&&sel?.id===n.id)return {...n,width:inPlace.width/workingViewport.zoom,
      height:Math.min(cardHeights[n.id]??inPlace.maxHeight,inPlace.maxHeight)/workingViewport.zoom};
@@ -292,6 +297,20 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
    createConnector,changeConnector,saveRelation:(from,to,type,why,edgeId)=>connectCards(from,to,type,why,false,edgeId),
    chooseTarget:id=>{setLinkStart(id);updateView('board','overview',[id]);}
  });
+ // Check once per measured frame size, never on pan, zoom or a card move.
+ const checkedSize=useRef<typeof canvasSize>();
+ useLayoutEffect(()=>{
+   const frame=canvasRef.current;
+   const {width,height}=canvasSize;
+   if(view!=='board'||!frame||!width||!height||frame.clientWidth!==width||frame.clientHeight!==height)return;
+   const previous=checkedSize.current;
+   if(previous?.width===width && previous.height===height)return;
+   checkedSize.current=canvasSize;
+   if(mode!=='overview'||pendingLocate.current||revealLinkedCard.current||gestures.panning||
+     motion||gestures.marquee||resizing||direct.editing||objectDraft)return;
+   if(previous&&!screenFit&&width>=previous.width&&height>=previous.height)return;
+   setScreenFit(fitIfOutside(boardRects(),viewport,width,height));
+ },[canvasSize,view]);
  const latestBoard=useRef({initial,nodes,state,selected,mode});
  latestBoard.current={initial,nodes,state,selected,mode};
  useEffect(()=>{
@@ -323,7 +342,7 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
    if(pendingLocate.current?.id===sel.id) {
      pendingLocate.current=null;
      revealLinkedCard.current=null;
-     saveViewport(centerNode(sel,frame.clientWidth,frame.clientHeight,viewport.zoom));
+     saveViewport(centerNode(sel,frame.clientWidth,frame.clientHeight,overviewViewport.zoom));
      return;
    }
    if(inPlace){revealLinkedCard.current=null;return;}
@@ -333,17 +352,20 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
    if(!card)return;
    const box=card.getBoundingClientRect(),area=frame.getBoundingClientRect();
    if(box.right<=area.left || box.left>=area.right || box.bottom<=area.top || box.top>=area.bottom){
-     saveViewport(centerNode(sel,frame.clientWidth,frame.clientHeight,viewport.zoom));
+     saveViewport(centerNode(sel,frame.clientWidth,frame.clientHeight,overviewViewport.zoom));
    }
  },[selected,view]);
  function frameSize(){return {width:canvasRef.current?.clientWidth||800,height:canvasRef.current?.clientHeight||500};}
  function locate(n:BoardNode){pendingLocate.current=n;updateView('board','overview',[n.id]);}
- function fit(){
-   const {width,height}=frameSize();
+ function boardRects(){
    const free=Array.from(canvasRef.current?.querySelectorAll<HTMLElement>('[data-board-object]')??[],el=>({
      x:el.offsetLeft,y:el.offsetTop,width:el.offsetWidth,height:el.offsetHeight
    }));
-   saveViewport(fitBoard([...renderedNodes,...childTiles,...free],width,height));
+   return [...renderedNodes,...childTiles,...free];
+ }
+ function fit(){
+   const {width,height}=frameSize();
+   saveViewport(fitBoard(boardRects(),width,height));
  }
  function zoom(value:number){const {width,height}=frameSize();saveViewport(zoomBoard(workingViewport,value,width,height));}
  function openFind(){
@@ -360,7 +382,7 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
    setCanvasMenu(null);setFindOpen(false);setObjectDraft(null);setLinkStart(null);
    requestAnimationFrame(()=>{
      const {width,height}=frameSize();
-     direct.startCard(screenToBoard({x:Math.max(8,width/2-136),y:Math.max(8,height/2-84)},viewport),true);
+     direct.startCard(screenToBoard({x:Math.max(8,width/2-136),y:Math.max(8,height/2-84)},overviewViewport),true);
    });
  }
  useWhiteboardShortcuts({active:view==='board'&&mode==='overview'&&!modal&&!more&&!cardMenu&&!canvasMenu&&!summaryIds&&!direct.editing&&!objectDraft,
@@ -466,6 +488,10 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
    return pathname+'?'+params;
  }
  const boardControls=<div className="simple-board-tools" aria-label="白板操作" data-testid="board-mode">
+   {canvasOrNetwork&&<nav className="board-view-switch" aria-label="白板视图">
+     <Link to={tabUrl('board')} preserveContext={false} aria-current={!networkOpen?'page':undefined} onClick={event=>{if(!networkOpen)event.preventDefault();}}><Icon name="board" size={15}/>画布</Link>
+     <Link to={tabUrl('network')} preserveContext={false} aria-current={networkOpen?'page':undefined} onClick={event=>{if(networkOpen)event.preventDefault();}}><Icon name="relations" size={15}/>项目关系网</Link>
+   </nav>}
    {view==='board'?<>
      {!readonly&&<button className="board-write" onClick={writeCard}><Icon name="plus" size={16}/>写卡片</button>}
      <button ref={libraryToggle} className="board-material-trigger" onClick={toggleMaterialLibrary} aria-expanded={materialLibraryVisible} aria-controls="board-material-library"><Icon name="library" size={16}/>资料与摘录</button>
@@ -473,13 +499,9 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
    {view==='board'&&<div className="board-more" ref={moreBox} onBlur={event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))setMore(false);}}>
      <button ref={moreButton} aria-label="更多" aria-expanded={more} aria-controls="board-more-options" title="更多" onClick={()=>setMore(!more)}><Icon name="more" size={18}/></button>
      {more&&<div className="board-more-options" id="board-more-options" onClick={event=>{if((event.target as Element).closest('button,a'))setMore(false);}}>
-       <button onClick={openFind}>查找当前白板</button>
+       <button onClick={openFind}><Icon name="search" size={15}/>查找当前白板</button>
      </div>}
    </div>}
-   {canvasOrNetwork&&<nav className="board-view-switch" aria-label="白板视图">
-     <Link to={tabUrl('board')} preserveContext={false} aria-current={!networkOpen?'page':undefined} onClick={event=>{if(!networkOpen)event.preventDefault();}}><Icon name="board" size={15}/>画布</Link>
-     <Link to={tabUrl('network')} preserveContext={false} aria-current={networkOpen?'page':undefined} onClick={event=>{if(networkOpen)event.preventDefault();}}><Icon name="relations" size={15}/>项目关系网</Link>
-   </nav>}
  </div>;
  return <div className="project-page research-board" data-workspace-view={view}>{readonly&&<div className="notice">只读归档项目 · 可查看和导出，恢复后才能编辑。<Link to="/me/projects?status=archived">管理归档</Link></div>}
  {headerHost?createPortal(boardControls,headerHost):boardControls}
@@ -545,7 +567,7 @@ function ProjectBoard({pathname,pid,boardId}:{pathname:string;pid:string;boardId
    <button aria-label="撤销" title="撤销 (⌘/Ctrl Z)" disabled={readonly||!steps.undo} onClick={()=>undo()}>撤销</button>
    <button aria-label="重做" title="重做 (⌘/Ctrl Shift Z)" disabled={readonly||!steps.redo} onClick={()=>undo(true)}>重做</button>
  </div>
- <div className="board-bottom" aria-label="画布缩放"><button aria-label="缩小画布" disabled={workingViewport.zoom<=.1} onClick={()=>zoom(workingViewport.zoom-.1)}>−</button><span>{Math.round(workingViewport.zoom*100)}%</span><button aria-label="放大画布" disabled={workingViewport.zoom>=3} onClick={()=>zoom(workingViewport.zoom+.1)}>＋</button><button onClick={fit}>适应画布</button></div></div></>:view==='files'?<div className="file-table"><div className="toolbar"><h2>项目文件</h2><select aria-label="筛选项目文件类型" value={fileFilter} onChange={e=>setFileFilter(e.target.value)}><option value="all">全部类型</option>{Object.entries(mediaLabels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>{filtered.map(m=><div className="project-file-row" key={m.id}><div><strong>{objTitle(m.ref)}</strong><p className="muted">{m.ref.id} · {nodes.some(n=>n.ref.id===m.ref.id)?'已放置':'未放上工作版'}</p></div><label>阅读<select disabled={readonly} value={m.reading} onChange={e=>apply(d=>{d.projectMembers.find(x=>x.id===m.id)!.reading=e.target.value as typeof m.reading})}><option value="unread">未读</option><option value="reading">阅读中</option><option value="read">已读</option></select></label><label>选材<select disabled={readonly} value={m.selection} onChange={e=>apply(d=>{d.projectMembers.find(x=>x.id===m.id)!.selection=e.target.value as typeof m.selection})}><option value="candidate">候选</option><option value="included">纳入</option><option value="excluded">排除</option></select></label><button disabled={readonly} onClick={()=>place(m.ref)}>放到工作版</button><button disabled={readonly} onClick={()=>{setRemoveId(m.id);setModal('remove-member')}}>移出项目</button></div>)}{!filtered.length&&<Empty title="项目没有匹配材料"/>}</div>:<div className="analysis-view"><h2>项目材料构成</h2><p>统计 {resources.length} 份去重资料；{resources.filter(r=>!r.sourceDate).length} 份年代未详。画布重复引用不增加样本数。</p><div className="analysis-bars">{Object.entries(mediaLabels).map(([k,l])=>{const count=resources.filter(r=>r.mediaType===k).length;return <button key={k} onClick={()=>{setFileFilter(k);updateView('files')}}><span>{l}</span><span className="bar" style={{width:Math.max(3,resources.length?count/resources.length*60:0)+'%'}}/><strong>{count}</strong></button>})}</div><h3>主题分布</h3><p className="muted">非互斥标签；同一资料可在多个主题计数。</p><div className="row">{[...new Set(resources.flatMap(r=>r.subjects))].map(s=><span className="tag" key={s}>{s} · {resources.filter(r=>r.subjects.includes(s)).length}</span>)}</div><h3>已记录的研究关系</h3><p className="muted">以下关系由用户确认。相似或已采纳不代表历史事实已被证明。</p>{data.relations.filter(r=>r.projectId===pid).map(r=><div className="relation-row" key={r.id}><strong>{objTitle(r.from)} → {objTitle(r.to)}</strong><p>{relLabels[r.type]} · {r.rationale}</p><small>{r.state==='inactive'?'关联材料移出，关系失效':r.needsReview?'来源更新，需复核':'用户已确认'}</small><button disabled={readonly} onClick={()=>{setRemoveId(r.id);setModal('remove-relation')}}>删除研究关系</button></div>)}</div>}
+ <div className="board-bottom" aria-label="画布缩放"><button aria-label="缩小画布" disabled={workingViewport.zoom<=.1} onClick={()=>zoom(workingViewport.zoom-.1)}><Icon name="minus" size={14}/></button><span>{Math.round(workingViewport.zoom*100)}%</span><button aria-label="放大画布" disabled={workingViewport.zoom>=3} onClick={()=>zoom(workingViewport.zoom+.1)}><Icon name="plus" size={14}/></button><button onClick={fit}>适应画布</button></div></div></>:view==='files'?<div className="file-table"><div className="toolbar"><h2>项目文件</h2><select aria-label="筛选项目文件类型" value={fileFilter} onChange={e=>setFileFilter(e.target.value)}><option value="all">全部类型</option>{Object.entries(mediaLabels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>{filtered.map(m=><div className="project-file-row" key={m.id}><div><strong>{objTitle(m.ref)}</strong><p className="muted">{m.ref.id} · {nodes.some(n=>n.ref.id===m.ref.id)?'已放置':'未放上工作版'}</p></div><label>阅读<select disabled={readonly} value={m.reading} onChange={e=>apply(d=>{d.projectMembers.find(x=>x.id===m.id)!.reading=e.target.value as typeof m.reading})}><option value="unread">未读</option><option value="reading">阅读中</option><option value="read">已读</option></select></label><label>选材<select disabled={readonly} value={m.selection} onChange={e=>apply(d=>{d.projectMembers.find(x=>x.id===m.id)!.selection=e.target.value as typeof m.selection})}><option value="candidate">候选</option><option value="included">纳入</option><option value="excluded">排除</option></select></label><button disabled={readonly} onClick={()=>place(m.ref)}>放到工作版</button><button disabled={readonly} onClick={()=>{setRemoveId(m.id);setModal('remove-member')}}>移出项目</button></div>)}{!filtered.length&&<Empty title="项目没有匹配材料"/>}</div>:<div className="analysis-view"><h2>项目材料构成</h2><p>统计 {resources.length} 份去重资料；{resources.filter(r=>!r.sourceDate).length} 份年代未详。画布重复引用不增加样本数。</p><div className="analysis-bars">{Object.entries(mediaLabels).map(([k,l])=>{const count=resources.filter(r=>r.mediaType===k).length;return <button key={k} onClick={()=>{setFileFilter(k);updateView('files')}}><span>{l}</span><span className="bar" style={{width:Math.max(3,resources.length?count/resources.length*60:0)+'%'}}/><strong>{count}</strong></button>})}</div><h3>主题分布</h3><p className="muted">非互斥标签；同一资料可在多个主题计数。</p><div className="row">{[...new Set(resources.flatMap(r=>r.subjects))].map(s=><span className="tag" key={s}>{s} · {resources.filter(r=>r.subjects.includes(s)).length}</span>)}</div><h3>已记录的研究关系</h3><p className="muted">以下关系由用户确认。相似或已采纳不代表历史事实已被证明。</p>{data.relations.filter(r=>r.projectId===pid).map(r=><div className="relation-row" key={r.id}><strong>{objTitle(r.from)} → {objTitle(r.to)}</strong><p>{relLabels[r.type]} · {r.rationale}</p><small>{r.state==='inactive'?'关联材料移出，关系失效':r.needsReview?'来源更新，需复核':'用户已确认'}</small><button disabled={readonly} onClick={()=>{setRemoveId(r.id);setModal('remove-relation')}}>删除研究关系</button></div>)}</div>}
  </div>
  {materialLibraryVisible&&<BoardMaterials data={data} projectId={pid} nodes={nodes} readonly={readonly}
    onClose={closeMaterialLibrary} onPlace={place} onDrag={setDragMaterial}/>}

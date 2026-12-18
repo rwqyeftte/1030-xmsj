@@ -73,7 +73,7 @@ function Detail({card,cards,projectId,boardId,onOpen}:{card:WorkspaceCard;cards:
   }
   const backlinks=cards.filter(other=>cardMentions(other.body).some(ref=>sameCard(ref,card.ref)));
   const preview=resource && (resource.mediaType==='image'||resource.mediaType==='video');
-  return <article className="cw-detail" aria-label="卡片内容">
+  return <article className="cw-detail" aria-label="卡片内容" data-media={resource?.mediaType??card.ref.kind}>
     <div className="cw-detail-top"><span>{card.type}</span>{editable&&!editing&&<button className="cw-subtle" onClick={()=>setEditing(true)}>编辑卡片</button>}</div>
     {editing?<WorkspaceCardEditor draftKey={cardKey(card.ref)} initialTitle={card.title} initialBody={card.body} cards={cards} editing={card.ref}
       onSave={save} onCancel={()=>setEditing(false)}/>:<>
@@ -190,6 +190,7 @@ export default function CardWorkspace(props:CardWorkspaceProps) {
 function CardCollection({app,projectId,boardId,initialRef,initialTag,onOpenCard}:CardWorkspaceProps) {
   const {data,commit}=useApp();
   const cards=useMemo(()=>workspaceCards(data),[data]);
+  const resources=useMemo(()=>new Map(data.resources.map(r=>[r.id,r])),[data.resources]);
   const [selected,setSelected]=useState<ObjectRef|undefined>(initialRef),[creating,setCreating]=useState(false);
   const [filter,setFilter]=useState(''),[type,setType]=useState(''),[tag,setTag]=useState(initialTag||'');
   const [view,setView]=useState<'grid'|'list'>('grid');
@@ -216,10 +217,10 @@ function CardCollection({app,projectId,boardId,initialRef,initialTag,onOpenCard}
     </div>
     <div className={'cw-collection'+(chosen||creating?' cw-split':'')}>
       <div className="cw-results"><p className="cw-count">{filtered.length} 张{app==='inbox'?'未放入白板的':''}卡片</p>
-        {app==='tags'&&selectedTag?<TagDatabase key={selectedTag.id} tag={selectedTag} cards={filtered} mode={databaseView} onOpen={open}/>:<div className={'cw-items cw-'+view}>{filtered.map(card=><button key={cardKey(card.ref)} className="cw-tile" aria-pressed={!!selected&&sameCard(card.ref,selected)}
+        {app==='tags'&&selectedTag?<TagDatabase key={selectedTag.id} tag={selectedTag} cards={filtered} mode={databaseView} onOpen={open}/>:<div className={'cw-items cw-'+view}>{filtered.map(card=><button key={cardKey(card.ref)} className="cw-tile" data-media={card.ref.kind==='resource'?resources.get(card.ref.id)?.mediaType:card.ref.kind} aria-pressed={!!selected&&sameCard(card.ref,selected)}
           onClick={()=>open(card.ref)} onDoubleClick={()=>onOpenCard?.(card.ref)}>
           <span className="cw-type">{card.type}</span>
-          {card.ref.kind==='resource'&&card.type==='图片'&&<MaterialImage resource={data.resources.find(r=>r.id===card.ref.id)!}/>}
+          {card.ref.kind==='resource'&&card.type==='图片'&&<MaterialImage resource={resources.get(card.ref.id)!}/>}
           {card.title&&<strong>{card.title}</strong>}
           <span className="cw-tile-copy">{card.anchors.map(anchorQuote).find(Boolean)||displayCardBody(card.body)||(card.anchors[0]&&anchorLabel(card.anchors[0]))}</span>
           <span className="cw-tile-tags">{tags.filter(t=>t.cards.some(ref=>sameCard(ref,card.ref))).map(t=><small key={t.id}># {t.name}</small>)}</span>

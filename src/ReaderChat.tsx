@@ -113,7 +113,7 @@ export function MediaNotesTools({resource,anchor,onAccept,children}:{resource:Re
     initialSource.current=null;
   },[anchor?.id]);
   return <div className="reader-tools media-study-tools">
-    <div className="tabs"><button aria-pressed={!chat} className={!chat?'active':''} onClick={()=>setChat(false)}>笔记</button>
+    <div className="tabs channel-tabs"><button aria-pressed={!chat} className={!chat?'active':''} onClick={()=>setChat(false)}>笔记</button>
       <button aria-pressed={chat} className={chat?'active':''} onClick={()=>{setOpened(true);setChat(true);}}>AI 辅助</button></div>
     <div hidden={chat}>{children}</div>
     {opened&&<div hidden={!chat}><ReaderChat resource={resource} onAccept={onAccept&&((text)=>{onAccept(text);setChat(false);})}/></div>}

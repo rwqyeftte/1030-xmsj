@@ -17,7 +17,7 @@ export default function NetworkRelationPicker<E extends ContextEdge>({edges, sel
     groups.set(label, group);
   }
   return <div className="context-edge-select">
-    <label>查看关系<select value={selectedId || ''} onChange={e=>onSelect(edges.find(edge=>edge.id === e.target.value))}>
+    <label><select aria-label="查看关系" value={selectedId || ''} onChange={e=>onSelect(edges.find(edge=>edge.id === e.target.value))}>
       <option value="">选择一条连线</option>
       {Array.from(groups, ([group, rows]) => <optgroup key={group} label={group}>
         {rows.map(edge => <option key={edge.id} value={edge.id}>

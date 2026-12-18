@@ -22,14 +22,14 @@
 .text-selection-toolbar .row { gap: 8px; flex-wrap: wrap; }
 .text-reader [data-text-paragraph] { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; user-select: text; scroll-margin-top: 80px; }
 .text-reader [data-text-paragraph]:focus-visible { outline: 1px dashed #777; outline-offset: 4px; }
-.text-reader mark { background: #e1e1d8; color: inherit; border-bottom: 1px solid #555; }
+.text-reader mark { background: var(--site-line); color: inherit; border-bottom: 1px solid #555; }
 .reader-tools .selected-source-quote { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; margin: 10px 0; }
 .resource-card .modal { text-align: left; }
 .resource-preview { overflow-wrap: anywhere; }
 .resource-preview-content { padding: clamp(12px, 2vw, 22px); border: 0; border-radius: 4px; background: var(--site-surface); max-height: 320px; overflow: auto; }
 .resource-preview-content h3 { margin-top: 0; }
 .resource-preview-content p { line-height: 1.8; white-space: pre-wrap; }
-.resource-preview-content svg, .resource-preview-content img { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+.resource-preview-content svg[role=img], .resource-preview-content img { display: block; width: 100%; max-height: 240px; object-fit: contain; }
 .resource-preview > .actions { justify-content: flex-end; flex-wrap: wrap; }
 @media (max-width: 760px) {
   .resource-metrics { min-width: 46px; gap: 16px; }
@@ -64,10 +64,8 @@
 .preview-entry-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; }
 .resource-detail .detail-reader-entry { flex-shrink: 0; }
 
-.featured-type-filter, .paper-view-switch { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.featured-type-filter { margin:12px 0 18px; }
-.featured-type-filter button, .paper-view-switch button { padding:4px 12px; min-height:32px; font-size:13px; }
-.featured-type-filter button[aria-pressed=true] { background:#292927; border-color:#292927; color:white; }
+.paper-view-switch { display: flex; flex-wrap: wrap; align-items: center; }
+.paper-view-switch button { padding: 4px 12px; min-height: 32px; font-size: 13px; }
 .paper-view-switch { margin:0 0 10px; gap:4px; }
 .paper-view-switch button { border:0; border-radius:var(--site-radius); background:transparent; color:var(--site-muted); }
 .paper-view-switch button[aria-pressed=true] { background:var(--site-tint); color:var(--site-ink); font-weight:500; }

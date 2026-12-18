@@ -5,6 +5,8 @@ import {selectText} from './text-selection.mjs';
 
 // Opt in to one paid AI search request. Default uses a controlled model response.
 const live=process.argv.includes('--live');
+const waterQuestion='我想知道和水有关的论文';
+const buyerQuestion='外国买家怎样改变毯面花样？只看实物研究，排除文学比喻和算法。';
 const originalFetch=globalThis.fetch;
 if(!live) {
   process.env.DEEPSEEK_API_KEY='test-only';
@@ -15,11 +17,33 @@ if(!live) {
     const {input}=sent;
     if(sent.text.format.name==='catalog_query'){
       const {question,publicCatalog}=JSON.parse(input);
-      assert.equal(question,'请找有关保温瓶的图像资料');
+      assert.ok([waterQuestion,buyerQuestion,'请找有关保温瓶的图像资料'].includes(question));
       assert.equal(publicCatalog.length,29);
       assert.ok(publicCatalog.some(r=>r.id==='V02'&&r.title==='南京路夜景'&&r.subjects.includes('商业街景')));
       assert.ok(publicCatalog.every(r=>Object.keys(r).every(k=>['id','type','title','subjects'].includes(k))));
-      const text=JSON.stringify({keywords:['保温瓶'],types:['image']});
+      const text=JSON.stringify({kind:'research',...(
+        question===buyerQuestion?{intent:'买家如何影响地毯纹样设计，排除小说和算法',keywords:['海外指定','洋行'],types:['paper']}:
+        question===waterQuestion?{intent:'水相关的研究',keywords:['水','海浪','水纹','水流'],types:['paper']}:
+        {intent:'保温瓶图像资料',keywords:['保温瓶'],types:['image']})});
+      return Response.json({status:'completed',output:[{content:[{type:'output_text',text}]}]});
+    }
+    if(sent.text.format.name==='paper_review'){
+      const {question,papers}=JSON.parse(input);
+      const matches=[];
+      const choose=(id,quote,reason)=>{
+        const item=papers.find(p=>p.id===id);
+        if(!item)return;
+        const selected=item.passages.find(p=>p.text.includes(quote));
+        assert.ok(selected,id);
+        matches.push({passageId:selected.id,quote,reason,relevance:'passage'});
+      };
+      if(question===buyerQuestion){
+        choose('LP-4233becae539','一部分花样是海外指定的','海外订单直接指定了部分地毯花样，另一些由洋行或工厂请设计师设计。');
+      }else{
+        choose('LP-4420e2e07b21','加强了海浪的流动感与韵律感','以海浪为原形，通过色块和重叠线条表现动势。');
+        choose('LP-a8487ca17c0e','简化的变形使水纹形象更趋于条理化和规律化','分析水纹经过简化变形后如何呈现规律性。');
+      }
+      const text=JSON.stringify({matches});
       return Response.json({status:'completed',output:[{content:[{type:'output_text',text}]}]});
     }
     throw Error('Unexpected model request');
@@ -46,11 +70,56 @@ try {
   await page.reload();
   await expect(page.getByTestId(first)).toBeVisible();
   console.log('PASS DeepSeek search and results reload');
+  if(!live)await verifyPaperSearch(page,base);
   if(!live)await verifyReaderQuestions(page,base);
 } finally {
   await browser?.close();
   await server?.close();
   globalThis.fetch=originalFetch;
+}
+
+async function verifyPaperSearch(page,base){
+  async function search(question){
+    await page.goto(base+'search?mode=ai');
+    await page.getByTestId('search-input').fill(question);
+    await page.getByTestId('search-submit').click();
+  }
+  await search(waterQuestion);
+  await expect(page.getByTestId('gpt-search-plan')).toContainText('正文线索 2 篇');
+  await page.reload();
+  await expect(page.getByTestId('results-count')).toContainText('2 篇论文');
+  await page.locator('[data-edge-id="hit:LP-4420e2e07b21"]').press('Enter',{timeout:6000});
+  const evidence=page.getByTestId('network-evidence');
+  await expect(evidence).toContainText('通过色块和重叠线条表现动势');
+  await expect(evidence.locator('blockquote')).toContainText('加强了海浪的流动感与韵律感');
+  await expect(evidence.getByRole('link',{name:/查看命中原文/})).toHaveAttribute('href',/read\?page=50&view=pdf/);
+  await page.getByRole('button',{name:'列表',exact:true}).click();
+  const pattern=page.getByTestId('resource-card-LP-a8487ca17c0e');
+  await expect(pattern).toContainText('分析水纹经过简化变形后如何呈现规律性');
+  await pattern.getByTestId('search-hit-source').click();
+  await expect(page.locator('.pdf-page-number').first()).toContainText('第 3 /',{timeout:15000});
+  await page.goBack();
+  await page.getByRole('link',{name:'按字面查找「水」'}).click();
+  await expect(page.getByTestId('results-count')).toContainText('共 81 份公开资料');
+  await search(buyerQuestion);
+  await expect(page.getByTestId('gpt-search-plan')).toContainText('正文线索 1 篇');
+  await page.getByRole('button',{name:'列表',exact:true}).click();
+  const carpet=page.getByTestId('resource-card-LP-4233becae539');
+  await expect(carpet).toContainText('海外订单直接指定');
+  await expect(carpet.getByTestId('search-hit-source')).toHaveAttribute('href',/read\?page=2&view=pdf/);
+  await page.screenshot({path:'test-results/ai-judgment-controlled.png'});
+  const size=page.viewportSize();
+  await page.setViewportSize({width:390,height:844});
+  await expect(carpet).toBeVisible();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.route('**/api/reader',route=>route.fulfill({status:503,json:{error:'unavailable'}}));
+  await search(waterQuestion);
+  await expect(page.getByRole('alert')).toContainText('AI 检索未完成');
+  await expect(page.getByTestId('gpt-search-plan')).toHaveCount(0);
+  await expect(page.getByTestId('search-input')).toHaveValue(waterQuestion);
+  await page.unroute('**/api/reader');
+  await page.setViewportSize(size);
+  console.log('PASS 模型审读、原文页、关系网、逐字检索和移动端服务中断');
 }
 
 async function verifyReaderQuestions(page,base){

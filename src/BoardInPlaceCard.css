@@ -1,10 +1,10 @@
 .board-inplace {
   position:absolute;z-index:5;min-width:0;overflow:auto;overscroll-behavior:contain;transform-origin:top left;
   border:1px solid var(--site-line);border-radius:8px;background:white;color:var(--site-ink);text-align:start;
-  box-shadow:0 10px 36px #213d2a24,0 2px 5px #213d2a16;outline:none;user-select:text;cursor:auto;
+  box-shadow:0 10px 36px #00000024,0 2px 5px #00000016;outline:none;user-select:text;cursor:auto;
 }
 .research-board .work-center:has(.board-inplace)>.board-footline {
-  position:static;flex:none;padding:3px 12px 6px;background:#f6f6f2;
+  position:static;flex:none;padding:3px 12px 6px;background:var(--site-surface);
 }
 .inplace-content,.board-quick-dialog .board-focus-body {padding:16px 20px;scrollbar-gutter:auto;}
 .quick-note-header {display:flex;align-items:center;gap:3px;margin-bottom:12px;}
@@ -33,10 +33,11 @@
 .quick-note-links a {color:var(--site-action);}
 .quick-note-footer .quick-note-done {
   flex:none;margin-left:auto;min-height:36px;padding:5px 17px;
-  background:var(--site-action);color:white;border:1px solid var(--site-action);border-radius:var(--site-radius);font:550 14px/1.5 var(--desk-font,sans-serif);
+  background:var(--site-action);color:white;border:1px solid var(--site-action);border-radius:var(--site-pill);font:550 14px/1.5 var(--desk-font,sans-serif);
 }
-.quick-note-footer .quick-note-done:hover {background:var(--site-action-hover);}
-.quick-note-problem {margin-top:8px;color:#7d3a2a;font-size:14px;}
+.quick-note-footer .quick-note-done:hover:not(:disabled) {background:var(--site-action-hover);}
+.quick-note-footer .quick-note-done:active:not(:disabled) {background:var(--site-action-down);}
+.quick-note-problem {margin-top:8px;color:var(--site-ink);font-size:14px;}
 .quick-note-readonly p {white-space:pre-wrap;}
 .board-focus-dialog.board-quick-dialog {width:min(540px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 24px);border:1px solid var(--site-line);border-radius:8px;}
 @media(max-width:600px){
@@ -66,4 +67,4 @@
 .quick-related-notes ul {margin:0;padding:0;list-style:none;max-height:140px;overflow:auto;}
 .quick-related-notes li button {background:none;border:0;text-align:start;color:var(--site-action);padding:5px 2px;overflow-wrap:anywhere;}
 .quick-related-notes li button:hover {text-decoration:underline;text-underline-offset:.2em;}
-.quick-note-done:disabled {opacity:.5;cursor:default;}
+.quick-note-footer .quick-note-done:disabled {background:var(--site-disabled);color:var(--site-disabled-text);opacity:1;border-color:transparent;cursor:not-allowed;}

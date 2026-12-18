@@ -1,6 +1,6 @@
 .board-focus-writing {width:100%;max-width:790px;margin:0 auto;color:var(--site-ink);min-width:0;}
 .board-focus-writing h2,.board-focus-writing .focus-writing-title {
-  font:550 clamp(21px,2.2vw,29px)/1.42 var(--desk-font,sans-serif);letter-spacing:0;
+  font:650 clamp(21px,2.2vw,29px)/1.42 var(--desk-font,sans-serif);letter-spacing:0;
   color:var(--site-ink);margin:0 0 20px;overflow-wrap:anywhere;
 }
 .board-focus-writing input.focus-writing-title {display:block;width:100%;min-height:42px;border:1px solid transparent;border-radius:5px;background:transparent;padding:2px 4px;margin-left:-4px;}
@@ -22,9 +22,7 @@
 .board-focus-writing .focus-writing-body textarea:focus-visible {border-color:var(--site-focus);outline:2px solid var(--site-accent);outline-offset:0;}
 .focus-writing-actions {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:12px;}
 .focus-writing-actions small,.focus-writing-version {color:var(--site-muted);font-size:12px;}
-.focus-writing-actions button {min-height:33px;padding:6px 14px;border-radius:5px;font-size:13px;}
-.board-focus-writing .focus-writing-actions .primary {background:var(--site-action);border-color:var(--site-action);color:white;}
-.board-focus-writing .focus-writing-actions .primary:disabled {background:var(--site-surface);border-color:var(--site-line);color:var(--site-muted);}
+.focus-writing-actions button {min-height:33px;padding:6px 14px;border-radius:var(--site-pill);font-size:13px;}
 .board-focus-writing .summary-provenance {margin-top:24px;}
 @media(max-width:640px) {
   .board-focus-writing h2,.board-focus-writing .focus-writing-title {font-size:22px;margin-bottom:14px;}

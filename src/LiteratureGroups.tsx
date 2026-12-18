@@ -2,6 +2,7 @@ import {useMemo} from 'react';
 import type {LiteratureGraph} from './literature-relations';
 import {graphScope, literatureCount, unlinkedGroup} from './literature-network';
 import {layoutTopicGraph} from './literature-topic-layout';
+import {nodeType, nodeTypes} from './NetworkIcons';
 
 export default function LiteratureGroups({graph, members, choose}: {
   graph: LiteratureGraph; members: Map<string,Set<string>>; choose: (group: string) => void;
@@ -25,7 +26,8 @@ export default function LiteratureGroups({graph, members, choose}: {
         <span><strong>{key === unlinkedGroup ? '暂无已核对的关联' : key}</strong><small>{count} · {edges} 条关联</small></span>
         {drawing && <svg viewBox={'0 0 ' + drawing.width + ' ' + drawing.height} aria-hidden="true" focusable="false">
           {lines.map(({id, from, to}) => <line key={id} x1={from.x} y1={from.y} x2={to.x} y2={to.y}/>)}
-          {drawing.nodes.map(node => <circle key={node.paper.id} cx={node.x} cy={node.y} r={Math.min(8,drawing.width / 34)}/>)}
+          {drawing.nodes.map(node => <circle key={node.paper.id} cx={node.x} cy={node.y} r={Math.min(24,drawing.width / 34)}
+            fill={nodeTypes[nodeType(node.paper)].color}/>)}
         </svg>}
       </button>
     )}

@@ -1,3 +1,4 @@
+import {SidebarIcon} from '@phosphor-icons/react/Sidebar';
 import {useEffect,useId,useRef,useState} from 'react';
 import type {Resource} from '../contracts/domain';
 import {paperParagraphs} from './paper-text';
@@ -108,7 +109,7 @@ export default function TextReader({resource,content,paragraphId,zoom,anchor,onN
     <div className="text-selection-toolbar" aria-label="文字摘录操作">
       {sections.length>0&&<button className="paper-outline-toggle" type="button" ref={outlineToggle} aria-expanded={outlineOpen} aria-controls={outlineId}
         onClick={()=>setOutlineOpen(open=>!open)}>
-        <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="2" y="3" width="14" height="12" rx="1.5"/><path d="M7 3v12"/></svg>
+        <SidebarIcon size={17} aria-hidden="true"/>
         本篇结构
       </button>}
       {selectable&&<span aria-live="polite">{pending?`已选 ${Array.from(pending.quote.replace(/\n/g,'')).length} 字`:actionLabel==='摘录选段'?'选中文字后即可摘录。':'选中一句话或一段文字，即可记笔记；支持跨段选择。'}</span>}

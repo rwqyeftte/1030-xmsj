@@ -1,3 +1,4 @@
+import Icon from './WorkspaceIcon';
 import {useLayoutEffect,useMemo,useRef,useState} from 'react';
 import type {AppData,BoardNode} from '../contracts/domain';
 import {materialInfo,sourceExcerpt} from './BoardMaterials';
@@ -57,13 +58,13 @@ export function BoardFind({data,nodes,locate,close}:{data:AppData;nodes:BoardNod
       }
     }}>
     <div className="whiteboard-find-row">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+      <Icon name="search" size={16}/>
       <input type="text" ref={field} aria-label="查找当前白板的卡片" placeholder="在当前白板查找…" value={query}
         onChange={e=>{const next=e.target.value;setQuery(next);show(find(next)[0]);}}/>
       <span className="whiteboard-find-count" role="status">{normalized(query)?(matches.length?index+1:0)+' / '+matches.length:''}</span>
-      <button type="button" aria-label="上一个匹配项" title="上一个匹配项 (Shift+Enter)" disabled={!matches.length} onClick={()=>step(-1)}>↑</button>
-      <button type="button" aria-label="下一个匹配项" title="下一个匹配项 (Enter)" disabled={!matches.length} onClick={()=>step(1)}>↓</button>
-      <button type="button" aria-label="关闭白板查找" title="关闭 (Esc)" onClick={close}>×</button>
+      <button type="button" aria-label="上一个匹配项" title="上一个匹配项 (Shift+Enter)" disabled={!matches.length} onClick={()=>step(-1)}><Icon name="previous" size={16}/></button>
+      <button type="button" aria-label="下一个匹配项" title="下一个匹配项 (Enter)" disabled={!matches.length} onClick={()=>step(1)}><Icon name="next" size={16}/></button>
+      <button type="button" aria-label="关闭白板查找" title="关闭 (Esc)" onClick={close}><Icon name="close" size={16}/></button>
     </div>
     {normalized(query)&&<div className="whiteboard-find-title">{matches[index]?.title??'当前白板没有匹配卡片'}</div>}
   </form>;

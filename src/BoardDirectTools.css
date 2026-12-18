@@ -39,12 +39,6 @@
 .inline-edge-name button,.inline-edge-heading button {min-height:27px;white-space:nowrap}
 .inline-edge-research {border-top:1px solid var(--site-line);padding-top:8px;font-size:13px}
 
-.research-board :is(.board-inline-editor,.whiteboard-object-editor) button.primary {
-  background:var(--site-action);border-color:var(--site-action);color:var(--site-paper);
-}
-.research-board :is(.board-inline-editor,.whiteboard-object-editor) button.primary:hover:not(:disabled) {
-  background:var(--site-action-hover);
-}
 @media(max-width:760px){
   .research-board :is(.board-inline-editor,.whiteboard-object-editor) :is(input,textarea,select) {font-size:16px;}
 }

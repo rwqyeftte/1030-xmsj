@@ -41,7 +41,7 @@ function BookReadings({readings}: {readings: LiteratureReading[]}) {
         </select>
       </label>
     </div>
-    {selection && <NetworkEvidencePanel literature edge={selection} panelRef={panel} onClose={()=>select('')} titleOf={()=>''}/>}
+    {selection && <NetworkEvidencePanel literature edge={selection} panelRef={panel} onClose={()=>select('')}/>}
   </section>;
 }
 

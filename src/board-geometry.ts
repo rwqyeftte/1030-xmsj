@@ -14,6 +14,15 @@ export function fitBoard(rects:BoardRect[],width:number,height:number):Viewport 
   const zoom=Math.min(1,Math.max(.1,Math.min(Math.max(1,width)/b.width,Math.max(1,height)/b.height)));
   return {x:(width-b.width*zoom)/2-b.x*zoom,y:(height-b.height*zoom)/2-b.y*zoom,zoom};
 }
+// A saved desktop view may show only empty space in a smaller canvas.
+// Even a partially visible card is enough to keep the existing position.
+export function fitIfOutside(rects:BoardRect[],view:Viewport,width:number,height:number):Viewport|null {
+  if(width<=0||height<=0||!rects.length)return null;
+  const {x,y,zoom}=view;
+  const visible=rects.some(r=>r.x*zoom+x<width && (r.x+r.width)*zoom+x>0 &&
+    r.y*zoom+y<height && (r.y+r.height)*zoom+y>0);
+  return visible?null:fitBoard(rects,width,height);
+}
 export function centerNode(node:BoardRect,width:number,height:number,zoom:number):Viewport {
   return {x:width/2-(node.x+node.width/2)*zoom,y:height/2-(node.y+node.height/2)*zoom,zoom};
 }

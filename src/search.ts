@@ -8,8 +8,11 @@ import {localPaper} from './local-papers';
 import {localImage} from './local-images';
 import type {LocalPaperIndex} from './local-paper-search';
 import {resourceMediaLabel,resourceTitle} from './presentation';
+import {verifiedPaperMatch} from './paper-relevance';
 
 export interface SearchEvidence {
+  relevance?: 'topic'|'passage';
+  reason?:string;
   field: string;
   text: string;
   terms: string[];
@@ -32,6 +35,7 @@ export function searchHitUrl(resource: Resource, evidence?: SearchEvidence) {
 }
 
 export interface CatalogSearch {
+  research?: {intent:string;reviewed:number;topics:number;passages:number;discarded:number};
   results: Resource[];
   evidence: Map<string, SearchEvidence>;
   typeCounts: Partial<Record<MediaType, number>>;
@@ -159,7 +163,10 @@ function excerpt(text:string, terms:string[]) {
   return (start?'…':'')+text.slice(start,end)+(end<text.length?'…':'');
 }
 
-function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:QueryRecord['rules'], album:boolean) {
+function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:QueryRecord['rules'], album:boolean, paper?:ReturnType<typeof verifiedPaperMatch>) {
+  // undefined = a regular search. null = no verified match in the model review.
+  if(paper!==undefined && !rules.length) return paper;
+  if(paper!==undefined) terms=[];
   const rows=fields.map(entry=>({entry,lower:entry.text.toLowerCase(),words:new Set<string>()}));
   const found=new Set<string>();
   for(const row of rows){
@@ -178,7 +185,7 @@ function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:
       }
     }
   }
-  let hit:boolean|null=terms.length ? (modelPlan?found.size>0:found.size===terms.length) : null;
+  let hit:boolean|null=paper!==undefined ? !!paper : terms.length ? (modelPlan?found.size>0:found.size===terms.length) : null;
   for(const rule of rules){
     const value=normalize(rule.value);
     const matching=rows.filter(row=>row.entry.key===rule.field && value && row.lower.includes(value));
@@ -189,6 +196,7 @@ function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:
     else hit=hit&&(rule.operator==='NOT'?!matches:matches);
   }
   if(hit===false) return null;
+  if(paper) return paper;
 
   let score=0, best=0, evidence:SearchEvidence|undefined;
   const matchedPages=new Set<number>();
@@ -222,7 +230,7 @@ function matchResource(fields:Entry[], terms:string[], modelPlan:boolean, rules:
 
 export function searchCatalog(data:AppData, params:URLSearchParams, index?:LocalPaperIndex):CatalogSearch {
   const results:Resource[]=[], evidence=new Map<string,SearchEvidence>(), typeCounts:CatalogSearch['typeCounts']={};
-  const catalog={results,evidence,typeCounts};
+  const catalog:CatalogSearch={results,evidence,typeCounts};
   const resources=data.resources.filter(r=>r.visibility==='public'&&isCatalogEntry(r));
   const query=data.savedQueries.find(x=>x.id===params.get('queryId'));
   if(params.get('queryId')&&!query) return catalog;
@@ -232,6 +240,11 @@ export function searchCatalog(data:AppData, params:URLSearchParams, index?:Local
   const inferred=ai&&!plan?descriptionTerms(resources,q):[];
   const terms=[...new Set((plan?.keywords??(inferred.length?inferred:q.split(/\s+/))).map(normalize).filter(Boolean))];
   const types=(params.get('types')||'').split(',').filter(Boolean);
+  const review=plan?.review;
+  const judgments=new Map(review?.matches.map((match,position)=>[match.resourceId,{match,position}]));
+  if(review && (!types.length||types.includes('paper'))) {
+    catalog.research={intent:review.intent,reviewed:review.reviewed,topics:0,passages:0,discarded:review.discarded||0};
+  }
   const subjects=(params.get('subjects')||'').split(',').filter(Boolean);
   const topicId=params.get('topicId'), topic=data.topics.find(t=>t.id===topicId);
   const access=params.get('access'), source=params.get('source'), date=params.get('date');
@@ -247,13 +260,21 @@ export function searchCatalog(data:AppData, params:URLSearchParams, index?:Local
     const album=r.id===craftBookId;
     if(subjects.length&&!subjects.some(s=>r.subjects.includes(s)||album&&craftSubjects.includes(s))) continue;
     if(plan?.types.length&&!plan.types.includes(r.mediaType)) continue;
-
-    const fields=terms.length||query?.rules.length?entries(r,r.contentId?contents.get(r.contentId):undefined,index):[];
-    const match=matchResource(fields,terms,!!plan,query?.rules||[],album);
+    const reviewed=review && r.mediaType==='paper';
+    const decision=judgments.get(r.id);
+    if(reviewed&&!decision&&!query?.rules.length)continue;
+    const fields=terms.length||query?.rules.length||decision?entries(r,r.contentId?contents.get(r.contentId):undefined,index):[];
+    const paper=reviewed ? (decision?verifiedPaperMatch(r,fields,decision.match,decision.position):null) : undefined;
+    if(catalog.research&&decision&&paper===null)catalog.research.discarded++;
+    const match=matchResource(fields,terms,!!plan,query?.rules||[],album,paper);
     if(!match) continue;
     typeCounts[r.mediaType]=(typeCounts[r.mediaType]??0)+1;
     if(types.length&&!types.includes(r.mediaType)) continue;
     results.push(r);
+    if(catalog.research && match.evidence?.relevance) {
+      if(match.evidence.relevance==='topic') catalog.research.topics++;
+      else catalog.research.passages++;
+    }
     ranking.set(r.id,match);
     if(match.evidence) evidence.set(r.id,match.evidence);
     else if(album && subjects.length){

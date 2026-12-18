@@ -4,6 +4,7 @@ import {findNetworkEdge, type ContextEdge, type ContextGraph} from './context-ne
 import LiteratureTopicMap from './LiteratureTopicMap';
 import NetworkEvidencePanel from './NetworkEvidencePanel';
 import NetworkRelationPicker from './NetworkRelationPicker';
+import {NetworkIcon} from './NetworkIcons';
 import {bookReadingsUrl} from './literature-relations';
 import {Link,nav,useLocation} from './ui';
 import './LiteratureGraph.css';
@@ -61,27 +62,32 @@ export default function ContextNetwork({graph,title,emptyText,onAddToProject,chi
   }
 
   return <section className="lit-graph context-network" ref={section} aria-labelledby={heading} data-testid="context-network">
-    <header className="lit-header"><h2 id={heading}>{title}</h2>
-      <p>{items.length} 项内容<span aria-hidden="true"> / </span>{filtered.edges.length} 条关系</p>
-    </header>
-    {children}
-    {items.length>0 ? <>
+    <header className="lit-header">
+      <div className="lit-title">
+        <NetworkIcon/>
+        <div><h2 id={heading}>{title}</h2>
+          <p>{items.length} 项内容<span aria-hidden="true"> / </span>{filtered.edges.length} 条关系</p>
+        </div>
+      </div>
       {(canFilter || filtered.edges.length>6) && <div className="context-network-controls">
         {canFilter && <button type="button" className="lit-view-toggle" aria-pressed={sourceOnly} onClick={toggleScope}>
           仅看馆藏对读（{pairs.length}）
         </button>}
         <NetworkRelationPicker edges={filtered.edges} selectedId={selection?.id} titleOf={id=>nodes.get(id)?.title || ''} onSelect={show}/>
       </div>}
+    </header>
+    {items.length>0 ? <>
       <LiteratureTopicMap context graph={filtered} selectedId={selection?.id} onSelect={show}/>
       {readingsUrl ? <p className="lit-empty"><Link to={readingsUrl}>查看《匠韵渲彩》书内对读 ↗</Link></p>
         : !filtered.edges.length && <p className="lit-empty">这些资料之间暂未记录关联。</p>}
     </> : <p className="lit-empty">{emptyText}</p>}
-    {selection && <NetworkEvidencePanel edge={selection} titleOf={id=>nodes.get(id)?.title || ''} panelRef={details}
+    {selection && <NetworkEvidencePanel edge={selection} nodeOf={id=>nodes.get(id)} panelRef={details}
       readingId={query.get('networkRelation')} onSelectReading={id=>{
         query.set('networkRelation',id);
         nav(pathname+'?'+query,{replace:true,preserveScroll:true});
       }}
       onClose={()=>show()} onAdd={onAddToProject && chosen.length>0 ? ()=>onAddToProject(chosen) : undefined}
       addLabel={chosen.length===1?'将这项加入项目':'将这两项加入项目'}/>}
+    {items.length>0 && children}
   </section>;
 }

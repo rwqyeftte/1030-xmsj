@@ -59,7 +59,15 @@ export interface BoardView {projectId:ID;boardId?:ID;x:number;y:number;zoom:numb
 export interface PlanSection {body:string;refs:ObjectRef[];needsReview:boolean}
 export interface ResearchPlan {projectId:ID;revision:number;sections:Record<'topic'|'question'|'method'|'feasibility'|'integration',PlanSection>;updatedAt:string}
 export interface Topic {id:ID;title:string;question:string;intro:string;resourceIds:ID[];isDemoCuration:boolean;status:'published'|'planned'}
-export interface SearchInterpretation {model?:string;keywords:string[];types:string[]}
+export interface PaperJudgment {
+  resourceId:ID; versionId:ID; page:number; paragraphId?:ID;
+  relevance:'topic'|'passage'; reason:string; quote:string;
+}
+export interface SearchInterpretation {
+  model?:string; keywords:string[]; types:string[];
+  kind?:'research'|'lookup'|'browse';
+  review?:{intent:string;reviewed:number;matches:PaperJudgment[];discarded:number};
+}
 export interface QueryRecord {interpretation?:SearchInterpretation;id:ID;ownerId:ID|null;scope:'public';q:string;mode:'standard'|'ai';rules:{field:string;operator:'AND'|'OR'|'NOT';value:string}[];targetProjectId:ID|null}
 export interface ImportJob {id:ID;targetProjectId:ID|null;state:'selected'|'storing'|'review'|'confirming'|'done'|'failed'|'cancelled';fileName:string;blobKey:ID|null;resourceId:ID|null;error:string|null;recognitionIsMock:boolean}
 export interface AICandidate {id:ID;scopeLabel:string;allowedResourceIds:ID[];body:string;anchorIds:ID[];state:'proposed'|'accepted'|'dismissed';isMock:true}

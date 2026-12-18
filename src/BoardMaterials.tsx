@@ -1,3 +1,5 @@
+import Icon from './WorkspaceIcon';
+import {TypeIcon} from './NetworkIcons';
 import {localImageMedia} from './local-images';
 import {Link} from './ui';
 import {useMemo,useState} from 'react';
@@ -50,8 +52,9 @@ export default function BoardMaterials({data,projectId,nodes,readonly,onClose,on
   }
 
   return <aside className="board-material-library" aria-label="资料与摘录" data-testid="project-members" id="board-material-library">
-    <header><h2>资料与摘录</h2><button type="button" onClick={onClose} aria-label="收起资料与摘录">×</button></header>
+    <header><h2>资料与摘录</h2><button type="button" onClick={onClose} aria-label="收起资料与摘录"><Icon name="close" size={17}/></button></header>
     <label className="board-material-search">
+      <Icon name="search" size={16}/>
       <input type="search" placeholder="搜索资料与摘录" aria-label="搜索资料与摘录" value={query} onChange={event=>setQuery(event.target.value)}/>
     </label>
     <div className="board-library-scopes" role="group" aria-label="材料类型">
@@ -77,6 +80,7 @@ export default function BoardMaterials({data,projectId,nodes,readonly,onClose,on
               </div>
               {preview&&<p>{preview}</p>}
               <div className="board-material-action">
+                <TypeIcon type={item.resource?.mediaType??(item.ref.kind==='idea'?'idea':'note')} size={15}/>
                 <small title={item.kind}>{item.kind}</small>
                 <button type="button" disabled={readonly&&!placed} onClick={()=>onPlace(item.ref)}>{placed?'定位卡片':'放到画布'}</button>
               </div>

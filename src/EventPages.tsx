@@ -6,6 +6,9 @@ import {
 } from './events';
 import { Link, nav, useLocation } from './ui';
 import { useApp } from './store';
+import {ArrowLeftIcon} from '@phosphor-icons/react/ArrowLeft';
+import {ArrowRightIcon} from '@phosphor-icons/react/ArrowRight';
+import {ArrowUpRightIcon} from '@phosphor-icons/react/ArrowUpRight';
 import './EventPages.css';
 
 type FormatFilter = 'all' | EventFormat;
@@ -89,7 +92,7 @@ function CalendarDate({ event }: { event: CenterEvent }) {
 
 function EventTags({ event, status, showDemo = false }: { event: CenterEvent; status?: EventStatus; showDemo?: boolean }) {
   return <div className="event-tags">
-    {event.format && <span className="event-format">{formats[event.format]}</span>}
+    {event.format && <span className="event-format" data-format={event.format}>{formats[event.format]}</span>}
     <span>{event.category}</span>{status && <span className={status === 'ongoing' ? 'event-live' : undefined}>{statuses[status]}</span>}
     {event.isDemo && showDemo && <span>示例活动</span>}
   </div>;
@@ -107,7 +110,7 @@ function EventEntry({ event, format, now, past }: { event: CenterEvent; format: 
     <CalendarDate event={event} />
     <div className="event-entry-body">
       <EventTags event={event} status={ongoing ? 'ongoing' : undefined} showDemo={!allDemo} />
-      <h3><Link to={eventPath(format, event)}>{event.title}<span className="event-entry-arrow" aria-hidden="true">→</span></Link></h3>
+      <h3><Link to={eventPath(format, event)}>{event.title}<ArrowRightIcon className="event-entry-arrow" size={17} aria-hidden="true"/></Link></h3>
       <p className="event-entry-summary">{(past && event.recap?.summary) || event.summary}</p>
       <div className="event-entry-logistics">{timeLabel && <span>{timeLabel}</span>}{event.location && <span>{event.location}</span>}{marked && !past && <span className="event-marked">已标记想参加</span>}</div>
     </div>
@@ -174,7 +177,7 @@ function Participation({ event, now }: { event: CenterEvent; now: Date }) {
   return <section className="event-participation">
     <h2>参与方式</h2>
     <p>{event.participation}</p>
-    {registration ? <a className="event-action" href={registration} target="_blank" rel="noopener noreferrer">前往报名 <span aria-hidden="true">↗</span></a>
+    {registration ? <a className="event-action" href={registration} target="_blank" rel="noopener noreferrer">前往报名 <ArrowUpRightIcon size={17} aria-hidden="true"/></a>
       : event.isDemo ? <InterestButton eventId={event.id} />
       : closed && <p className="event-action-note">报名已截止。</p>}
   </section>;
@@ -203,7 +206,7 @@ function EventStory({event}: {event: CenterEvent}) {
       <div className="recap-byline">
         {recap.publisher && <span>{recap.publisher}</span>}
         {recap.publishedAt && <time dateTime={recap.publishedAt}>发布于{publishedDate.format(new Date(recap.publishedAt))}</time>}
-        {recap.url && <a href={recap.url} target="_blank" rel="noopener noreferrer">阅读微信原文 <span aria-hidden="true">↗</span></a>}
+        {recap.url && <a href={recap.url} target="_blank" rel="noopener noreferrer">阅读微信原文 <ArrowUpRightIcon size={17} aria-hidden="true"/></a>}
       </div>
     </header>
     <div className="recap-copy">{recap.blocks?.map((block, index) => <RecapBlock block={block} key={index} />)}</div>
@@ -215,7 +218,7 @@ export function EventDetail() {
   const format = readFormat(search);
   const event = getEvent(pathname.split('/').filter(Boolean).at(-1) ?? '');
   const now = useEventTime();
-  const back = <Link className="event-back" to={eventPath(format)}><span aria-hidden="true">←</span> 返回活动专题</Link>;
+  const back = <Link className="event-back" to={eventPath(format)}><ArrowLeftIcon size={17} aria-hidden="true"/> 返回活动专题</Link>;
   if (!event) return <div className="page event-workspace" data-page-id="P06">
     {back}<h1>找不到这场活动</h1><p>可以返回活动专题查看其他活动。</p>
   </div>;

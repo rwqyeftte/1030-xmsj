@@ -24,8 +24,7 @@ export default function BoardConnection({edgeId,from,to,label,actionLabel,dotted
   const tx=to.x+(horizontal?(dx>=0?0:to.width):to.width/2);
   const ty=to.y+(horizontal?to.height/2:(dy>=0?0:to.height));
   const mx=(sx+tx)/2,my=(sy+ty)/2;
-  const curve=horizontal?`M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`
-    :`M ${sx} ${sy} C ${sx} ${my}, ${tx} ${my}, ${tx} ${ty}`;
+  const line=`M ${sx} ${sy} L ${tx} ${ty}`;
   const gap=Math.abs(tx-sx);
   const close=horizontal&&gap<label.length*12+32;
   const shortLabel=close&&label==='待验证联系'?'待验证':label;
@@ -40,8 +39,8 @@ export default function BoardConnection({edgeId,from,to,label,actionLabel,dotted
     onContextMenu={e=>{e.preventDefault();e.stopPropagation();if(onMenu)onMenu(e.clientX,e.clientY);else if(!disabled)onOpen();}}
     onKeyDown={e=>{if(!disabled && onDelete && (e.key==='Delete'||e.key==='Backspace')){e.preventDefault();onDelete();}if(!disabled&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onOpen();}}}>
     <title>{actionLabel}</title>
-    <path className="edge-hit-area" d={curve}/>
-    <path className="edge-curve" d={curve} strokeDasharray={dotted?'5 4':undefined}/>
+    <path className="edge-hit-area" d={line}/>
+    <path className="edge-line" d={line} strokeDasharray={dotted?'5 4':undefined}/>
     {edgeId&&!drawLabel&&<circle className="edge-center-hit" cx={mx} cy={my} r={10}/>}
     {drawLabel&&<g transform={`translate(${mx} ${my+lift})`}>
       <rect x={-width/2} y="-10" width={width} height="20" rx="5"/>

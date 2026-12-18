@@ -20,7 +20,7 @@
 .research-board button.mindmap-label {display:block;max-width:200px;padding:6px 12px;min-height:30px;color:var(--site-ink);background:var(--site-paper);border:1px solid var(--site-control-line);border-radius:7px;cursor:grab;font-size:13px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-align:left;touch-action:none;}
 .canvas-mindmap>ul>li>.mindmap-topic>.mindmap-label {background:var(--site-tint);color:var(--site-ink);font-weight:550;border-color:var(--site-accent);}
 .mindmap-label:focus-visible {outline:2px solid var(--site-focus);outline-offset:2px;}
-.whiteboard-object-editor {position:absolute;z-index:15;width:min(245px,calc(100% - 12px));padding:14px;background:var(--site-paper);border:1px solid var(--site-line);border-radius:9px;box-shadow:0 5px 20px #31374724;}
+.whiteboard-object-editor {position:absolute;z-index:15;width:min(245px,calc(100% - 12px));padding:14px;background:var(--site-paper);border:1px solid var(--site-line);border-radius:9px;box-shadow:0 5px 20px #00000024;}
 .whiteboard-object-editor label {display:grid;gap:6px;color:var(--site-ink);font-size:13px;font-weight:600;}
 .whiteboard-object-editor textarea,.whiteboard-object-editor input {width:100%;font-family:inherit;font-size:14px;line-height:1.5;background:var(--site-paper);color:var(--site-ink);border:1px solid var(--site-control-line);border-radius:5px;padding:6px 7px;}
 .whiteboard-object-editor>div {display:flex;justify-content:flex-end;gap:5px;margin-top:8px;}

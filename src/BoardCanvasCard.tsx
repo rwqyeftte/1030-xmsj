@@ -1,3 +1,5 @@
+import Icon from './WorkspaceIcon';
+import {TypeIcon} from './NetworkIcons';
 import {useRef,type KeyboardEvent,type ReactNode} from 'react';
 import type {AppData, BoardNode, BoardCardColor, Idea} from '../contracts/domain';
 import {assertWritable,canRead} from './store';
@@ -112,10 +114,12 @@ export default function BoardCanvasCard({data,node,title:nodeTitle,selected,posi
     onContextMenu={event=>{event.preventDefault();onMenu(event.clientX,event.clientY);}}>
     {children}
     {showImage&&<MaterialImage resource={resource} diagram={diagram?.kind==='image'?diagram:undefined}/>}
-    <header>{note?.current&&boardCommit?<EditableNoteTitle level={3} title={title} save={renameNote}/>:<h3>{title}</h3>}
+    <header>
+      {(resource||note||idea)&&<TypeIcon type={resource?.mediaType??(note?'note':'idea')} size={16}/>}
+      {note?.current&&boardCommit?<EditableNoteTitle level={3} title={title} save={renameNote}/>:<h3>{title}</h3>}
       <button className="node-actions" aria-label={'卡片操作 '+accessibleTitle} aria-haspopup="menu" onClick={event=>{
         event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onMenu(rect.left,rect.bottom);
-      }}>⋯</button>
+      }}><Icon name="more" size={18}/></button>
       <button type="button" className="board-card-open" onClick={event=>{event.stopPropagation();onEditCard();}}>打开</button>
     </header>
     {resourceCredit&&<small className="board-resource-credit">{resourceCredit}</small>}

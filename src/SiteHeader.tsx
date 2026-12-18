@@ -8,7 +8,7 @@ const navigation = [
   ['/recommendations', '资源推荐'],
   ['/topics', '活动专题'],
   [workbenchUrl, '研究空间'],
-];
+] as const;
 
 export default function SiteHeader({path, compact}: {path: string; compact: boolean}) {
   const anchor = useRef<HTMLSpanElement>(null);
@@ -26,7 +26,7 @@ export default function SiteHeader({path, compact}: {path: string; compact: bool
 
   return <header className={compact ? 'global-header is-compact' : 'global-header'}>
     <Link className="brand" to="/" aria-label="文献研究中心首页" title="返回首页">
-      <span>文献研究中心<small>LITERATURE RESEARCH CENTER</small></span>
+      <span>LITERA<small>文献研究中心</small></span>
     </Link>
     <div className="global-nav-slot">
       <span ref={anchor} className="global-nav-anchor" aria-hidden="true"/>
@@ -34,7 +34,8 @@ export default function SiteHeader({path, compact}: {path: string; compact: bool
         {navigation.map(([to, label]) => {
           const active = path === to || (to !== '/' && path.startsWith(to + '/')) ||
             (to === workbenchUrl && path.startsWith('/me/'));
-          return <Link key={to} to={to} aria-label={label} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined}>
+          return <Link key={to} to={to} aria-label={label} className={active ? 'active' : undefined}
+            aria-current={active ? 'page' : undefined}>
             {label}
           </Link>;
         })}

@@ -1,4 +1,5 @@
 import {deepSeekTransport} from './deepseek-transport.mjs';
+import {paperCorpus,reviewPapers} from './paper-review.mjs';
 import {parseEnv} from 'node:util';
 import { readFileSync } from 'node:fs';
 
@@ -54,7 +55,7 @@ const photoCatalog={...readContract('featured-images'),...readContract('new-arri
 const videoCatalog={...readContract('featured-videos'),...readContract('new-arrivals-videos')};
 const paperTexts=readContract('paper-texts');
 const publishedTopics=readContract('topics').filter(topic=>topic.status==='published');
-// Course records can be used as context directly. Local records contribute only terms already in the question.
+// Intent parsing uses the small course catalogue. Research review uses the separate public paper index.
 const publicCatalog=[
   ['book',pdfBooks], ['paper',pdfArticles],
   ['image',photoCatalog], ['video',videoCatalog],
@@ -66,23 +67,40 @@ const localSearchTerms=new Set([
   ...(record.subjects||[]),...(record.authors||[]),...(record.designers||[])]).filter(term=>term?.length>1));
 const searchFormat={
   type:'json_schema',name:'catalog_query',strict:true,
-  schema:{type:'object',additionalProperties:false,required:['keywords','types'],properties:{
+  schema:{type:'object',additionalProperties:false,required:['kind','intent','keywords','types'],properties:{
+    kind:{type:'string',enum:['research','lookup','browse']},intent:{type:'string'},
     keywords:{type:'array',items:{type:'string'}},
     types:{type:'array',items:{type:'string',enum:mediaTypes}}
   }}
 };
 
-async function interpretSearch(question){
+let papers;
+async function interpretSearch(question,signal){
   if(typeof question!=='string'||!question.trim()||question.length>1000)throw new ApiError(400,'搜索描述应为 1 至 1000 字。');
   const {result,model}=await structuredAnswer({
-    format:searchFormat,
-    instructions:'将用户检索意图翻译为馆藏目录可匹配的简短关键词。keywords 提供同一主题的至多 5 个替代词（任一命中即可），matchedTerms 是提问中出现的馆藏词。优先保留用户指定的设计者、篇名、书名、原文件名或编号。不把“材料”“资料”等泛词作为主题。如果用户只指定类型，keywords 留空。types 仅填写用户明确要求的类型，否则留空。学术论文对应 paper，普通文章对应 article。没有贴合的主题词时保留用户原关键词，不扩大范围。',
+    format:searchFormat,signal,
+    instructions:'理解研究者的实际问题。按主题、对象、方法、现象、关系或单个概念探索，kind 选 research。准确查找指定篇名、作者、编号、文件名或字面原句选 lookup。仅浏览某类或全部资料选 browse。intent 用一句简短中文概括意图，保留限制与排除条件，不增加假设。keywords 第一项保留核心对象，研究时再提出可用于从原文定位段落的同义词、专业术语或典型表述，至多 10 项，不拆出无关单字，不纳入排除项。精确查找时仅给指定原词，浏览时留空。types 仅填明确要求的资料类型，学术论文对应 paper，普通文章对应 article，未指定则留空。所给目录仅供参考，不限制研究范围。',
     input:{question,publicCatalog,matchedTerms:[...localSearchTerms].filter(term=>question.includes(term)).sort((a,b)=>b.length-a.length).slice(0,20)}
   });
   if(!Array.isArray(result?.keywords)||!Array.isArray(result.types)||!result.keywords.every(x=>typeof x==='string')||!result.types.every(x=>mediaTypes.includes(x)))throw new ApiError(502,'无法解析检索条件，请重试。');
-  const keywords=[...new Set(result.keywords.map(k=>k.trim()).filter(Boolean))].slice(0,5);
-  if(!keywords.length && !result.types.length)keywords.push(question.trim());
-  return {model,keywords,types:[...new Set(result.types)]};
+  const {kind,intent}=result;
+  if(!['research','lookup','browse'].includes(kind)||typeof intent!=='string'||(kind==='research'&&!intent.trim()))
+    throw new ApiError(502,'未能识别检索意图，请重试。');
+  const keywords=[...new Set(result.keywords.map(k=>k.trim()).filter(Boolean))].slice(0,10);
+  if(!keywords.length && kind!=='browse')keywords.push(question.trim());
+  const plan={model,kind,keywords,types:[...new Set(result.types)]};
+  if(kind==='research' && (!plan.types.length||plan.types.includes('paper'))){
+    papers??=paperCorpus(readContract);
+    if(!papers.length)throw new ApiError(503,'公开论文索引暂时不可用。');
+    try {
+      plan.review=await reviewPapers(papers,{question,intent:intent.trim(),keywords},
+        options=>structuredAnswer({...options,signal}));
+    } catch (error) {
+      if(error instanceof ApiError)throw error;
+      throw new ApiError(502,'论文相关性判断未完成，请重试。');
+    }
+  }
+  return plan;
 }
 
 // Build every citable location from the published files, rather than browser-supplied records.
@@ -198,7 +216,7 @@ async function interpretChat(payload) {
   return {answer:citations.length?result.answer.trim():'当前范围的材料不足以回答这个问题。可以指定想核对的资料、书页或段落后再问。',sources:citations,model};
 }
 
-async function structuredAnswer({format,instructions,input}) {
+async function structuredAnswer({format,instructions,input,maxOutput=1000,signal}) {
   const key = deepSeekKey();
   if (!key) throw new ApiError(503, '服务端尚未配置 DEEPSEEK_API_KEY。');
   const model = 'deepseek-flash';
@@ -206,9 +224,9 @@ async function structuredAnswer({format,instructions,input}) {
   try {
     response = await fetch('https://api.deepseek.com/responses', {
       ...await deepSeekTransport(),
-      method:'POST', redirect:'error', signal:AbortSignal.timeout(45000),
+      method:'POST', redirect:'error', signal:signal?AbortSignal.any([signal,AbortSignal.timeout(45000)]):AbortSignal.timeout(45000),
       headers:{Authorization:'Bearer '+key, 'Content-Type':'application/json'},
-      body:JSON.stringify({model, store:false, reasoning:{effort:'none'}, max_output_tokens:1000, text:{format},
+      body:JSON.stringify({model, store:false, reasoning:{effort:'none'}, max_output_tokens:maxOutput, text:{format},
         instructions,input:JSON.stringify(input)})
     });
   } catch { throw new ApiError(502, '无法连接 DeepSeek，请检查服务端网络后重试。'); }
@@ -264,7 +282,11 @@ export function createReaderHandler(siteOrigin) {
       try { payload=JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new ApiError(400,'请求格式无效。'); }
       if(bytes>16384 && payload?.task!=='chat') throw new ApiError(413,'请求过大。');
       let result;
-      if (payload?.task === 'search') result = await interpretSearch(payload.question);
+      if (payload?.task === 'search') {
+        const controller=new AbortController();
+        res.once?.('close',()=>controller.abort());
+        result=await interpretSearch(payload.question,controller.signal);
+      }
       else if (payload?.task === 'read_pdf') result = await interpretPdf(payload);
       else if (payload?.task === 'chat') result = await interpretChat(payload);
       else throw new ApiError(400,'请选择有效的阅读或检索任务。');

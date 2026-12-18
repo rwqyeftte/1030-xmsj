@@ -1,12 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {boardBounds,fitBoard,centerNode,zoomBoard,gestureKind,freeCardPosition,screenToBoard,selectionBox,selectedInBox,zoomAtPoint} from '../src/board-geometry';
+import {boardBounds,fitBoard,fitIfOutside,centerNode,zoomBoard,gestureKind,freeCardPosition,screenToBoard,selectionBox,selectedInBox,zoomAtPoint} from '../src/board-geometry';
 test('适应画布包含所有分散卡片，兼容负坐标与空画布',()=>{
   const cards=[{x:-200,y:40,width:260,height:220},{x:2400,y:1800,width:320,height:260}];
   const view=fitBoard(cards,900,520);
   for(const n of cards){assert.ok(n.x*view.zoom+view.x>=0);assert.ok(n.y*view.zoom+view.y>=0);assert.ok((n.x+n.width)*view.zoom+view.x<=900);assert.ok((n.y+n.height)*view.zoom+view.y<=520);}
   assert.deepEqual(fitBoard([],900,520),{x:0,y:0,zoom:1});
   assert.deepEqual(boardBounds([],20),null);
+});
+test('窄屏只临时适配全部不可见的卡片，保留局部可见的已保存位置',()=>{
+  const cards=[{x:60,y:60,width:260,height:160},{x:390,y:60,width:260,height:160}];
+  const saved={x:431,y:0,zoom:1};
+  for(const width of [390,480])assert.deepEqual(fitIfOutside(cards,saved,width,720),fitBoard(cards,width,720));
+  assert.equal(fitIfOutside(cards,saved,492,720),null);
+  assert.equal(fitIfOutside(cards,{x:-300,y:0,zoom:.5},390,720),null);
+  assert.equal(fitIfOutside(cards,{x:0,y:-110,zoom:.5},390,720)?.zoom,fitBoard(cards,390,720).zoom);
+  assert.equal(fitIfOutside(cards,saved,0,720),null);
+  assert.equal(fitIfOutside([],saved,390,720),null);
+  assert.deepEqual(saved,{x:431,y:0,zoom:1});
 });
 test('定位让卡片居中，缩放保留当前画布中心位置',()=>{
   const n={x:1400,y:800,width:260,height:180},v=centerNode(n,800,600,.8);

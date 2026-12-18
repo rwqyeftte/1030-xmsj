@@ -36,10 +36,8 @@
 .craft-cover-link .craft-jacket { width: min(100%, 350px); height: auto; }
 .craft-front > a:last-child,
 .craft-info .craft-imprint { color: var(--site-muted); font-size: 14px; }
-.craft-info > p { margin: 0 0 12px; font-size: 16px; line-height: 1.9; }
-.craft-tabs { display: flex; gap: 30px; margin: 26px 0 4px; }
-.craft-tabs > a { color: var(--site-muted); padding: 0 0 10px; text-decoration: none; }
-.craft-tabs > a[aria-current] { color: var(--site-ink); border-bottom: 2px solid var(--site-accent); }
+.craft-info > p { margin: 0 0 12px; color: var(--site-body); font-size: 16px; line-height: 1.9; }
+.craft-tabs { display: flex; gap: 30px; margin: 26px 0 12px; }
 .craft-section { border-bottom: 1px solid var(--site-line); }
 .craft-section > .craft-section-heading {
   display: grid;
@@ -49,6 +47,7 @@
   gap: 15px;
   border: 0;
   background: transparent;
+  border-radius: var(--site-radius);
   text-align: left;
   color: var(--site-ink);
   padding: 16px 0;

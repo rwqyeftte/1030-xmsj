@@ -60,5 +60,7 @@ export default function LiteratureRelationPreview({edge, anchor, tooltipId}: Pro
     }
   }, [anchor, edge]);
 
-  return <div ref={ref} id={tooltipId} className="topic-map-tooltip" role="tooltip">{edge.summary}</div>;
+  return <div ref={ref} id={tooltipId} className="topic-map-tooltip" role="tooltip">
+    <strong>{edge.category}</strong>{edge.summary}
+  </div>;
 }
