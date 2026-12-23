@@ -1,10 +1,10 @@
 # 文献研究中心
 
-在文献研究中心，你可以检索设计史资料，精读文字、图像和视频，把选段和观察整理到项目画布。[进入网站](https://rwqyeftte.github.io/1030-xmsj/) · [直接检索](https://rwqyeftte.github.io/1030-xmsj/#/search)
+在文献研究中心，你可以检索设计史资料，精读文字、图像和视频，把选段和观察整理到项目画布。[进入网站](https://litera-center.github.io/) · [直接检索](https://litera-center.github.io/#/search)
 
 ## 从精读到项目画布
 
-2026 年 11 月 13 日更新。以《老字号包装的叙事性设计研究》为例，打开文本精读，在「本篇结构」中选择「2.1 叙事主题」即可跳到对应段落。目录沿用原文编号，范围限于本站收录的节选。[打开文章](https://rwqyeftte.github.io/1030-xmsj/#/resources/A02/read?view=text)
+2026 年 11 月 13 日更新。以《老字号包装的叙事性设计研究》为例，打开文本精读，在「本篇结构」中选择「2.1 叙事主题」即可跳到对应段落。目录沿用原文编号，范围限于本站收录的节选。[打开文章](https://litera-center.github.io/#/resources/A02/read?view=text)
 
 1. 选中文本或 PDF 段落、框选图片区域，或标记视频中的时间点与片段。在白板资料卡中摘录时，可分别填写「卡片标题」和「笔记正文」。只写正文或直接保存选段时，标题会留空。
 2. 点「放到项目画布」。从项目内进入精读时沿用当前项目，独立阅读时可以选择或新建项目。放置后可继续阅读，也可点「查看画布卡片」。
@@ -29,13 +29,13 @@
 
 ## 资料与数据
 
-首页「发现资源」、全站搜索和研究空间共用同一批馆藏，原「论文」与「图片」目录收录 121 份文献和 22 张图片。文献可按原页阅读和检索，图片可打开原图并框选局部。搜索结果和项目白板中的关系图支持点线对读原页、图注和原图。[浏览新入库资料](https://rwqyeftte.github.io/1030-xmsj/#/recommendations?tab=new)
+首页「发现资源」、全站搜索和研究空间共用同一批馆藏，原「论文」与「图片」目录收录 121 份文献和 22 张图片。文献可按原页阅读和检索，图片可打开原图并框选局部。搜索结果和项目白板中的关系图支持点线对读原页、图注和原图。[浏览新入库资料](https://litera-center.github.io/#/recommendations?tab=new)
 
-《匠韵渲彩：上海地毯研究所珍藏画集》按一册图书著录。整册阅读版含 51 页和分篇书签，封面可单独放大。按「匠韵渲彩」「匠韵炫彩」、篇名、设计师、图注或原文件名检索，点击命中页码可直接精读。书内对读和跨馆藏关联收在详情页的「相关资料」中。[浏览画集](https://rwqyeftte.github.io/1030-xmsj/#/resources/LP-craft-book) · [下载高清原页和对照目录](https://github.com/rwqyeftte/1030-xmsj/releases/tag/craft-originals-2026-12)
+《匠韵渲彩：上海地毯研究所珍藏画集》按一册图书著录。整册阅读版含 51 页和分篇书签，封面可单独放大。按「匠韵渲彩」「匠韵炫彩」、篇名、设计师、图注或原文件名检索，点击命中页码可直接精读。书内对读和跨馆藏关联收在详情页的「相关资料」中。[浏览画集](https://litera-center.github.io/#/resources/LP-craft-book) · [下载高清原页和对照目录](https://github.com/rwqyeftte/1030-xmsj/releases/tag/craft-originals-2026-12)
 
 课程材料包括 4 篇论文节选、4 份书籍节选（共 8 个 PDF）、18 张图片预览和 3 段视频预览。课程包未附这些 PDF 和视频的公开再分发许可，图片预览的原作权利信息未载明。保温瓶专题的 3 张图像另有逐件来源及权利说明，并配有本站原创导读。目录中的研究方法练习单独标注，不能作为史料引用。
 
-项目、笔记和个人上传文件保存在访客的浏览器中。访客与本机研究空间在同一浏览器内切换，问答记录保存在当前标签页的会话中。
+项目、笔记和个人上传文件按网址保存在访客的浏览器中。在[旧网址](https://rwqyeftte.github.io/1030-xmsj/)保存的内容仍需用原来的浏览器在旧网址打开。访客与本机研究空间在同一浏览器内切换，问答记录保存在当前标签页的会话中。
 
 ## DeepSeek 检索与问答
 
@@ -61,4 +61,4 @@ npm run dev
 - 构建 Pages 后运行 `npm run test:browser`，用本机 Chrome 检查交互。
 - `node tests/reader-ai.mjs` 验证 AI 检索流程，附加 `--live` 会发送真实模型请求。
 
-推送到 `main` 会触发测试、构建和发布。具体提交的发布状态见 [GitHub Actions](https://github.com/rwqyeftte/1030-xmsj/actions/workflows/deploy-pages.yml)。
+源码在 [rwqyeftte/1030-xmsj](https://github.com/rwqyeftte/1030-xmsj) 维护。推送到 `main` 后原网址自动更新。要同步到正式网址，请运行 [LITERA 发布工作流](https://github.com/litera-center/litera-center.github.io/actions/workflows/deploy-pages.yml)，步骤见[发布说明](docs/GITHUB_PAGES.md)。

@@ -19,7 +19,9 @@ import {chromium,expect} from '@playwright/test';
 import {createServer as createViteServer} from 'vite';
 
 // Serve exact files only: no SPA fallback, matching Pages hash-route requirements.
-const root=path.resolve('dist-pages'),prefix='/1030-xmsj/';
+const root=path.resolve('dist-pages');
+const indexHtml=await fs.readFile(path.join(root,'index.html'),'utf8');
+const prefix=indexHtml.includes('src="/assets/')?'/':'/1030-xmsj/';
 const mimeTypes={
   '.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
   '.json':'application/json','.pdf':'application/pdf','.jpg':'image/jpeg','.webp':'image/webp','.mp4':'video/mp4','.webm':'video/webm'
@@ -829,7 +831,9 @@ try{
   });
   await check('events support discovery, participation, local interest and recaps',()=>eventDiscoveryJourney(browser,base+'#'));
   await check('production assets omit local transfer files and capture hook',async()=>{
-    const html=await fs.readFile(path.join(root,'index.html'),'utf8');assert.ok(html.includes('/1030-xmsj/assets/'));assert.ok(!html.includes('figmacapture'));assert.ok(!html.includes('mcp.figma.com'));
+    assert.ok(indexHtml.includes('src="'+prefix+'assets/'));
+    assert.ok(indexHtml.includes('href="'+prefix+'assets/'));
+    assert.ok(!indexHtml.includes('figmacapture'));assert.ok(!indexHtml.includes('mcp.figma.com'));
     assert.deepEqual((await fs.readdir(root)).sort(),['assets','catalog','index.html']);
     assert.deepEqual(errors,[]);
   });

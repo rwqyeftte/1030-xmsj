@@ -1,6 +1,6 @@
 # 文献研究中心 · GitHub Pages 发布说明
 
-Pages 托管检索、精读、笔记和研究画布的静态前端。公开站的模型请求由 Sites 接口处理，也可用本仓库的 Node.js 服务自托管。[打开网站](https://rwqyeftte.github.io/1030-xmsj/) · [源码仓库](https://github.com/rwqyeftte/1030-xmsj)
+Pages 托管检索、精读、笔记和研究画布的静态前端。公开站的模型请求由 Sites 接口处理，也可用本仓库的 Node.js 服务自托管。[打开网站](https://litera-center.github.io/) · [源码仓库](https://github.com/rwqyeftte/1030-xmsj)
 
 ## 本地运行与发布前检查
 
@@ -8,15 +8,19 @@ Pages 托管检索、精读、笔记和研究画布的静态前端。公开站�
 
 2026 年 11 月 13 日的精读与画布交互可按下面的步骤复核。
 
-1. 打开《老字号包装的叙事性设计研究》的文本精读，用「本篇结构」跳到「2.1 叙事主题」。目录保留收录章节的原编号。[文章精读](https://rwqyeftte.github.io/1030-xmsj/#/resources/A02/read?view=text)
+1. 打开《老字号包装的叙事性设计研究》的文本精读，用「本篇结构」跳到「2.1 叙事主题」。目录保留收录章节的原编号。[文章精读](https://litera-center.github.io/#/resources/A02/read?view=text)
 2. 选中一段文字，记下观察或直接点「放到项目画布」。独立阅读时可选择或创建项目，从项目内阅读时沿用当前项目。PDF 段落、图片区域、视频时间点与片段也支持放入画布。
 3. 点「查看画布卡片」并单击卡片，查看原始来源与个人观察。「回到原文」可定位阅读位置，「返回原工作版位置」可找到原来的卡片。桌面详情显示在右栏，手机上从底部打开。
 
 ## 发布静态前端
 
-1. 在仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-2. 将源码、所需素材、锁文件、测试和 `.github/workflows/deploy-pages.yml` 提交至 `main`。推送会触发工作流，也可在 **Actions → Publish research prototype to GitHub Pages → Run workflow** 手动发布。
-3. 在对应提交的工作流中确认测试、构建和部署成功，再打开部署链接。Pages 使用 `/1030-xmsj/#/search` 等地址，刷新和直接打开时均从目录首页载入。本地开发使用 `/search`。[发布记录](https://github.com/rwqyeftte/1030-xmsj/actions/workflows/deploy-pages.yml)
+两个站点均在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**，共用一份源码和一套馆藏。
+
+1. 将改动推送到 `rwqyeftte/1030-xmsj` 的 `main` 分支。[原站工作流](https://github.com/rwqyeftte/1030-xmsj/actions/workflows/deploy-pages.yml) 自动测试、构建并发布到[原网址](https://rwqyeftte.github.io/1030-xmsj/)。
+2. 进入 [LITERA 发布工作流](https://github.com/litera-center/litera-center.github.io/actions/workflows/deploy-pages.yml)，选择 **Run workflow → main → Run workflow**。该流程读取源码仓库的 `main`，在构建日志中记录实际提交，重新测试后从根目录发布。两次发布之间如有新的源码提交，请核对提交号。
+3. 确认部署成功，打开[检索页](https://litera-center.github.io/#/search)并尝试刷新、打开 PDF 和使用 AI 辅助检索。更换域名后，本机项目和笔记仍保存在原网址下。
+
+本地运行 `GITHUB_REPOSITORY=litera-center/litera-center.github.io npm run build:pages` 可复现正式站根目录路径。未指定仓库时默认构建原站的 `/1030-xmsj/` 路径。本地开发使用 `/search`。
 
 单独交付源码包时运行 `npm run package:pages`。输出目录 `release/1030-xmsj-时间戳/` 内的 `PUBLISH_MANIFEST.json` 记录本次打包文件的大小和 SHA-256。脚本排除开发缓存、浏览器数据、测试截图和本机环境变量文件。
 
@@ -26,9 +30,9 @@ Pages 托管检索、精读、笔记和研究画布的静态前端。公开站�
 
 如需公开版使用 DeepSeek 辅助检索、专题与阅读问答或 PDF 选段解读，需要同时配置后端和前端构建。
 
-1. 在支持 Node.js 22 和 HTTPS 的后端部署这份源码，安装依赖，在后端的 Secret 中设置 `DEEPSEEK_API_KEY`，并设置 `READER_SITE_ORIGIN=https://rwqyeftte.github.io`。
+1. 在支持 Node.js 22 和 HTTPS 的后端部署这份源码，安装依赖，在后端的 Secret 中设置 `DEEPSEEK_API_KEY`，并设置 `READER_SITE_ORIGIN=https://litera-center.github.io`。
 2. 使用 `npm run start:reader-api` 启动服务，监听托管平台提供的 `PORT`。公开 Node 服务每个进程最多同时处理 10 个 AI 请求，所有访客共用。并发已满时返回 HTTP 429，已有请求结束后即可重试。服务不设每小时请求次数上限。
-3. 在 GitHub 仓库的 Actions 变量中，将 `VITE_READER_API_URL` 设为后端完整的 HTTPS 地址，以 `/api/reader` 结尾。重新运行 Pages 工作流，使公开接口地址进入前端构建。密钥保存在后端。
+3. 在发布工作流中或它读取的 Actions 变量中，将 `VITE_READER_API_URL` 设为后端完整的 HTTPS 地址，以 `/api/reader` 结尾。重新运行 Pages 工作流，使公开接口地址进入前端构建。密钥保存在后端。
 4. 打开已部署的站点，提交一次辅助检索或阅读问题来验证模型响应。静态发布成功仅能确认前端已部署。前端缺少接口地址时，会提示服务尚未配置。
 
 本地开发可通过服务端环境变量或被 Git 忽略的 `.env.local` 提供密钥。服务端支持 Windows 系统代理和 `DEEPSEEK_HTTPS_PROXY`。运行 `node tests/reader-ai.mjs` 可检查检索流程，附加 `--live` 会调用真实模型。

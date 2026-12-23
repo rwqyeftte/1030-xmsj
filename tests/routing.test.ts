@@ -1,6 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {browserHref,routeLocation} from '../src/routing';
+import {deploymentBase} from '../vite.config';
+
+test('组织站与项目站分别从根目录和仓库子目录打开同一篇文献',()=>{
+  const path='/resources/LP-craft-book/read?page=17&anchorId=a1';
+  for(const [repository,origin,base] of [
+    ['litera-center/litera-center.github.io','https://litera-center.github.io','/'],
+    ['rwqyeftte/1030-xmsj','https://rwqyeftte.github.io','/1030-xmsj/'],
+  ]){
+    const prefix=deploymentBase('pages',repository);
+    assert.equal(prefix,base);
+    const url=new URL(browserHref(path,true,prefix),origin);
+    assert.equal(url.href,origin+base+'#'+path);
+    const route=routeLocation(url,true);
+    assert.equal(route.pathname+route.search,path);
+  }
+  assert.equal(deploymentBase('pages'),'/1030-xmsj/');
+  assert.equal(deploymentBase('development','rwqyeftte/1030-xmsj'),'/');
+});
 
 test('Pages route keeps query and context within hash, including encoded Chinese',()=>{
   const route='/search/results?q=%E4%BF%9D%E6%B8%A9%E7%93%B6&targetProjectId=project-empty&ctx=ctx-1';
