@@ -41,7 +41,7 @@ export default function VideoReader({resource,content,anchor,onSelect,comparison
   }
   if(!available)return <div className="video-unavailable"><h3>暂未提供可播放的视频</h3><p>已有笔记仍然保留，可在个人笔记中查看。</p></div>;
   return <div className="video-reader">
-    <p className="video-demo-caption">{course?`视频节选 · ${content.durationSec} 秒`:'演示短片 · 20 秒 · 无声'}</p>
+    <p className="video-demo-caption">{course?`视频节选 · ${content.durationSec} 秒`:`观察练习 · ${content.durationSec} 秒 · 无声`}</p>
     <video ref={player} controls playsInline preload="metadata" poster={course?.image??demoPoster} src={course?.file??demoVideo} aria-label={resourceTitle(resource)+'，视频播放器'}
       onLoadedMetadata={e=>{const el=e.currentTarget;setReady(true);setError('');const at=anchor?.startSec??position.time;el.currentTime=Number.isFinite(at)?Math.max(0,Math.min(at,el.duration)):0;setTime(el.currentTime);}}
       onTimeUpdate={e=>{const el=e.currentTarget;if(clipEnd.current!==null&&el.currentTime>=clipEnd.current){const end=clipEnd.current;clipEnd.current=null;el.pause();el.currentTime=end;}setTime(el.currentTime);if(Math.floor(el.currentTime)!==lastPosition.current){lastPosition.current=Math.floor(el.currentTime);setPosition({time:el.currentTime});}}}

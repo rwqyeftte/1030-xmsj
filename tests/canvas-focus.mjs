@@ -30,12 +30,12 @@ export async function canvasFocusJourney(browser,base,capture) {
     await expect(canvas).toBeVisible();
     const article=page.getByTestId('board-node-node-1');
     await expect(article.getByRole('heading')).toHaveText('保温瓶研究准备');
-    await expect(article).not.toContainText('低保真交互测试');
+    await expect(article).not.toContainText('与资料一起保存原文位置');
     const existingNote=page.getByTestId('board-node-node-3');
-    await expect(existingNote.getByRole('heading')).toHaveText('阅读位置能否准确恢复（演示笔记）');
-    await expect(existingNote.getByText('这是针对合成文本的摘录练习，不是史料结论。',{exact:true})).toBeVisible();
+    await expect(existingNote.getByRole('heading')).toHaveText('摘录与原文位置');
+    await expect(existingNote.getByText('摘录时一并记下版次和页码，复读时核对引文的上下文。',{exact:true})).toBeVisible();
     await expect(page.getByTestId('board-node-node-2').getByRole('img')).toBeVisible();
-    await expect(page.getByTestId('board-node-node-4')).not.toContainText('当前目录信息');
+    await expect(page.getByTestId('board-node-node-4')).not.toContainText('核对原件的出版日期');
     const imageCard=await addFromDrawer('资料',imageTitle);
     await expect(imageCard.getByRole('img')).toBeVisible();
     await expect(imageCard.locator('p')).toHaveCount(0);

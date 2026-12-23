@@ -1,5 +1,6 @@
+import {resourceCode} from './resource-code';
 import {localPaper,localPaperTypes} from './local-papers';
-import type { MediaType, Project, Relation, Resource } from '../contracts/domain';
+import type { AppData, MediaType, Project, Relation, Resource, ObjectRef } from '../contracts/domain';
 
 export const mediaLabels: Record<MediaType,string> = {book:'图书',paper:'论文',article:'文章',image:'图片',video:'视频'};
 
@@ -19,29 +20,26 @@ export function noteLinkLabel(title:string,preview='') {
   return text.length>32?text.slice(0,32).join('')+'…':text.join('')||'无标题笔记';
 }
 
-// Figma's revised display names; source records and stable references stay intact.
-// Exact source-name checks keep user edits and imports authoritative.
-const resourceNames: Record<string, [string, string, string?]> = {
-  'DEMO-TEXT': ['保温瓶研究准备｜合成阅读测试文本', '保温瓶研究准备｜文本笔记', '保温瓶研究准备'],
-  'DEMO-IMAGE': ['保温瓶版面｜合成选区测试图', '保温瓶版面｜图片笔记', '保温瓶版面示意图'],
-  'DEMO-VIDEO': ['资料观察过程｜合成时间轴', '资料观察过程｜视频笔记', '资料观察过程'],
-  'DEMO-RESTRICTED': ['受限资料｜权限演示记录', '受限资料｜权限限制'],
-  'PRIVATE-DEMO': ['私人上传｜隐私隔离测试记录', '私人上传｜测试'],
-};
+export {resourceCode};
+
+export function citationCode(data:AppData,ref:ObjectRef) {
+  if(ref.kind!=='resource') return ref.id.replace(/^(note|idea)-demo-/, '$1-');
+  const resource=data.resources.find(item=>item.id===ref.id);
+  return resource?resourceCode(resource):'—';
+}
 
 export function resourceTitle(resource: Pick<Resource, 'id' | 'title'>): string {
-  const names = resourceNames[resource.id];
-  return names && resource.title === names[0] ? names[1] : resource.title;
+  return resource.title;
 }
 
 export function boardResourceTitle(resource: Pick<Resource, 'id' | 'title'>): string {
-  const names = resourceNames[resource.id];
-  return names && names[2] && resource.title === names[0] ? names[2] : resourceTitle(resource);
+  if(resource.id==='DEMO-TEXT' && resource.title==='保温瓶研究准备｜文本笔记')return '保温瓶研究准备';
+  if(resource.id==='DEMO-IMAGE' && resource.title==='保温瓶版面｜图片笔记')return '保温瓶版面示意图';
+  return resourceTitle(resource);
 }
 
 export function projectTitle(project: Pick<Project, 'id' | 'title'>): string {
-  return project.id === 'project-demo-01' && project.title === '日用品广告研究（演示项目）'
-    ? '日用品广告研究' : project.title;
+  return project.title;
 }
 
 export function resourceDateLabel(resource: Resource): string {

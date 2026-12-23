@@ -123,7 +123,7 @@ export default function TextReader({resource,content,paragraphId,zoom,anchor,onN
         <OutlineList sections={sections} currentId={paragraphId} navigate={navigate}/>
       </div>
     </aside>:<aside className="reader-index" aria-label="阅读目录"><strong>阅读目录</strong>{content.paragraphs.map((p,i)=><button key={p.id} className={paragraphId===p.id?'active':''} aria-current={paragraphId===p.id?'location':undefined} onClick={()=>navigate(p.id)}>第 {i+1} 段</button>)}</aside>}
-    <article ref={paper} className="paper" style={{fontSize:16*zoom/100}}><span className="eyebrow">{resource.mediaType==='paper'?'论文正文节选':resource.isDemo?'合成材料':'本地导入文本'} / 全部 {content.paragraphs.length} 段</span><h2>{resourceTitle(resource)}</h2>
+    <article ref={paper} className="paper" style={{fontSize:16*zoom/100}}><span className="eyebrow">{resource.mediaType==='paper'?'论文正文节选':resource.isDemo?'练习材料':'本地导入文本'} / 全部 {content.paragraphs.length} 段</span><h2>{resourceTitle(resource)}</h2>
       {content.paragraphs.map((p,i)=>{
         const paragraph=source[i];
         const slice=slices?.find(s=>s.paragraphId===p.id);

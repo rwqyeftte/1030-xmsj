@@ -18,9 +18,9 @@ test('相连范围支持多卡片、循环连线，排除失效关系与其他�
 test('汇总只读取选中来源和匹配版本，目录与画面描述不冒充全文',()=>{
   const d=data(),nodes=d.boardNodes.filter(n=>n.projectId===pid),sources=summarySources(d,pid,nodes.slice(0,2).map(n=>n.id));
   assert.equal(sources.length,2);assert.equal(sources[0].basis,'text');assert.equal(sources[1].basis,'description');
-  assert.ok(sources[0].excerpt.includes('合成文本'));assert.equal(sources[0].resourceVersionId,d.resources.find(r=>r.id===sources[0].ref.id)!.versionId);
+  assert.ok(sources[0].excerpt.includes('与资料一起保存原文位置'));assert.equal(sources[0].resourceVersionId,d.resources.find(r=>r.id===sources[0].ref.id)!.versionId);
   d.resources.find(r=>r.id===sources[0].ref.id)!.versionId='new-unprovided-version';
-  const stale=summarySources(d,pid,[nodes[0].id]);assert.equal(stale[0].basis,'metadata');assert.ok(!stale[0].excerpt.includes('合成文本'));
+  const stale=summarySources(d,pid,[nodes[0].id]);assert.equal(stale[0].basis,'metadata');assert.ok(!stale[0].excerpt.includes('与资料一起保存原文位置'));
   const body=composeSummary(d,pid,[stale[0],sources[1]],'观察结构');assert.match(body,/只有目录/);assert.match(body,/未识别图片或视频画面/);
 });
 test('重复节点去重；不读取其他用户的私有来源；保留笔记修订和锚点',()=>{

@@ -294,7 +294,7 @@ async function projectNetworks(page,base) {
   await expect(graph.locator('[data-edge-id^="related-note:"]')).toHaveCount(1);
   await expect(panel).toHaveCount(0);
   await clickLine(page,'relation-demo-01');
-  await expect(panel).toContainText('用两个合成对象演示跨媒体比较');
+  await expect(panel).toContainText('对照保温瓶的文字描述与版面中的商品图，记录两者各自强调的细节。');
   for (const [id,anchor] of [['DEMO-TEXT','anchor-text-01'],['DEMO-IMAGE','anchor-image-01']]) {
     const link = panel.locator('a[href*="/resources/'+id+'/read"][href*="'+anchor+'"]');
     await link.click();
@@ -338,8 +338,8 @@ async function projectNetworks(page,base) {
   await expect(mapEdge(page,'relation-demo-01')).toHaveAttribute('aria-pressed','true');
 
   await workbench.click();
-  await page.getByRole('link',{name:'新课题（空白演示）的项目关系网',exact:true}).click();
-  await checkBoardView(page,'project-empty','新课题（空白演示）','network');
+  await page.getByRole('link',{name:'新课题的项目关系网',exact:true}).click();
+  await checkBoardView(page,'project-empty','新课题','network');
   await expect(graph.locator('[data-paper-id], [data-edge-id]')).toHaveCount(0);
   await expect(panel).toHaveCount(0);
   await workbench.click();

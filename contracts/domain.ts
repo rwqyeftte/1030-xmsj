@@ -77,6 +77,7 @@ export interface WorkspaceTagProperty {id:ID;name:string;type:'text'|'select';op
 export interface WorkspaceTag {id:ID;ownerId:ID;name:string;cards:ObjectRef[];properties?:WorkspaceTagProperty[];values?:{card:ObjectRef;propertyId:ID;value:string}[]}
 export interface AppData {
  cardTags?:WorkspaceTag[];
+ releaseCopyVersion?:number;
  demoSearchExampleVersion?:number;
  schemaVersion:1;session:{userId:ID|null;isDemo:true};
  resources:Resource[];contents:DemoContent[];anchors:SourceAnchor[];

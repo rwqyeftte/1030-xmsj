@@ -79,7 +79,7 @@ export default function BoardCanvasCard({data,node,title:nodeTitle,selected,posi
   const showImage=resource && (resource.mediaType==='image' || resource.mediaType==='video' && featuredMaterial(resource));
   const diagram=resource?.isDemo && showImage?data.contents.find(c=>c.id===resource.contentId && c.resourceId===resource.id && c.versionId===resource.versionId):undefined;
   const resourceCredit=resource && [
-    resource.isDemo?'演示资料':undefined,
+    resource.isDemo?'练习材料':undefined,
     resource.access==='metadata_only'?'仅目录':resource.access==='restricted'?'受限资料':undefined,
     ...(page?[nodeTitle,'第 '+page.order+' 页']:[resource.authors?.join('、'),resource.sourceDate])
   ].filter(Boolean).join(' · ');

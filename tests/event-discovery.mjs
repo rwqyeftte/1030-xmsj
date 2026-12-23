@@ -1,7 +1,6 @@
 import {expect} from '@playwright/test';
 
 const navNames=['首页','全站搜索','资源推荐','活动专题','研究空间'];
-const linksToEvents='a[href*="/topics/"]';
 
 export async function eventDiscoveryJourney(browser,base) {
   const context=await browser.newContext({viewport:{width:1280,height:860}});
@@ -16,8 +15,24 @@ export async function eventDiscoveryJourney(browser,base) {
   const eventLink=nav.getByRole('link',{name:'活动专题',exact:true});
   const group=page.getByRole('group',{name:'活动形式',exact:true});
   const sectionWith=name=>main.getByRole('region',{name,exact:true});
-  const mark=page.getByRole('button',{name:'想参加',exact:true});
-  const marked=page.getByRole('button',{name:'已标记想参加',exact:true});
+  const mark=main.getByRole('button',{name:'想参加',exact:true});
+  const marked=main.getByRole('button',{name:'已标记想参加',exact:true});
+  async function checkRecruitment({format,title,limit,status,email,opens,closes}){
+    await expect(main).toHaveAttribute('data-page-id','P06');
+    await expect(main.getByRole('heading',{name:title,level:1})).toBeVisible();
+    await expect(main.getByRole('heading',{name:'活动安排',exact:true})).toBeVisible();
+    await expect(main.getByRole('heading',{name:'参与方式',exact:true})).toBeVisible();
+    await expect(main.getByText(format==='线上'?'线上形式':'活动地点',{exact:true})).toBeVisible();
+    await expect(main).not.toContainText(/筹备中|示例|演示/);
+    const signup=sectionWith('报名信息');
+    for(const text of [limit,status,'免费','报名开始',opens,'报名截止',closes,'北京时间','仅在本机记录参与意向']){
+      await expect(signup).toContainText(text);
+    }
+    await expect(sectionWith('活动咨询')).toContainText(email);
+    await expect(main.locator('a[href^="mailto:"], a[href^="tel:"], .event-registration a')).toHaveCount(0);
+    await expect(main.getByRole('link',{name:'前往报名'})).toHaveCount(0);
+    await expect(mark).toBeVisible();
+  }
   async function checkNavFits(){
     await expect(nav.getByRole('link')).toHaveText(navNames);
     for(const name of navNames){
@@ -28,8 +43,8 @@ export async function eventDiscoveryJourney(browser,base) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   }
   try {
-    // Keep date-dependent preview and review scenarios stable as the sample calendar ages.
-    await page.clock.setFixedTime('2026-12-04T02:00:00Z');
+    // One registration window is open, the other has yet to begin.
+    await page.clock.setFixedTime('2026-12-23T02:00:00Z');
     await page.goto(base+'/');
     await checkNavFits();
     await expect(brand).toBeVisible();
@@ -43,7 +58,10 @@ export async function eventDiscoveryJourney(browser,base) {
     await brand.click();
     await expect(current).toHaveText(['首页']);
     await expect(main.getByRole('heading',{name:'活动专题',exact:true})).toBeVisible();
-    const featured=main.locator(linksToEvents).first();
+    const featured=main.locator('.home-event[href*="/topics/sign-walk"]');
+    await expect(featured.locator('.event-signup-summary')).toContainText('限 20 人');
+    await expect(featured.locator('.event-signup-summary')).toContainText('报名中');
+    await expect(featured).not.toContainText(/示例|演示/);
     await expect(featured).toBeVisible();
     await featured.click();
     await expect(main).toHaveAttribute('data-page-id','P06');
@@ -57,36 +75,43 @@ export async function eventDiscoveryJourney(browser,base) {
 
     // Each filter retains the selected format across the activity and return navigation.
     const filters=[
-      {format:'线上',excluded:['sign-walk']},
-      {format:'线下',excluded:['everyday-show-and-tell']},
+      {
+        format:'线上',id:'everyday-show-and-tell',title:'打开一件日用品：线上分享会',excluded:'sign-walk',
+        limit:'限 60 人',status:'报名未开始',email:'sharing@example.org',
+        opens:'2026年12月28日 10:00',closes:'2027年1月15日 12:00',
+      },
+      {
+        format:'线下',id:'sign-walk',title:'街区招牌摄影漫步',excluded:'everyday-show-and-tell',
+        limit:'限 20 人',status:'报名中',email:'walk@example.org',
+        opens:'2026年12月20日 10:00',closes:'2027年1月6日 18:00',
+      },
     ];
-    for(const {format,excluded} of filters){
-      await group.getByRole('button',{name:format,exact:true}).click();
-      await expect(group.getByRole('button',{name:format,exact:true})).toHaveAttribute('aria-pressed','true');
-      for(const id of excluded)await expect(main.locator('a[href*="/topics/'+id+'"]')).toHaveCount(0);
+    for(const activity of filters){
+      const {format,id,title,excluded,limit,status,opens,closes}=activity;
+      const filter=group.getByRole('button',{name:format,exact:true});
+      await filter.click();
+      await expect(filter).toHaveAttribute('aria-pressed','true');
+      await expect(main.locator('a[href*="/topics/'+excluded+'"]')).toHaveCount(0);
       for(const tags of await main.locator('.event-entry .event-format').allTextContents())expect(tags).toBe(format);
-      const link=sectionWith('活动预告').locator(linksToEvents).first();
-      await expect(link).toBeVisible();
+      const card=sectionWith('活动预告').getByRole('article').filter({has:page.locator('a[href*="/topics/'+id+'"]')});
+      const summary=card.locator('.event-signup-summary');
+      const next=status==='报名中'?closes+' 截止':opens+' 开放';
+      for(const text of [limit,status,next])await expect(summary).toContainText(text);
+      await expect(card).not.toContainText(/筹备中|示例|演示/);
+      const link=card.getByRole('link',{name:title,exact:true});
       await link.click();
-      await expect(main).toHaveAttribute('data-page-id','P06');
-      await expect(main).toContainText(format);
-      await expect(main.getByRole('heading',{name:'活动安排',exact:true})).toBeVisible();
-      await expect(main.getByRole('heading',{name:'参与方式',exact:true})).toBeVisible();
-      await expect(main.getByText(format==='线上'?'线上形式':'活动地点',{exact:true})).toBeVisible();
-      await expect(mark).toBeVisible();
+      await checkRecruitment(activity);
+      if(id==='sign-walk')await expect(main.getByRole('img')).toBeVisible();
+      const detail=page.url();
       await mark.click();
       await expect(marked).toHaveAttribute('aria-pressed','true');
-      const detail=page.url();
       await page.reload();
       await expect(marked).toHaveAttribute('aria-pressed','true');
-      const title=await main.getByRole('heading',{level:1}).innerText();
-      const selectedEvent=page.getByRole('link',{name:title,exact:true});
-      const result=sectionWith('活动预告').getByRole('article').filter({has:selectedEvent});
-      const interest=result.getByText('已标记想参加',{exact:true});
       await page.getByRole('link',{name:'返回活动专题',exact:true}).click();
-      await expect(group.getByRole('button',{name:format,exact:true})).toHaveAttribute('aria-pressed','true');
+      await expect(filter).toHaveAttribute('aria-pressed','true');
+      const interest=card.getByText('已标记想参加',{exact:true});
       await expect(interest).toBeVisible();
-      await result.getByRole('link',{name:title,exact:true}).click();
+      await link.click();
       await expect(page).toHaveURL(detail);
       await marked.click();
       await expect(mark).toHaveAttribute('aria-pressed','false');
@@ -94,8 +119,8 @@ export async function eventDiscoveryJourney(browser,base) {
       await expect(mark).toHaveAttribute('aria-pressed','false');
       await page.getByRole('link',{name:'返回活动专题',exact:true}).click();
       await expect(main).toHaveAttribute('data-page-id','P05');
-      await expect(group.getByRole('button',{name:format,exact:true})).toHaveAttribute('aria-pressed','true');
-      await expect(result).toBeVisible();
+      await expect(filter).toHaveAttribute('aria-pressed','true');
+      await expect(link).toBeVisible();
       await expect(interest).toHaveCount(0);
     }
     await group.getByRole('button',{name:'全部',exact:true}).click();
@@ -105,8 +130,9 @@ export async function eventDiscoveryJourney(browser,base) {
     for(let index=0;index<pastCount;index++){
       await pastEntries.nth(index).click();
       await expect(main.getByRole('heading',{name:'活动回顾',exact:true})).toBeVisible();
-      await expect(mark).toHaveCount(0);
-      await expect(marked).toHaveCount(0);
+      await expect(sectionWith('报名信息')).toHaveCount(0);
+      await expect(sectionWith('活动咨询')).toHaveCount(0);
+      await expect(main.getByRole('button',{name:/想参加/})).toHaveCount(0);
       const story=main.getByRole('region',{name:'活动回顾',exact:true});
       if(await story.count()){
         await expect(story.getByRole('link',{name:'阅读微信原文',exact:true})).toHaveAttribute('href',/^https:\/\//);
@@ -126,6 +152,7 @@ export async function eventDiscoveryJourney(browser,base) {
     await page.goto(base+'/topics/topic-demo-01?chat=1');
     await expect(main).toHaveAttribute('data-page-id','P06');
     await expect(main.getByRole('heading',{name:'街区招牌摄影漫步',level:1})).toBeVisible();
+    await checkRecruitment(filters.find(activity=>activity.id==='sign-walk'));
     await expect(main.getByRole('link',{name:'返回活动专题',exact:true})).toBeVisible();
     await expect(page.getByTestId('research-chat')).toHaveCount(0);
     await expect(main.locator('a[href*="/search/results"]')).toHaveCount(0);
@@ -135,6 +162,13 @@ export async function eventDiscoveryJourney(browser,base) {
       await eventLink.click();
       await checkNavFits();
       await expect(current).toHaveText(['活动专题']);
+      for(const activity of filters){
+        const link=sectionWith('活动预告').getByRole('link',{name:activity.title,exact:true});
+        await link.click();
+        await checkRecruitment(activity);
+        await checkNavFits();
+        await page.getByRole('link',{name:'返回活动专题',exact:true}).click();
+      }
       for(const id of ['factory-craft-writing-camp','design-history-writing-workshop']){
         const card=sectionWith('往期回顾').getByRole('article').filter({has:page.locator('a[href*="/topics/'+id+'"]')});
         await expect(card.getByRole('img')).toBeVisible();

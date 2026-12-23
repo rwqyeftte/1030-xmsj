@@ -7,7 +7,7 @@ import {craftBookId, craftCover, craftPages, craftSubjects, craftTitle, isCatalo
 import {localPaper} from './local-papers';
 import {localImage} from './local-images';
 import type {LocalPaperIndex} from './local-paper-search';
-import {resourceMediaLabel,resourceTitle} from './presentation';
+import {resourceCode,resourceMediaLabel,resourceTitle} from './presentation';
 import {verifiedPaperMatch} from './paper-relevance';
 
 export interface SearchEvidence {
@@ -97,14 +97,14 @@ function albumEntries(index?: LocalPaperIndex): Entry[] {
 function entries(resource:Resource, content?:TextContent, index?:LocalPaperIndex): Entry[] {
   const title=resourceTitle(resource);
   const fields:Entry[]=[
-    {key:'title',text:title}, {key:'id',text:resource.id},
+    {key:'title',text:title}, {key:'id',text:resourceCode(resource)},
     {key:'type',text:resourceMediaLabel(resource)+'资料'},
     {key:'subject',text:resource.subjects.join('、')},
     {key:'author',text:resource.authors?.join('、')||''},
     {key:'description',text:resource.description}, {key:'source',text:resource.provenance.sourceLabel},
     {key:'date',text:resource.sourceDate||''},
   ];
-  if(title!==resource.title) fields.push({key:'title',label:'原题名',text:resource.title});
+  if(!resource.isDemo && title!==resource.title) fields.push({key:'title',label:'原题名',text:resource.title});
   const material=featuredMaterial(resource);
   if(material?.source.imageAlt) fields.push({key:'visual',text:material.source.imageAlt});
   const image=resource.catalogOrigin==='local_catalog'&&resource.mediaType==='image'?localImage(resource.id):undefined;
@@ -137,7 +137,7 @@ function entries(resource:Resource, content?:TextContent, index?:LocalPaperIndex
   if(content && content.id===resource.contentId && content.resourceId===resource.id
       && content.versionId===resource.versionId
       && (resource.access==='file_available'||resource.access==='demo_readable')) {
-    const label=resource.mediaType==='paper'?'论文正文':resource.isDemo?'演示正文':'正文';
+    const label=resource.mediaType==='paper'?'论文正文':resource.isDemo?'练习材料':'正文';
     for(const p of content.paragraphs){
       const page='page' in p && typeof p.page==='number'?p.page:undefined;
       fields.push({key:'fulltext',label,text:p.text,page,paragraphId:p.id});
@@ -237,8 +237,11 @@ export function searchCatalog(data:AppData, params:URLSearchParams, index?:Local
   const q=normalize(params.get('q')??query?.q??'');
   const ai=(params.get('mode')||query?.mode)==='ai';
   const plan=ai && query && normalize(query.q)===q ? query.interpretation : undefined;
-  const inferred=ai&&!plan?descriptionTerms(resources,q):[];
-  const terms=[...new Set((plan?.keywords??(inferred.length?inferred:q.split(/\s+/))).map(normalize).filter(Boolean))];
+  // Saved searches may still use the original record ID. Show its catalogue number in hits.
+  const legacy=q&&!plan&&resources.find(r=>r.isDemo&&normalize(r.id)===q);
+  const lookup=legacy?normalize(resourceCode(legacy)):q;
+  const inferred=ai&&!plan?descriptionTerms(resources,lookup):[];
+  const terms=[...new Set((plan?.keywords??(inferred.length?inferred:lookup.split(/\s+/))).map(normalize).filter(Boolean))];
   const types=(params.get('types')||'').split(',').filter(Boolean);
   const review=plan?.review;
   const judgments=new Map(review?.matches.map((match,position)=>[match.resourceId,{match,position}]));

@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "releaseCopyVersion": 1,
   "demoSearchExampleVersion": 2,
   "session": {
     "userId": "demo-user",
@@ -19,8 +20,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "摄影器材"
       ],
@@ -28,9 +29,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 72,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -48,8 +49,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "陶瓷"
       ],
@@ -57,9 +58,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 72,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -77,8 +78,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "视觉文化"
       ],
@@ -86,9 +87,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 72,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -106,8 +107,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "题名含1975；本任务包未核查其出版日期。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "题名含1975，出版日期待核实。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "自行车"
       ],
@@ -115,9 +116,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 72,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -135,8 +136,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "摄影器材"
       ],
@@ -144,9 +145,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 73,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -164,8 +165,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "摄影器材"
       ],
@@ -173,9 +174,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 73,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -193,8 +194,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "摄影器材"
       ],
@@ -202,9 +203,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 73,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -222,8 +223,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "广告与品牌"
       ],
@@ -231,9 +232,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 73,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -251,8 +252,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "广告与品牌"
       ],
@@ -260,9 +261,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 73,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -280,8 +281,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "广告与品牌"
       ],
@@ -289,9 +290,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 73,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -309,8 +310,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "广告与品牌"
       ],
@@ -318,9 +319,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 74,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -338,8 +339,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "花布与纹样"
       ],
@@ -347,9 +348,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 74,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -367,8 +368,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "花布与纹样"
       ],
@@ -376,9 +377,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 74,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -396,8 +397,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "花布与纹样"
       ],
@@ -405,9 +406,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 74,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -425,8 +426,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "玩具与日用品"
       ],
@@ -434,9 +435,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 74,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -454,8 +455,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "玩具与日用品"
       ],
@@ -463,9 +464,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 74,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -483,8 +484,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "玩具与日用品"
       ],
@@ -492,9 +493,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 75,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -512,8 +513,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "陶瓷与装饰"
       ],
@@ -521,9 +522,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 75,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -541,8 +542,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "陶瓷与装饰"
       ],
@@ -550,9 +551,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 75,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -570,8 +571,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "玩具与日用品"
       ],
@@ -579,9 +580,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 75,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -599,8 +600,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "花布与纹样"
       ],
@@ -608,9 +609,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 75,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -628,8 +629,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "展陈与空间"
       ],
@@ -637,9 +638,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 75,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -657,8 +658,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "包装与使用需求"
       ],
@@ -666,9 +667,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 76,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -686,8 +687,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "老字号与叙事"
       ],
@@ -695,9 +696,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 76,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -715,8 +716,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "虚拟博物馆与交互"
       ],
@@ -724,9 +725,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 76,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -744,8 +745,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "知识图谱与内容关联"
       ],
@@ -753,9 +754,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 76,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -773,8 +774,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "设计影像"
       ],
@@ -782,9 +783,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 77,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -802,8 +803,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "城市影像"
       ],
@@ -811,9 +812,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 77,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -831,8 +832,8 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "未详；不得从示例导入日期推断原始年代。",
-      "description": "课程资料预览目录条目；本原型未附原件，不据此推断全文内容。",
+      "dateNote": "原始年代未详。",
+      "description": "收录于课程资料目录。",
       "subjects": [
         "活动记录"
       ],
@@ -840,9 +841,9 @@
         "kind": "course_catalog",
         "sourceLabel": "2026秋季学期_项目实践课_课程介绍.pdf",
         "sourcePage": 77,
-        "note": "题名和类别来自课程预览；不附原件，不新增作者/年代/授权结论。"
+        "note": "题名和类别依据课程资料目录著录。"
       },
-      "availabilityNote": "课程中有预览；本Codex任务包仅提供目录信息。",
+      "availabilityNote": "仅提供目录信息。",
       "rightsStatus": "unverified",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -850,7 +851,7 @@
     {
       "id": "DEMO-TEXT",
       "versionId": "DEMO-TEXT-v1",
-      "title": "保温瓶研究准备｜合成阅读测试文本",
+      "title": "保温瓶研究准备｜文本笔记",
       "mediaType": "article",
       "catalogOrigin": "synthetic",
       "isDemo": true,
@@ -860,19 +861,18 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "合成测试材料，无历史年代。",
-      "description": "仅为低保真交互测试制作，不是史料、论文或机构真实服务。",
+      "dateNote": "研究方法练习，无历史年代。",
+      "description": "从一只保温瓶出发，记录器物的形态、广告中的使用场景和有待核实的线索。",
       "subjects": [
         "保温瓶",
-        "研究准备",
-        "演示"
+        "研究准备"
       ],
       "provenance": {
         "kind": "synthetic",
-        "sourceLabel": "本任务包合成测试内容",
-        "note": "与真实馆藏全文隔离；不得作为历史证据。"
+        "sourceLabel": "文献研究中心 · 研究方法",
+        "note": "仅供研究方法练习，不作为史料引用。"
       },
-      "availabilityNote": "可操作的合成演示内容。",
+      "availabilityNote": "可在线阅读。",
       "rightsStatus": "synthetic_demo",
       "contentId": "content-DEMO-TEXT",
       "createdAt": "2026-10-01T00:00:00Z"
@@ -880,7 +880,7 @@
     {
       "id": "DEMO-IMAGE",
       "versionId": "DEMO-IMAGE-v1",
-      "title": "保温瓶版面｜合成选区测试图",
+      "title": "保温瓶版面｜图片笔记",
       "mediaType": "image",
       "catalogOrigin": "synthetic",
       "isDemo": true,
@@ -890,19 +890,18 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "合成测试材料，无历史年代。",
-      "description": "仅为低保真交互测试制作，不是史料、论文或机构真实服务。",
+      "dateNote": "研究方法练习，无历史年代。",
+      "description": "标明标题、商品图像和说明文字在广告版面中的位置。",
       "subjects": [
         "保温瓶",
-        "研究准备",
-        "演示"
+        "研究准备"
       ],
       "provenance": {
         "kind": "synthetic",
-        "sourceLabel": "本任务包合成测试内容",
-        "note": "与真实馆藏全文隔离；不得作为历史证据。"
+        "sourceLabel": "文献研究中心 · 研究方法",
+        "note": "仅供研究方法练习，不作为史料引用。"
       },
-      "availabilityNote": "可操作的合成演示内容。",
+      "availabilityNote": "可查看版面示意图。",
       "rightsStatus": "synthetic_demo",
       "contentId": "content-DEMO-IMAGE",
       "createdAt": "2026-10-01T00:00:00Z"
@@ -910,7 +909,7 @@
     {
       "id": "DEMO-VIDEO",
       "versionId": "DEMO-VIDEO-v1",
-      "title": "资料观察过程｜合成时间轴",
+      "title": "资料观察与记录",
       "mediaType": "video",
       "catalogOrigin": "synthetic",
       "isDemo": true,
@@ -920,19 +919,18 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "合成测试材料，无历史年代。",
-      "description": "仅为低保真交互测试制作，不是史料、论文或机构真实服务。",
+      "dateNote": "研究方法练习，无历史年代。",
+      "description": "从浏览资料、观察局部到记录线索的过程。",
       "subjects": [
         "保温瓶",
-        "研究准备",
-        "演示"
+        "研究准备"
       ],
       "provenance": {
         "kind": "synthetic",
-        "sourceLabel": "本任务包合成测试内容",
-        "note": "与真实馆藏全文隔离；不得作为历史证据。"
+        "sourceLabel": "文献研究中心 · 研究方法",
+        "note": "仅供研究方法练习，不作为史料引用。"
       },
-      "availabilityNote": "可操作的合成演示内容。",
+      "availabilityNote": "可在线播放。",
       "rightsStatus": "synthetic_demo",
       "contentId": "content-DEMO-VIDEO",
       "createdAt": "2026-10-01T00:00:00Z"
@@ -940,7 +938,7 @@
     {
       "id": "DEMO-RESTRICTED",
       "versionId": "DEMO-RESTRICTED-v1",
-      "title": "受限资料｜权限演示记录",
+      "title": "受限资料",
       "mediaType": "book",
       "catalogOrigin": "synthetic",
       "isDemo": true,
@@ -950,19 +948,18 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "合成测试材料，无历史年代。",
-      "description": "仅为低保真交互测试制作，不是史料、论文或机构真实服务。",
+      "dateNote": "研究方法练习，无历史年代。",
+      "description": "当前仅公开目录信息。",
       "subjects": [
         "保温瓶",
-        "研究准备",
-        "演示"
+        "研究准备"
       ],
       "provenance": {
         "kind": "synthetic",
-        "sourceLabel": "本任务包合成测试内容",
-        "note": "与真实馆藏全文隔离；不得作为历史证据。"
+        "sourceLabel": "文献研究中心 · 研究方法",
+        "note": "仅供研究方法练习，不作为史料引用。"
       },
-      "availabilityNote": "此记录用于权限或隐私状态演示。",
+      "availabilityNote": "原件访问受限。",
       "rightsStatus": "synthetic_demo",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -970,7 +967,7 @@
     {
       "id": "PRIVATE-DEMO",
       "versionId": "PRIVATE-DEMO-v1",
-      "title": "私人上传｜隐私隔离测试记录",
+      "title": "私人资料",
       "mediaType": "article",
       "catalogOrigin": "synthetic",
       "isDemo": true,
@@ -980,19 +977,18 @@
       "authors": null,
       "sourceDate": null,
       "sourceDateType": null,
-      "dateNote": "合成测试材料，无历史年代。",
-      "description": "仅为低保真交互测试制作，不是史料、论文或机构真实服务。",
+      "dateNote": "研究方法练习，无历史年代。",
+      "description": "仅在本机研究空间中可见。",
       "subjects": [
         "保温瓶",
-        "研究准备",
-        "演示"
+        "研究准备"
       ],
       "provenance": {
         "kind": "synthetic",
-        "sourceLabel": "本任务包合成测试内容",
-        "note": "与真实馆藏全文隔离；不得作为历史证据。"
+        "sourceLabel": "文献研究中心 · 研究方法",
+        "note": "仅供研究方法练习，不作为史料引用。"
       },
-      "availabilityNote": "此记录用于权限或隐私状态演示。",
+      "availabilityNote": "仅本人可见。",
       "rightsStatus": "synthetic_demo",
       "contentId": null,
       "createdAt": "2026-10-01T00:00:00Z"
@@ -1004,27 +1000,27 @@
       "resourceId": "DEMO-TEXT",
       "kind": "text",
       "versionId": "DEMO-TEXT-v1",
-      "warning": "合成文本，仅测试阅读、摘录和原文定位。",
+      "warning": "研究方法练习，不作为史料引用。",
       "paragraphs": [
         {
           "id": "para-1",
-          "text": "这是一段用于低保真交互测试的合成文本，不是历史文献原文。研究者可以选中这句话，创建笔记，并在下一次打开时返回同一段落。"
+          "text": "与资料一起保存原文位置，便于日后核查摘录的上下文和出处。研究者可以选中这句话，创建笔记，并在下一次打开时返回同一段落。"
         },
         {
           "id": "para-2",
-          "text": "演示问题：当用户把资料加入项目后，是否能够在工作版与文件列表中找到同一份资料？这里描述的是产品测试任务，不是研究结论。"
+          "text": "观察一张保温瓶广告时，可以先遮住说明文字，只看商品图。哪些细节能从图中辨认？再读一遍广告词，看看文字补充了哪些图像无法呈现的信息。"
         },
         {
           "id": "para-3",
-          "text": "演示检查：记录一个观察时，应保留材料编号、版本和位置。此段文字由任务包编写，不能被引用为历史事实。"
+          "text": "每次记录观察结果，都要注明材料编号、版本和位置。对同一张广告的不同印本，还可以补充刊名、日期与页码，以便逐一核查。"
         },
         {
           "id": "para-4",
-          "text": "阅读练习从一只日常使用的保温瓶开始。设想你把它放在桌面上，先不急着判断它属于哪个年代，也不急着用某种风格概括它，而是沿着瓶口、瓶肩、瓶身和底座依次观察。可以记录把手的位置、开合的方式、图案的排列，以及手掌与器物接触时的感受。这里的一切场景都是为阅读测试编写的假设，不对应某件真实藏品。长文阅读时，可以先通读这一段，再挑出最有启发的一句话做摘录；如果一句话不足以表达意思，也可以继续选中后面的几句，把完整的观察过程保留下来。摘录只是后续思考的起点，自己的判断仍需要写在笔记中，并与材料原文区分开来。"
+          "text": "阅读练习从一只日常使用的保温瓶开始。设想你把它放在桌面上，先不急着判断它属于哪个年代，也不急着用某种风格概括它，而是沿着瓶口、瓶肩、瓶身和底座依次观察。可以记录把手的位置、开合的方式、图案的排列，以及手掌与器物接触时的感受。长文阅读时，可以先通读这一段，再挑出最有启发的一句话做摘录；如果一句话不足以表达意思，也可以继续选中后面的几句，把完整的观察过程保留下来。摘录只是后续思考的起点，自己的判断仍需要写在笔记中，并与材料原文区分开来。"
         },
         {
           "id": "para-5",
-          "text": "假设桌面旁还放着一张产品照片和一页广告，研究准备就不再只是描述器物本身。照片可能帮助观察外形，广告可能呈现使用场景，文字说明则可能补充尺寸、材料或名称。不同材料能回答的问题并不相同，因此整理时可以先写下每份资料实际提供了什么，再写下它没有提供什么。例如，画面里出现了把手，并不能说明把手握起来一定舒适；广告中描绘了家庭聚会，也不能直接证明所有购买者都在同样的场景中使用。把这些边界记录下来，后面查找新资料时就会有更具体的方向。这段文字仍是虚构的研究练习，重点在于演示如何从可见信息形成待核查的问题。"
+          "text": "假设桌面旁还放着一张产品照片和一页广告，研究准备就不再只是描述器物本身。照片可能帮助观察外形，广告可能呈现使用场景，文字说明则可能补充尺寸、材料或名称。不同材料能回答的问题并不相同，因此整理时可以先写下每份资料实际提供了什么，再写下它没有提供什么。例如，画面里出现了把手，并不能说明把手握起来一定舒适；广告中描绘了家庭聚会，也不能直接证明所有购买者都在同样的场景中使用。把这些边界记录下来，后面查找新资料时就会有更具体的方向。"
         },
         {
           "id": "para-6",
@@ -1036,7 +1032,7 @@
         },
         {
           "id": "para-8",
-          "text": "个人笔记可以从三个层次展开：先写看到的内容，再写产生的疑问，最后写准备怎样核查。比如，在这个虚构案例中，你注意到两张图里的瓶盖轮廓不同，这是观察；你猜测差异可能与用途有关，这是解释；你准备继续寻找结构图或使用说明，这是下一步行动。把三者分开，并不意味着每条笔记都必须套用固定格式，而是提醒自己不要把猜测写成已经证实的事实。一段尚未完成的想法，也可以先留在草稿中，等补充材料后再整理。阅读很长的文章时，这种简短记录能帮助维持思路：既保留当下产生的问题，也不需要因为写笔记而中断整篇文章的阅读节奏。"
+          "text": "个人笔记可以从三个层次展开：先写看到的内容，再写产生的疑问，最后写准备怎样核查。比如，你注意到两张图里的瓶盖轮廓不同，这是观察；你猜测差异可能与用途有关，这是解释；你准备继续寻找结构图或使用说明，这是下一步行动。把三者分开，并不意味着每条笔记都必须套用固定格式，而是提醒自己不要把猜测写成已经证实的事实。一段尚未完成的想法，也可以先留在草稿中，等补充材料后再整理。阅读很长的文章时，这种简短记录能帮助维持思路：既保留当下产生的问题，也不需要因为写笔记而中断整篇文章的阅读节奏。"
         },
         {
           "id": "para-9",
@@ -1052,7 +1048,7 @@
         },
         {
           "id": "para-12",
-          "text": "这是本篇演示长文的最后一段。前面的内容围绕观察、整理、摘录、笔记和对照构造了一次虚拟的研究准备过程，没有使用真实文献的结论，也不能作为历史事实引用。现在可以回到左侧目录，点击前面的段落，检查页面是否准确跳转；也可以在这一段选取一句话，写下对阅读体验的感受，再保存并返回原文。为了测试较长范围的选择，还可以同时选中上一段的结尾和本段的开头，比较笔记中的摘录是否与实际选择一致。完成这些操作以后，文章仍然留在原来的资料记录中，笔记则保存自己的观察和来源位置，方便下次继续阅读。"
+          "text": "回到最初的保温瓶广告，把图像和文字提供的线索分列在纸上。瓶身的图案、把手的位置和瓶盖的轮廓，可以从商品图中逐项辨认。保温时长和内胆材质如果只见于广告词，就在旁边注明出处。再找一份同一厂商、同一时期的产品说明书，对照型号和规格，看看图文是否对应同一件产品。遇到不同的说法，可以保留两条记录，并写下各自的来源。等到找到新的材料，再回到原来的版面，核查最初的判断。"
         }
       ]
     },
@@ -1063,29 +1059,29 @@
       "versionId": "DEMO-IMAGE-v1",
       "width": 800,
       "height": 1000,
-      "label": "合成版面测试图｜不是史料原图",
-      "warning": "使用中性矩形和标签实现，不仿造原始广告。",
+      "label": "保温瓶版面示意图",
+      "warning": "版面结构示意，非广告原件。",
       "shapes": [
         {
           "x": 80,
           "y": 100,
           "width": 640,
           "height": 100,
-          "label": "模拟标题区域"
+          "label": "标题区域"
         },
         {
           "x": 80,
           "y": 240,
           "width": 260,
           "height": 520,
-          "label": "模拟商品区域"
+          "label": "商品区域"
         },
         {
           "x": 390,
           "y": 240,
           "width": 330,
           "height": 520,
-          "label": "模拟文字区域"
+          "label": "文字区域"
         }
       ]
     },
@@ -1095,22 +1091,22 @@
       "kind": "video_timeline",
       "versionId": "DEMO-VIDEO-v1",
       "durationSec": 20,
-      "warning": "模拟时间轴，不是实际视频播放。可选择起止时间以测试锚点。",
+      "warning": "资料观察与记录 · 无声短片",
       "segments": [
         {
           "startSec": 0,
           "endSec": 5,
-          "text": "合成片段一：概览"
+          "text": "概览"
         },
         {
           "startSec": 5,
           "endSec": 10,
-          "text": "合成片段二：观察"
+          "text": "观察"
         },
         {
           "startSec": 10,
           "endSec": 20,
-          "text": "合成片段三：记录"
+          "text": "记录"
         }
       ]
     }
@@ -1182,8 +1178,8 @@
     {
       "id": "collection-demo-01",
       "ownerId": "demo-user",
-      "title": "广告研究参考（演示收藏夹）",
-      "description": "用于测试收藏夹快照引用。",
+      "title": "广告研究参考",
+      "description": "日用品广告的图像和版面资料。",
       "members": [
         {
           "kind": "resource",
@@ -1203,8 +1199,8 @@
     {
       "id": "collection-empty",
       "ownerId": "demo-user",
-      "title": "待整理（空收藏夹）",
-      "description": "空状态演示。",
+      "title": "待整理",
+      "description": "",
       "members": [],
       "revision": 1
     }
@@ -1214,13 +1210,13 @@
       "id": "note-demo-01",
       "ownerId": "demo-user",
       "originProjectId": "project-demo-01",
-      "title": "阅读位置能否准确恢复（演示笔记）",
+      "title": "摘录与原文位置",
       "type": "excerpt",
       "currentRevision": 1,
       "revisions": [
         {
           "revision": 1,
-          "body": "这是针对合成文本的摘录练习，不是史料结论。",
+          "body": "摘录时一并记下版次和页码，复读时核对引文的上下文。",
           "anchorIds": [
             "anchor-text-01"
           ],
@@ -1236,13 +1232,13 @@
       "id": "note-demo-02",
       "ownerId": "demo-user",
       "originProjectId": "project-demo-01",
-      "title": "版面区域观察（演示笔记）",
+      "title": "版面区域观察",
       "type": "observation",
       "currentRevision": 1,
       "revisions": [
         {
           "revision": 1,
-          "body": "合成示意图中有一个标为“模拟商品区域”的矩形，用来测试选区回溯。",
+          "body": "商品图位于标题下方，说明文字在右侧。两栏的宽度和位置如何影响阅读顺序？",
           "anchorIds": [
             "anchor-image-01"
           ],
@@ -1258,13 +1254,13 @@
       "id": "note-demo-03",
       "ownerId": "demo-user",
       "originProjectId": null,
-      "title": "两个合成材料的比较记录（演示）",
+      "title": "图文对照记录",
       "type": "comparison",
       "currentRevision": 1,
       "revisions": [
         {
           "revision": 1,
-          "body": "文字锚点与图像锚点采用不同定位方式。本条仅演示比较笔记的数据结构。",
+          "body": "对照商品图和文字说明，分别记下图中可见的外形特征与广告词提到的功能。",
           "anchorIds": [
             "anchor-text-01",
             "anchor-image-01"
@@ -1280,16 +1276,16 @@
     {
       "id": "project-demo-01",
       "ownerId": "demo-user",
-      "title": "日用品广告研究（演示项目）",
+      "title": "日用品广告研究",
       "status": "active",
-      "question": "拟比较产品图像与文字如何表达信息；当前材料仅用于流程测试。",
+      "question": "日用品广告中的图像与文字如何分工，分别传达了哪些产品信息？",
       "updatedAt": "2026-10-01T00:00:00Z",
       "isDemo": true
     },
     {
       "id": "project-empty",
       "ownerId": "demo-user",
-      "title": "新课题（空白演示）",
+      "title": "新课题",
       "status": "active",
       "question": "",
       "updatedAt": "2026-10-01T00:00:00Z",
@@ -1298,9 +1294,9 @@
     {
       "id": "project-archived",
       "ownerId": "demo-user",
-      "title": "已归档课题（只读演示）",
+      "title": "已归档课题",
       "status": "archived",
-      "question": "测试归档项目的只读界面。",
+      "question": "",
       "updatedAt": "2026-10-01T00:00:00Z",
       "isDemo": true
     }
@@ -1315,7 +1311,7 @@
       },
       "selection": "included",
       "reading": "reading",
-      "reason": "演示项目引用，不构成选材结论。"
+      "reason": ""
     },
     {
       "id": "member-2",
@@ -1326,7 +1322,7 @@
       },
       "selection": "included",
       "reading": "unread",
-      "reason": "演示项目引用，不构成选材结论。"
+      "reason": ""
     },
     {
       "id": "member-3",
@@ -1337,7 +1333,7 @@
       },
       "selection": "included",
       "reading": "unread",
-      "reason": "演示项目引用，不构成选材结论。"
+      "reason": ""
     },
     {
       "id": "member-4",
@@ -1348,7 +1344,7 @@
       },
       "selection": "candidate",
       "reading": "unread",
-      "reason": "演示项目引用，不构成选材结论。"
+      "reason": ""
     },
     {
       "id": "member-5",
@@ -1359,7 +1355,7 @@
       },
       "selection": "candidate",
       "reading": "unread",
-      "reason": "演示项目引用，不构成选材结论。"
+      "reason": ""
     },
     {
       "id": "member-6",
@@ -1370,7 +1366,7 @@
       },
       "selection": "candidate",
       "reading": "unread",
-      "reason": "演示项目引用，不构成选材结论。"
+      "reason": ""
     },
     {
       "id": "member-7",
@@ -1382,7 +1378,7 @@
       },
       "selection": "candidate",
       "reading": "unread",
-      "reason": "演示项目引用，不构成选材结论。"
+      "reason": ""
     },
     {
       "id": "member-8",
@@ -1394,7 +1390,7 @@
       },
       "selection": "candidate",
       "reading": "unread",
-      "reason": "演示项目引用，不构成选材结论。"
+      "reason": ""
     }
   ],
   "ideas": [
@@ -1403,7 +1399,7 @@
       "projectId": "project-demo-01",
       "type": "question",
       "title": "还有哪些来源需要核查？",
-      "body": "演示问题：当前目录信息不能替代原件研读。",
+      "body": "核对原件的出版日期、版次和图像出处。",
       "isDemo": true
     }
   ],
@@ -1476,7 +1472,7 @@
         "id": "DEMO-IMAGE"
       },
       "type": "compare",
-      "rationale": "用两个合成对象演示跨媒体比较，不代表历史关联。",
+      "rationale": "对照保温瓶的文字描述与版面中的商品图，记录两者各自强调的细节。",
       "anchorIds": [
         "anchor-text-01",
         "anchor-image-01"
@@ -1529,22 +1525,22 @@
       "revision": 1,
       "sections": {
         "topic": {
-          "body": "日用品广告研究（演示项目）",
+          "body": "日用品广告研究",
           "refs": [],
           "needsReview": false
         },
         "question": {
-          "body": "拟比较产品图像与文字如何表达信息；当前材料仅用于流程测试。",
+          "body": "日用品广告中的图像与文字如何分工，分别传达了哪些产品信息？",
           "refs": [],
           "needsReview": false
         },
         "method": {
-          "body": "演示性材料比较；实际方法仍待研究者确定。",
+          "body": "比较广告中商品图像的构图、标题与说明文字，记录图文各自强调的产品特征。",
           "refs": [],
           "needsReview": false
         },
         "feasibility": {
-          "body": "真实目录条目缺少原件，尚不能形成历史结论。",
+          "body": "先核对广告原件的出处和刊载日期，再按产品类型整理可供比较的版面。",
           "refs": [],
           "needsReview": false
         },
@@ -1634,9 +1630,9 @@
   "topics": [
     {
       "id": "topic-demo-01",
-      "title": "日常器物的视觉表达（演示专题）",
+      "title": "日常器物的视觉表达",
       "question": "如何从资料类型进入一个研究问题？",
-      "intro": "演示策划材料，不是已经完成考证的学术专题；原始目录与合成示例分别标识。",
+      "intro": "从日用品的广告图像和说明文字入手，比较不同版面如何呈现器物的形态与用途。",
       "resourceIds": [
         "I05",
         "I16",
@@ -1649,9 +1645,9 @@
     },
     {
       "id": "topic-demo-02",
-      "title": "看懂产品结构（演示专题）",
+      "title": "看懂产品结构",
       "question": "如何区分实物图和结构图？",
-      "intro": "仅提供目录线索；没有据此编造史料联系。",
+      "intro": "对照实物照片与结构图，辨认产品的外形、部件及其连接方式。",
       "resourceIds": [
         "B01",
         "I01",
@@ -1664,7 +1660,7 @@
     },
     {
       "id": "topic-planned",
-      "title": "待策划专题（状态演示）",
+      "title": "待策划专题",
       "question": "",
       "intro": "尚未开放。",
       "resourceIds": [],
@@ -1680,8 +1676,16 @@
       "q": "保温瓶",
       "mode": "standard",
       "rules": [
-        {"field": "title", "operator": "AND", "value": "保温瓶"},
-        {"field": "title", "operator": "NOT", "value": "合成"}
+        {
+          "field": "title",
+          "operator": "AND",
+          "value": "保温瓶"
+        },
+        {
+          "field": "title",
+          "operator": "NOT",
+          "value": "笔记"
+        }
       ],
       "targetProjectId": null
     }
@@ -1690,11 +1694,11 @@
   "aiCandidates": [
     {
       "id": "ai-demo-01",
-      "scopeLabel": "当前合成测试材料，不包括真实馆藏全文",
+      "scopeLabel": "保温瓶研究准备｜文本笔记",
       "allowedResourceIds": [
         "DEMO-TEXT"
       ],
-      "body": "模拟AI：测试文本说明可以创建笔记并返回同一段落。可将其保存为一条交互测试笔记；此回答不是学术分析。",
+      "body": "保存摘录时记下原文位置，便于再次阅读时核对上下文。",
       "anchorIds": [
         "anchor-text-01"
       ],

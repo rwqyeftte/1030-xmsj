@@ -101,7 +101,7 @@ export async function workbenchEntryJourney(browser,base) {
     await page.goto(base+'/me/projects?view=all');
     await expect(directory).toBeVisible();
     await page.getByRole('button',{name:'已归档',exact:true}).click();
-    const archive=page.getByRole('link',{name:'已归档课题（只读演示）',exact:true});
+    const archive=page.getByRole('link',{name:'已归档课题',exact:true});
     await archive.click();
     await expect(canvas).toBeVisible();
     await expect(page.getByRole('button',{name:'写卡片',exact:true})).toHaveCount(0);

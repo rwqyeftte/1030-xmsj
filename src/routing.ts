@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+import {resolveResourcePath} from './resource-code';
+
 // Application paths remain independent of the hosting directory.
 export const hashRouting = import.meta.env?.MODE === 'pages';
 const hostingBase = import.meta.env?.BASE_URL || '/';
@@ -9,7 +11,7 @@ export function routeLocation(value: BrowserLocation, useHash = hashRouting) {
   const route = useHash && value.hash.startsWith('#/')
     ? new URL(value.hash.slice(1), 'https://route.invalid')
     : useHash ? new URL('/', 'https://route.invalid') : value;
-  return {pathname: route.pathname, search: route.search};
+  return {pathname: resolveResourcePath(route.pathname), search: route.search};
 }
 
 export function currentLocation() { return routeLocation(window.location); }

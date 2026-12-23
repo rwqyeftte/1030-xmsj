@@ -6,7 +6,7 @@ import type {PaperView} from './paper-text';
 import {hasStudySource} from './featured';
 import {isCatalogEntry} from './craft-book';
 import {useApp} from './store';
-import {resourceMediaLabel,resourceTitle} from './presentation';
+import {resourceCode,resourceMediaLabel,resourceTitle} from './presentation';
 import {Modal,contextUrl,nav} from './ui';
 
 export default function ComparisonPicker({resource,projectId,pdfPage,paperView}:{paperView?:PaperView;pdfPage?:number;resource:Resource;projectId?:string|null}) {
@@ -16,7 +16,7 @@ export default function ComparisonPicker({resource,projectId,pdfPage,paperView}:
   const currentReadable=readable(resource)&&!review.includes('source-missing');
   const candidates=data.resources.filter(r=>r.id!==resource.id&&isCatalogEntry(r)&&readable(r));
   const term=query.trim().toLocaleLowerCase();
-  const matches=candidates.filter(r=>[resourceTitle(r),r.id,...r.subjects].some(value=>value.toLocaleLowerCase().includes(term)));
+  const matches=candidates.filter(r=>[resourceTitle(r),resourceCode(r),...r.subjects].some(value=>value.toLocaleLowerCase().includes(term)));
   const chosen=matches.find(r=>r.id===selected);
   function compare(){
     if(!currentReadable||!chosen)return;
@@ -33,7 +33,7 @@ export default function ComparisonPicker({resource,projectId,pdfPage,paperView}:
       <p className="muted">选择另一份资料，与当前资料并排阅读。</p>
       <label>查找对照资料<input value={query} onChange={e=>{setQuery(e.target.value);setSelected('');}} placeholder="输入题名、编号或主题" autoComplete="off"/></label>
       <fieldset className="comparison-options"><legend>可对照的资料</legend>
-        {matches.map(r=><label key={r.id}><input type="radio" name="comparison-resource" value={r.id} checked={selected===r.id} onChange={()=>setSelected(r.id)}/><span><strong>{resourceTitle(r)}</strong><small><TypeIcon type={r.mediaType} size={15}/>{resourceMediaLabel(r)} · {r.id}{r.visibility==='private'?' · 我的本地资料':''}{r.isDemo?' · 合成演示':''}</small></span></label>)}
+        {matches.map(r=><label key={r.id}><input type="radio" name="comparison-resource" value={r.id} checked={selected===r.id} onChange={()=>setSelected(r.id)}/><span><strong>{resourceTitle(r)}</strong><small><TypeIcon type={r.mediaType} size={15}/>{resourceMediaLabel(r)} · {resourceCode(r)}{r.visibility==='private'?' · 我的本地资料':''}{r.isDemo?' · 练习材料':''}</small></span></label>)}
         {!matches.length&&<p role="status">{candidates.length?'没有匹配的可读资料，请调整查找内容。':'暂无其他可读资料可供对照。'}</p>}
       </fieldset>
       <div className="actions"><button onClick={()=>setOpen(false)}>取消</button><button className="primary" disabled={!currentReadable||!chosen} onClick={compare}>开始对照</button></div>

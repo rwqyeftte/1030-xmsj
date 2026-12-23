@@ -40,7 +40,7 @@ try{
       assert.ok((await viewer.boundingBox()).height>=height-195,'reading panel should use the available height');
       await expect(page.locator('[data-text-paragraph]').nth(3)).toBeInViewport();
       await expect(page.locator('[data-text-paragraph]').last()).not.toBeInViewport();
-      assert.ok(await viewer.evaluate(el=>el.scrollHeight>el.clientHeight*2),'the demo should span multiple reading screens');
+      assert.ok(await viewer.evaluate(el=>el.scrollHeight>el.clientHeight*2),'the reading passage should span multiple screens');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await page.screenshot({path:`test-results/reader-refinement/vertical-reading-${width}.png`});
     }
@@ -72,7 +72,7 @@ try{
     await expect(page.locator('.selected-source-quote')).toHaveText(paragraphs[0].text.slice(6,22));
     await expect(page.getByLabel('我的观察与解释',{exact:true})).toHaveValue('切换段落仍保留观察');
   });
-  await check('existing browser data receives longer demo without replacing notes or other records',async page=>{
+  await check('existing browser data receives the longer text without replacing notes or other records',async page=>{
     const legacy=structuredClone(fixture),content=legacy.contents.find(c=>c.resourceId==='DEMO-TEXT');
     content.paragraphs=content.paragraphs.slice(0,3);legacy.savedQueries[0].q='用户自己的条件';
     await page.evaluate(d=>localStorage.setItem('literature-center:v1:data',JSON.stringify(d)),legacy);
@@ -102,7 +102,9 @@ try{
     await dialog.getByRole('button',{name:'取消',exact:true}).click();assert.equal(page.url(),origin);await expect(page.getByLabel('笔记标题',{exact:true})).toHaveValue('对照前的观察');
     await page.getByRole('button',{name:'文献对照',exact:true}).click();
     await dialog.getByLabel('查找对照资料',{exact:true}).fill('完全没有的题名');await expect(dialog.getByRole('radio')).toHaveCount(0);await expect(dialog.getByRole('button',{name:'开始对照',exact:true})).toBeDisabled();
-    await dialog.getByLabel('查找对照资料',{exact:true}).fill('DEMO-VIDEO');await dialog.locator('input[type="radio"][value="DEMO-VIDEO"]').check();
+    await dialog.getByLabel('查找对照资料',{exact:true}).fill('R03');
+    const clip=dialog.getByRole('radio',{name:/资料观察与记录.*R03/});
+    await expect(clip).toHaveValue('DEMO-VIDEO');await clip.check();
     await page.screenshot({path:'test-results/reader-refinement/comparison-picker.png'});
     await dialog.getByRole('button',{name:'开始对照',exact:true}).click();
     await expect(page.locator('main')).toHaveAttribute('data-page-id','P09');const query=new URLSearchParams(new URL(page.url()).hash.split('?')[1]);

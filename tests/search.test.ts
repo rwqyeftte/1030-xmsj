@@ -54,7 +54,7 @@ test('AI模式直接匹配自然语言中的公开主题，保留原描述且不
 });
 
 test('自动主题匹配仍遵守高级条件与筛选，保存的AI策略可直接重用',()=>{
- const d=seed(),p=addQuery(d,[{field:'title',operator:'NOT',value:'合成'}]);
+ const d=seed(),p=addQuery(d,[{field:'title',operator:'NOT',value:'笔记'}]);
  d.savedQueries.find(q=>q.id==='test-query')!.mode='ai';
  p.set('q','请帮我找保温瓶的资料');p.set('types','image');
  const expected=params({q:'保温瓶',queryId:'test-query',types:'image',mode:'standard'});
@@ -75,7 +75,7 @@ test('公开关键词检索命中题名和主题，所有会话均排除私有�
  assert.ok(found.includes('I16'));assert.ok(found.includes('DEMO-TEXT'));assert.equal(found.includes('PRIVATE-DEMO'),false);
  d.session.userId=null;assert.deepEqual(ids(publicResults(d,params({q:'保温瓶'}))),found);
 });
-test('对照所需演示材料可通过公开关键词检索找到，真实目录不伪造全文',()=>{
+test('对照所需练习材料可通过公开关键词检索找到，真实目录不伪造全文',()=>{
  const d=seed();const found=ids(publicResults(d,params({q:'同一段落'})));
  assert.deepEqual(found,['DEMO-TEXT']);
  assert.equal(publicResults(d,params({q:'从未提供的史料原文'})).length,0);
@@ -103,17 +103,17 @@ test('缺失高级策略返回空结果，让UI明确提示条件不可恢复',(
  assert.deepEqual(publicResults(seed(),params({queryId:'missing'})),[]);
 });
 test('AND、OR、NOT按顺序作用且不会通过OR泄露私人记录',()=>{
- const d=seed();const p=addQuery(d,[{field:'title',operator:'AND',value:'不存在'},{field:'title',operator:'OR',value:'私人上传'}]);
+ const d=seed();const p=addQuery(d,[{field:'title',operator:'AND',value:'不存在'},{field:'title',operator:'OR',value:'私人资料'}]);
  assert.deepEqual(publicResults(d,p),[]);
  d.savedQueries.find(q=>q.id==='test-query')!.rules=[{field:'subject',operator:'AND',value:'摄影器材'},{field:'title',operator:'NOT',value:'取景'}];
  const result=publicResults(d,p);assert.ok(result.length>0);assert.ok(result.every(r=>r.subjects.includes('摄影器材')&&!r.title.includes('取景')));
 });
-test('高级原文条件仅检索任务包实际合成正文',()=>{
+test('高级原文条件仅检索已提供的正文',()=>{
  const d=seed();const p=addQuery(d,[{field:'fulltext',operator:'AND',value:'材料编号、版本和位置'}]);
  assert.deepEqual(ids(publicResults(d,p)),['DEMO-TEXT']);
 });
 test('没有基础关键词时首条OR条件也必须真正限制结果',()=>{
- const d=seed();const p=addQuery(d,[{field:'title',operator:'OR',value:'合成阅读测试文本'}]);
+ const d=seed();const p=addQuery(d,[{field:'title',operator:'OR',value:'保温瓶研究准备｜文本笔记'}]);
  assert.deepEqual(ids(publicResults(d,p)),['DEMO-TEXT']);
 });
 test('题名含1975不被推断为出版日期；原始日期未详单独可筛选',()=>{

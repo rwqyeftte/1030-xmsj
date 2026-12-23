@@ -14,7 +14,7 @@ test('时间点和旧片段分别校验，拒绝越界、倒序、非有限值',
   assert.equal(videoAnchorLabel({...base,startSec:5,endSec:5,point:true}),'00:05');
   assert.equal(videoAnchorLabel({...base,startSec:3,endSec:7}),'00:03–00:07');
 });
-test('演示短片严格匹配资料和内容版本，其他视频不会被替换',()=>{
+test('内置短片严格匹配资料和内容版本，其他视频不会被替换',()=>{
   const data=structuredClone(seed) as AppData,r=data.resources.find(r=>r.id==='DEMO-VIDEO')!,c=data.contents.find(c=>c.id===r.contentId)!;
   assert.ok(hasDemoVideo(r,c));
   for(const changed of [{...r,id:'private-video'},{...r,isDemo:false},{...r,contentId:null},{...r,versionId:'v2'},{...r,access:'restricted' as const}])assert.equal(hasDemoVideo(changed,c),false);

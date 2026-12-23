@@ -29,10 +29,10 @@ if ! preview_ready; then
 fi
 
 if preview_ready; then
-  print '文献关联图试用版已就绪，请在浏览器里打开'
+  print '文献研究中心已就绪，请在浏览器里打开'
   print -r -- "$preview_url"
   print '要切回原版，请打开 http://127.0.0.1:5188/me/projects'
 else
-  print -u2 '试用版未能在 5191 端口启动。可用 lsof -nP -iTCP:5191 -sTCP:LISTEN 查看端口占用。'
+  print -u2 '文献研究中心未能在 5191 端口启动。可用 lsof -nP -iTCP:5191 -sTCP:LISTEN 查看端口占用。'
   exit 1
 fi

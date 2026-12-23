@@ -12,7 +12,7 @@ function legacy(){
   content.paragraphs=content.paragraphs.slice(0,3);
   return {data,content};
 }
-test('旧演示正文仅追加段落，现有跨段摘录、笔记及其他用户数据保持完整',()=>{
+test('旧版练习正文仅追加段落，现有跨段摘录、笔记及其他用户数据保持完整',()=>{
   const {data,content}=legacy();
   const range=makeTextSelection(content.paragraphs,'para-1',28,'para-2',22)!;
   const before=structuredClone(data),after=upgradeDemoReadingExample(data);

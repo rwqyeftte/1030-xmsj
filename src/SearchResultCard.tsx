@@ -8,7 +8,7 @@ import {FolderSimplePlusIcon} from '@phosphor-icons/react/FolderSimplePlus';
 import {localPaper,localPaperCover} from './local-papers';
 import type {Resource} from '../contracts/domain';
 import {featuredMaterial,hasStudySource} from './featured';
-import {resourceMediaLabel,resourceDateLabel,resourceTitle} from './presentation';
+import {resourceCode,resourceMediaLabel,resourceDateLabel,resourceTitle} from './presentation';
 import {searchHitUrl, type SearchEvidence} from './search';
 import {useApp} from './store';
 import {Link,ResourcePreview} from './ui';
@@ -35,6 +35,7 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
   const item=localImageMedia(resource)||featuredMaterial(resource);
   const paper=localPaper(resource.id);
   const title=resourceTitle(resource);
+  const code=resourceCode(resource);
   const cover=paper?localPaperCover(paper):item?.image;
   const path='/resources/'+encodeURIComponent(resource.id);
   const readable=hasStudySource(app.data,resource);
@@ -50,10 +51,10 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
   const access=resource.access==='restricted'?'访问受限':readable?'可精读':'仅目录';
   const journal=!paper&&resource.mediaType==='paper'?resource.provenance.sourceLabel.split(' · ')[0]:null;
   const typeLabel=resourceMediaLabel(resource)+(paper?'':'资料');
-  const [subject,...remaining]=resource.subjects.filter(s=>s!=='演示');
+  const [subject,...remaining]=resource.subjects;
   const metadata=[resource.authors?.join('、'),journal||remaining.join(' / '),
     !journal&&resource.sourceDate?resourceDateLabel(resource):null].filter((v):v is string=>!!v);
-  const visibleFields=[title,typeLabel,resource.id,subject||'',...metadata].map(value=>value.toLowerCase());
+  const visibleFields=[title,typeLabel,code,subject||'',...metadata].map(value=>value.toLowerCase());
   const needsExcerpt=hasLocation||terms.some(term=>!visibleFields.some(value=>value.includes(term.toLowerCase())));
   const summary=needsExcerpt?evidence?.text:(paper?.materialNote||item?.source.description);
   const ref={kind:'resource' as const,id:resource.id};
@@ -66,9 +67,9 @@ export default function SearchResultCard({resource,grid,selected,onSelect,eviden
       <div className="search-record-register">
         <span className="search-record-type"><TypeIcon type={resource.mediaType}/><span><HitText text={typeLabel} terms={terms}/></span></span>
         {evidence?.relevance&&<span className="search-record-relevance">{evidence.relevance==='topic'?'主题匹配':'正文线索'}</span>}
-        {!album&&<span className="search-record-code"><HitText text={resource.id} terms={terms}/></span>}
+        {!album&&<span className="search-record-code"><HitText text={code} terms={terms}/></span>}
         {edition&&<span>{edition}</span>}
-        {resource.isDemo&&<span>合成演示</span>}
+        {resource.isDemo&&<span>练习材料</span>}
         {(!readable||!item)&&<span>{access}</span>}
         {onSelect&&<label className="search-record-select">
           <input type="checkbox" checked={selected} onChange={onSelect} aria-label={'选择 '+title}/>

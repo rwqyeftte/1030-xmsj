@@ -15,6 +15,7 @@ import type {AppData, ObjectRef, SourceAnchor} from '../contracts/domain';
 import {Modal, Link} from './ui';
 import {resourceTitle,projectTitle} from './presentation';
 import {isWorkspaceCardTrashed} from './workspace-cards';
+import {upgradeReleaseCopy} from './release-copy';
 import {upgradeDemoSearchExample} from './query-presets';
 import {upgradeDemoReadingExample} from './reader-example';
 import {upgradeCraftBook,upgradeCraftDrafts} from './craft-book-migration';
@@ -89,17 +90,17 @@ export function makeReviewData(id:string):AppData {
   if(state==='read-only'||state==='target-read-only') d.projects.find(x=>x.id==='project-demo-01')!.status='archived';
   if(state==='restricted') {const r=d.resources.find(x=>x.id==='I05');if(r) r.access='restricted';}
   if(state==='source-missing') {
-    if(page==='P07') {const r=d.resources.find(x=>x.id==='I05');if(r){r.contentId=null;r.access='metadata_only';r.availabilityNote='来源失效（隔离评审），仍保留目录身份与原来源记录。';}}
-    else {d.contents=d.contents.filter(x=>x.resourceId!=='DEMO-TEXT'); const r=d.resources.find(x=>x.id==='DEMO-TEXT');if(r){r.contentId=null;r.access='metadata_only';r.availabilityNote='来源已失效（隔离评审），仅保留目录和来源锚点。';}}
+    if(page==='P07') {const r=d.resources.find(x=>x.id==='I05');if(r){r.contentId=null;r.access='metadata_only';r.availabilityNote='来源已失效，保留目录和来源记录。';}}
+    else {d.contents=d.contents.filter(x=>x.resourceId!=='DEMO-TEXT'); const r=d.resources.find(x=>x.id==='DEMO-TEXT');if(r){r.contentId=null;r.access='metadata_only';r.availabilityNote='来源已失效，仅保留目录和来源位置。';}}
   }
   if(state==='anchor-invalid') d.anchors.forEach(a=>a.resourceVersionId='invalid-version');
-  if(state==='shared-impact') d.projectMembers.push({id:'review-shared-note',projectId:'project-empty',ref:{kind:'note',id:'note-demo-01',revision:1},selection:'included',reading:'read',reason:'评审：同一笔记用于两个项目'});
+  if(state==='shared-impact') d.projectMembers.push({id:'review-shared-note',projectId:'project-empty',ref:{kind:'note',id:'note-demo-01',revision:1},selection:'included',reading:'read',reason:'同一笔记用于两个项目'});
   if(page==='P09'&&state==='one-unavailable') {d.contents=d.contents.filter(x=>x.resourceId!=='DEMO-IMAGE');d.resources.find(x=>x.id==='DEMO-IMAGE')!.contentId=null;}
-  if(page==='P04'&&state==='stale-resource') {const r=d.resources.find(x=>x.id==='DEMO-IMAGE')!;r.contentId=null;r.access='metadata_only';r.availabilityNote='推荐来源当前已失效（隔离评审）；可保留目录，不能阅读原件。';}
-  if(page==='P12'&&state==='independent') {const n=d.notes.find(x=>x.id==='note-demo-01')!;n.type='independent';n.revisions.forEach(r=>r.anchorIds=[]);n.title='尚待核查的研究想法（演示）';}
+  if(page==='P04'&&state==='stale-resource') {const r=d.resources.find(x=>x.id==='DEMO-IMAGE')!;r.contentId=null;r.access='metadata_only';r.availabilityNote='推荐来源已失效，仍可查看目录。';}
+  if(page==='P12'&&state==='independent') {const n=d.notes.find(x=>x.id==='note-demo-01')!;n.type='independent';n.revisions.forEach(r=>r.anchorIds=[]);n.title='尚待核查的研究想法';}
   if(page==='P13'&&state==='empty-project') d.projects=d.projects.filter(p=>p.id==='project-empty');
-  if(page==='P16'&&['selected','review','duplicate','partial','storage-error','target-read-only'].includes(state)) d.importJobs.push({id:'review-import-text',targetProjectId:'project-demo-01',state:state==='selected'?'selected':'review',fileName:'合成演示导入.txt',blobKey:null,resourceId:null,error:null,recognitionIsMock:true});
-  if(page==='P16'&&['partial','unsupported'].includes(state)) d.importJobs.push({id:'review-import-unsupported',targetProjectId:'project-demo-01',state:'failed',fileName:'未支持格式.pdf',blobKey:null,resourceId:null,error:'本地原型没有 PDF 解析能力，请转换为 TXT，或手工记录元数据。',recognitionIsMock:false});
+  if(page==='P16'&&['selected','review','duplicate','partial','storage-error','target-read-only'].includes(state)) d.importJobs.push({id:'review-import-text',targetProjectId:'project-demo-01',state:state==='selected'?'selected':'review',fileName:'导入练习.txt',blobKey:null,resourceId:null,error:null,recognitionIsMock:true});
+  if(page==='P16'&&['partial','unsupported'].includes(state)) d.importJobs.push({id:'review-import-unsupported',targetProjectId:'project-demo-01',state:'failed',fileName:'未支持格式.pdf',blobKey:null,resourceId:null,error:'暂不支持导入 PDF，请转换为 TXT 后重试。',recognitionIsMock:false});
   return d;
 }
 export function guardArchived(before:AppData,after:AppData) {
@@ -154,8 +155,9 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   function load(id:string):AppData {
     if(!id)try{upgradeCraftDrafts(sessionStorage);}catch{/* Session storage may be unavailable. */}
     try {const store=id?sessionStorage:localStorage;const raw=store.getItem(id?`${STORAGE_KEY}:review:${id}`:STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed.schemaVersion===1&&Array.isArray(parsed.resources)){
-      if(id)return upgradeWhiteboardLayout(parsed);
-      const previous=upgradeWhiteboardLayout(retireOpenCollection(upgradeDemoReadingExample(upgradeDemoSearchExample(parsed))));
+      const updated=upgradeReleaseCopy(parsed);
+      if(id)return upgradeWhiteboardLayout(updated);
+      const previous=upgradeWhiteboardLayout(retireOpenCollection(upgradeDemoReadingExample(upgradeDemoSearchExample(updated))));
       const next=upgradeCraftBook(previous);
       const refreshed=withLocalImages(withLocalPapers(next));
       // Persist the replacement catalogue together with migrated references only for legacy albums.
@@ -172,7 +174,7 @@ export function AppProvider({children}:{children:React.ReactNode}) {
     try {
       if(status==='conflict') throw new Error('检测到另一标签页的新版本；请导出草稿并刷新，避免静默覆盖。');
       const draft=structuredClone(current.current);recipe(draft);syncEditedNotes(current.current,draft);guardArchived(current.current,draft);
-      if(['save-error','storage-error'].includes(review))throw new Error('模拟存储失败：本次提交未保存。草稿仍保留，可重试或导出草稿。');
+      if(['save-error','storage-error'].includes(review))throw new Error('保存失败。草稿已保留，可重试或导出。');
       const raw=JSON.stringify(draft);(reviewId?sessionStorage:localStorage).setItem(reviewId?`${STORAGE_KEY}:review:${reviewId}`:STORAGE_KEY,raw);
       current.current=draft;serialized.current=raw;setData(draft);setStatus('saved');setError('');setNotice(message);return true;
     } catch(e) {setNotice('');setError(e instanceof Error?e.message:'保存失败，草稿未丢弃。');setStatus('error');return false;}
@@ -214,8 +216,8 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   });
   const saveResource=(id:string)=>requireLogin(()=>commit(d=>{if(!canRead(d,{kind:'resource',id}))throw new Error('资料不可访问。');if(!d.personalSaves.some(s=>s.userId===d.session.userId&&s.resourceId===id))d.personalSaves.push({userId:d.session.userId!,resourceId:id,savedAt:new Date().toISOString()});},'已保存到我的资料。'));
   const reset=async()=>{
-    if(!window.confirm('重置本应用演示资料、笔记、项目和草稿？只清理文献研究中心的存储，不影响其他网站和原始任务文件。'))return;
-    try {await new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase('literature-center-imports-v1');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('本地文件仓库重置失败'));req.onblocked=()=>reject(new Error('本地文件仓库仍被其他标签页使用，请关闭其他标签页后重试。'));});for(const storage of [localStorage,sessionStorage]){Object.keys(storage).filter(k=>k.startsWith('literature-center:')).forEach(k=>storage.removeItem(k));}const next=load(reviewId);boardHistory.current.clear();current.current=next;setData(next);setStatus('idle');setError('');setNotice('已重置本应用演示数据。');}catch(e){setError(String(e));}
+    if(!window.confirm('确定要重置研究空间吗？当前浏览器中的导入资料、笔记、项目、收藏和草稿将被清除，无法撤销。电脑上的原始文件不会受影响。'))return;
+    try {await new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase('literature-center-imports-v1');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('本地文件仓库重置失败'));req.onblocked=()=>reject(new Error('本地文件仓库仍被其他标签页使用，请关闭其他标签页后重试。'));});for(const storage of [localStorage,sessionStorage]){Object.keys(storage).filter(k=>k.startsWith('literature-center:')).forEach(k=>storage.removeItem(k));}const next=load(reviewId);boardHistory.current.clear();current.current=next;setData(next);setStatus('idle');setError('');setNotice('已重置本机研究空间。');}catch(e){setError(String(e));}
   };
   const placementBoardId=picker?.placementBoard?.projectId===target?picker?.placementBoard?.boardId:undefined;
   const placementBoardName=placementBoardId&&data.whiteboards?.find(board=>board.projectId===target&&board.id===placementBoardId)?.title;
@@ -246,17 +248,17 @@ export function AppProvider({children}:{children:React.ReactNode}) {
   const displayedData=useMemo(()=>reviewId?data:withCourseFiles(data),[data,reviewId]);
   const value:Ctx={commitBoard,boardSteps,replayBoard,chooseCanvasProject:destination=>openPicker('project',[],destination),data:displayedData,commit,status,error,notify:setNotice,requireLogin,openProjectPicker:(refs,board)=>openPicker('project',refs,undefined,board),saveResource,openCollectionPicker:refs=>openPicker('collection',refs),review:reviewId,reviewId,reviewState:review,reset};
   return <Context.Provider value={value}>{children}
-    {reviewId&&!cases.cases.some(c=>c.id===reviewId)&&<div className="notice" role="alert">无法识别评审状态“{reviewId}”。当前使用隔离演示数据，不影响默认保存。<Link to="/__review">返回评审目录选择有效状态</Link></div>}
+    {reviewId&&!cases.cases.some(c=>c.id===reviewId)&&<div className="notice" role="alert">无法识别评审状态“{reviewId}”。本次操作仅保存在独立会话中。<Link to="/__review">返回评审目录选择有效状态</Link></div>}
     {notice&&<div className="app-toast" role="status"><span>{notice}</span><button aria-label="关闭反馈" onClick={()=>setNotice('')}>×</button></div>}
     {error&&<div className="persistence-error" role="alert"><strong>未保存</strong> · {error}<button onClick={()=>download('文献研究中心_当前已存数据.json',JSON.stringify(current.current,null,2),'application/json')}>导出已存数据</button><button aria-label="关闭保存错误" onClick={()=>setError('')}>×</button></div>}
-    {login&&<Modal title="本地演示登录" onClose={()=>{pending.current=null;setLogin(false);}}><p>只建立本机演示会话，不需要密码，不连接账号服务。前端演示不是生产权限系统。</p><div className="actions"><button onClick={()=>{pending.current=null;setLogin(false);}}>取消并保留当前内容</button><button className="primary" onClick={()=>{const action=pending.current;if(commit(d=>{d.session.userId='demo-user';},'已进入本地演示会话')){pending.current=null;setLogin(false);action?.();}}}>进入演示并继续</button></div></Modal>}
+    {login&&<Modal title="进入本机研究空间" onClose={()=>{pending.current=null;setLogin(false);}}><p>无需注册或登录。个人资料、笔记和项目仅保存在当前浏览器中，无法跨设备同步。清除浏览器数据前请先导出重要内容。</p><div className="actions"><button onClick={()=>{pending.current=null;setLogin(false);}}>取消并保留当前内容</button><button className="primary" onClick={()=>{const action=pending.current;if(commit(d=>{d.session.userId='demo-user';},'已进入本机研究空间')){pending.current=null;setLogin(false);action?.();}}}>进入并继续</button></div></Modal>}
     {picker&&<Modal title={picker.canvas?'选择项目画布':picker.type==='project'?'加入项目':'加入收藏夹'} onClose={()=>setPicker(null)}>
       <div data-testid="project-picker">
         {!picker.canvas&&<p>选中 {picker.refs.length} 项。引用原记录，不复制原件。{picker.type==='project'?'默认仅加入项目文件栏。':''}</p>}
         <label>选择{picker.type==='project'?'项目':'收藏夹'}<select value={target} onChange={e=>{setTarget(e.target.value);setNewName('');}}><option value="">请选择</option>{picker.type==='project'?data.projects.filter(p=>p.ownerId===data.session.userId&&(!picker.canvas||p.status==='active')).map(p=><option key={p.id} value={p.id} disabled={p.status==='archived'}>{projectTitle(p)}{p.status==='archived'?'（归档只读）':''}</option>):data.collections.filter(c=>c.ownerId===data.session.userId).map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
         <label>或新建{picker.type==='project'?'项目':'收藏夹'}<input value={newName} onChange={e=>{setNewName(e.target.value);if(e.target.value)setTarget('');}} placeholder={picker.canvas?'输入新项目名称':'名称（必填）'}/></label>
         {picker.type==='project'&&!picker.canvas&&<label className="check"><input type="checkbox" checked={alsoPlace} onChange={e=>setAlsoPlace(e.target.checked)}/>同时放到{placementBoardName?'「'+placementBoardName+'」':'工作版'}（可选）</label>}
-        {!picker.canvas&&<div className="picker-summary">{picker.refs.map(ref=>{const resource=ref.kind==='resource'?displayedData.resources.find(r=>r.id===ref.id):undefined;const r=ref.kind==='resource'?resource:displayedData.notes.find(n=>n.id===ref.id);const exists=picker.type==='project'?data.projectMembers.some(m=>m.projectId===target&&m.ref.id===ref.id&&m.ref.kind===ref.kind):data.collections.find(c=>c.id===target&&c.ownerId===data.session.userId)?.members.some(m=>m.id===ref.id&&m.kind===ref.kind);return <p key={`${ref.kind}:${ref.id}`}>{r?resourceTitle(r):ref.id} <span className="badge">{exists?'已存在，不重复添加':ref.kind==='resource'&&!hasStudySource(displayedData, resource)?'新增目录引用':'新增引用'}</span></p>;})}</div>}
+        {!picker.canvas&&<div className="picker-summary">{picker.refs.map(ref=>{const resource=ref.kind==='resource'?displayedData.resources.find(r=>r.id===ref.id):undefined;const r=ref.kind==='resource'?resource:displayedData.notes.find(n=>n.id===ref.id);const exists=picker.type==='project'?data.projectMembers.some(m=>m.projectId===target&&m.ref.id===ref.id&&m.ref.kind===ref.kind):data.collections.find(c=>c.id===target&&c.ownerId===data.session.userId)?.members.some(m=>m.id===ref.id&&m.kind===ref.kind);return <p key={`${ref.kind}:${ref.id}`}>{r?resourceTitle(r):'来源失效'} <span className="badge">{exists?'已存在，不重复添加':ref.kind==='resource'&&!hasStudySource(displayedData, resource)?'新增目录引用':'新增引用'}</span></p>;})}</div>}
         {localError&&<p role="alert">{localError}</p>}{error&&<p role="alert">{error}</p>}
         <div className="actions"><button onClick={()=>setPicker(null)}>取消</button><button className="primary" onClick={confirmPicker}>{picker.canvas?'放入画布':'确认加入'}</button></div>
         {picker.type==='project'&&!picker.canvas&&<small>归档项目只读。<Link to="/me/projects">前往研究空间管理项目</Link></small>}
